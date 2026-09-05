@@ -4,25 +4,29 @@ module tb_cache;
     import cvw::*;
 
     localparam cvw_t P = '{
-        XLEN:          32,
-        AHBW:          32,
-        BURST_EN:      1'b1,
-        CACHE_SRAMLEN: 128,
-        USE_SRAM:      1'b0,
-        default:       '0
+        XLEN:               64,
+        LLEN:               64,
+        AHBW:               64,
+        BURST_EN:           1'b1,
+        CACHE_SRAMLEN:      128,
+        USE_SRAM:           1'b0,
+        ZICCLSM_SUPPORTED:  1'b0,
+        default:            '0
     };
 
-    localparam PA_BITS = 16;
-    localparam LINELEN = 128;
-    localparam NUMSETS = 4;
-    localparam NUMWAYS = 1;
-    localparam LOGBWPL = 2;
-    localparam WORDLEN = 32;
-    localparam MUXINTERVAL = 32;
+    localparam PA_BITS = 56;
+    localparam LINELEN = 512;
+    localparam NUMSETS = 64;
+    localparam NUMWAYS = 4;
+    localparam LOGBWPL = 3;
+    localparam WORDLEN = 64;
+    localparam MUXINTERVAL = 64;
     localparam READ_ONLY_CACHE = 0;
-    localparam logic [PA_BITS-1:0] TEST_LINE_ADDR = 16'h0040;
-    localparam logic [PA_BITS-1:0] TEST_LOAD_ADDR = 16'h0048;
-    localparam int unsigned LOAD_TIMEOUT_CYCLES = 32;
+    localparam int unsigned NUM_BEATS = LINELEN / WORDLEN;
+    localparam logic [LOGBWPL-1:0] LAST_BEAT = NUM_BEATS - 1;
+    localparam logic [PA_BITS-1:0] TEST_LINE_ADDR = 56'h0000_0000_0000_0040;
+    localparam logic [PA_BITS-1:0] TEST_LOAD_ADDR = 56'h0000_0000_0000_0048;
+    localparam int unsigned LOAD_TIMEOUT_CYCLES = 64;
     localparam int unsigned OFFSET_BITS = $clog2(LINELEN / 8);
     localparam int unsigned WORD_OFFSET_BITS = $clog2(MUXINTERVAL / 8);
 
@@ -37,7 +41,7 @@ module tb_cache;
     logic [3:0]                    CMOpM;
     logic [11:0]                   NextSet;
     logic [PA_BITS-1:0]            PAdr;
-    logic [(WORDLEN-1)/8:0]        ByteMask;
+    logic [WORDLEN/8-1:0]          ByteMask;
     logic [WORDLEN-1:0]            WriteData;
     logic                          CacheCommitted;
     logic                          CacheStall;
@@ -53,7 +57,7 @@ module tb_cache;
     logic [PA_BITS-1:0]            CacheBusAdr;
 
     logic [WORDLEN-1:0]            returned_word;
-    logic [WORDLEN-1:0] backing_mem [0:3];
+    logic [WORDLEN-1:0] backing_mem [0:NUM_BEATS-1];
     logic [LINELEN-1:0] expected_line;
 
     typedef enum logic [1:0] {
@@ -169,16 +173,24 @@ module tb_cache;
 
         // Stimulus-side backing memory
         expected_line = '0;
-        backing_mem[0] = 32'h1111_0000;
-        backing_mem[1] = 32'h2222_0001;
-        backing_mem[2] = 32'h3333_0002;
-        backing_mem[3] = 32'h4444_0003;
+        backing_mem[0] = 64'h1111_0000_0000_0000;
+        backing_mem[1] = 64'h2222_0000_0000_0001;
+        backing_mem[2] = 64'h3333_0000_0000_0002;
+        backing_mem[3] = 64'h4444_0000_0000_0003;
+        backing_mem[4] = 64'h5555_0000_0000_0004;
+        backing_mem[5] = 64'h6666_0000_0000_0005;
+        backing_mem[6] = 64'h7777_0000_0000_0006;
+        backing_mem[7] = 64'h8888_0000_0000_0007;
 
         // Independent reference-side expected line
-        expected_line[31:0]   = 32'h1111_0000;
-        expected_line[63:32]  = 32'h2222_0001;
-        expected_line[95:64]  = 32'h3333_0002;
-        expected_line[127:96] = 32'h4444_0003;
+        expected_line[ 63:  0] = 64'h1111_0000_0000_0000;
+        expected_line[127: 64] = 64'h2222_0000_0000_0001;
+        expected_line[191:128] = 64'h3333_0000_0000_0002;
+        expected_line[255:192] = 64'h4444_0000_0000_0003;
+        expected_line[319:256] = 64'h5555_0000_0000_0004;
+        expected_line[383:320] = 64'h6666_0000_0000_0005;
+        expected_line[447:384] = 64'h7777_0000_0000_0006;
+        expected_line[511:448] = 64'h8888_0000_0000_0007;
 
     endtask
 
@@ -243,7 +255,7 @@ module tb_cache;
 
                             fetch_request_count++;
 
-                            if (CacheBusAdr[3:0] != '0) begin
+                            if (CacheBusAdr[OFFSET_BITS-1:0] != '0) begin
                                 $fatal(1,
                                 "Unaligned CacheBusAdr: %h",
                                 CacheBusAdr);
@@ -259,7 +271,7 @@ module tb_cache;
                         FetchBuffer[responder_beat*WORDLEN +: WORDLEN]
                         = backing_mem[responder_beat];
 
-                        if (responder_beat == 2'd3) begin
+                        if (responder_beat == LAST_BEAT) begin
                             CacheBusAck = 1'b1;
                             refill_done = 1'b1;
 
@@ -294,7 +306,7 @@ module tb_cache;
     ) else $fatal(1, "Unexpected bus write: %b", CacheBusRW);
 
     assert property (@(posedge clk) disable iff (reset)
-        (|CacheBusRW) |-> (CacheBusAdr[3:0] == 4'b0000)
+        (|CacheBusRW) |-> (CacheBusAdr[OFFSET_BITS-1:0] == '0)
     ) else $fatal(1, "Unaligned CacheBusAdr: %h", CacheBusAdr);
 
     cover property (@(posedge clk) disable iff (reset)
