@@ -20,6 +20,9 @@ module tb_cache;
     localparam WORDLEN = 32;
     localparam MUXINTERVAL = 32;
     localparam READ_ONLY_CACHE = 0;
+    localparam logic [PA_BITS-1:0] TEST_LINE_ADDR = 16'h0040;
+    localparam logic [PA_BITS-1:0] TEST_LOAD_ADDR = 16'h0048;
+    localparam int unsigned LOAD_TIMEOUT_CYCLES = 32;
 
     logic                          clk;
     logic                          reset;
@@ -65,6 +68,9 @@ module tb_cache;
 
     integer fetch_request_count;
     integer fetch_ack_count;
+    logic   first_load_done;
+    logic   refill_done;
+    logic   same_line_hit_done;
 
         cache #(
         .P(P),
@@ -126,30 +132,42 @@ module tb_cache;
         @(negedge clk);
         reset = '0;
     endtask
-    initial begin
-        reset_the_dut();
-    end
+    task automatic cpu_load(
+        input  logic [PA_BITS-1:0] addr,
+        output logic [WORDLEN-1:0] data
+    );
+        int unsigned wait_cycles;
 
-    task automatic cpu_load(input logic [PA_BITS-1:0] addr);
         @(negedge clk);
+        CacheRW = 2'b00;
         NextSet = addr[11:0];
+
         @(negedge clk);
         PAdr = addr;
         CacheRW = 2'b10;
+
+        wait_cycles = 0;
         do begin
             @(negedge clk);
-        end while (CacheStall);
+            wait_cycles++;
+            if (wait_cycles > LOAD_TIMEOUT_CYCLES)
+                $fatal(1, "CPU load timeout at address %h", addr);
+        end while (CacheStall || Stall);
 
-        returned_word = ReadDataWord;
+        data = ReadDataWord;
 
-        CacheRW = '0;
-        PAdr = '0;
-        NextSet = '0;
+        @(negedge clk);
+        CacheRW   = 2'b00;
+        PAdr      = '0;
+        NextSet   = '0;
+        ByteMask  = '0;
+        WriteData = '0;
     endtask
 
     task automatic init_test_data();
 
         // Stimulus-side backing memory
+        expected_line = '0;
         backing_mem[0] = 32'h1111_0000;
         backing_mem[1] = 32'h2222_0001;
         backing_mem[2] = 32'h3333_0002;
@@ -224,6 +242,9 @@ module tb_cache;
                         = backing_mem[responder_beat];
 
                         if (responder_beat == 2'd3) begin
+                            if (FetchBuffer !== expected_line)
+                                $fatal(1, "Refill line mismatch at address %h", latched_bus_addr);
+
                             CacheBusAck = 1'b1;
                             SelBusBeat = 1'b0;
 
@@ -249,11 +270,56 @@ module tb_cache;
         end
     endtask
 
-                        
+    assert property (@(posedge clk) disable iff (reset)
+        !$isunknown(CacheBusRW) && $onehot0(CacheBusRW)
+    ) else $fatal(1, "Illegal CacheBusRW value: %b", CacheBusRW);
 
+    assert property (@(posedge clk) disable iff (reset)
+        (|CacheBusRW) |-> (CacheBusAdr[3:0] == 4'b0000)
+    ) else $fatal(1, "Unaligned CacheBusAdr: %h", CacheBusAdr);
 
+    cover property (@(posedge clk)
+        first_load_done ##[1:32] refill_done ##[1:32] same_line_hit_done
+    );
 
+    initial begin
+        first_load_done = 1'b0;
+        refill_done = 1'b0;
+        same_line_hit_done = 1'b0;
+        init_test_data();
+        reset_the_dut();
 
+        cpu_load(TEST_LOAD_ADDR, returned_word);
+        if (returned_word !== expected_line[95:64])
+            $fatal(1, "First load mismatch: got=%h expected=%h",
+                   returned_word, expected_line[95:64]);
+        if (fetch_request_count != 1)
+            $fatal(1, "Expected one fetch, got %0d", fetch_request_count);
+        if (fetch_ack_count != 1)
+            $fatal(1, "Expected one fetch ACK, got %0d", fetch_ack_count);
+        if (latched_bus_addr !== TEST_LINE_ADDR)
+            $fatal(1, "Wrong fetch address: got=%h expected=%h",
+                   latched_bus_addr, TEST_LINE_ADDR);
+        if (pending_bus)
+            $fatal(1, "Bus transaction remains pending after first load");
 
+        first_load_done = 1'b1;
+        refill_done = 1'b1;
+
+        cpu_load(TEST_LOAD_ADDR, returned_word);
+        if (returned_word !== expected_line[95:64])
+            $fatal(1, "Same-line hit mismatch: got=%h expected=%h",
+                   returned_word, expected_line[95:64]);
+        if (fetch_request_count != 1)
+            $fatal(1, "Same-line hit caused an unexpected fetch");
+        if (fetch_ack_count != 1)
+            $fatal(1, "Same-line hit caused an unexpected fetch ACK");
+        if (pending_bus)
+            $fatal(1, "Bus transaction remains pending after same-line hit");
+
+        same_line_hit_done = 1'b1;
+        $display("PASS: SV01 clean load miss, refill, and same-line hit");
+        $finish;
+    end
 
 endmodule
