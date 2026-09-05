@@ -1,0 +1,259 @@
+`timescale 1ps/1ps
+
+module tb_cache;
+    import cvw::*;
+
+    localparam cvw_t P = '{
+        XLEN:          32,
+        AHBW:          32,
+        BURST_EN:      1'b1,
+        CACHE_SRAMLEN: 128,
+        USE_SRAM:      1'b0,
+        default:       '0
+    };
+
+    localparam PA_BITS = 16;
+    localparam LINELEN = 128;
+    localparam NUMSETS = 4;
+    localparam NUMWAYS = 1;
+    localparam LOGBWPL = 2;
+    localparam WORDLEN = 32;
+    localparam MUXINTERVAL = 32;
+    localparam READ_ONLY_CACHE = 0;
+
+    logic                          clk;
+    logic                          reset;
+    logic                          Stall;
+    logic                          FlushStage;
+    logic                          InvalidateFlushStage;
+    logic [1:0]                    CacheRW;
+    logic                          FlushCache;
+    logic                          InvalidateCache;
+    logic [3:0]                    CMOpM;
+    logic [11:0]                   NextSet;
+    logic [PA_BITS-1:0]            PAdr;
+    logic [(WORDLEN-1)/8:0]        ByteMask;
+    logic [WORDLEN-1:0]            WriteData;
+    logic                          CacheCommitted;
+    logic                          CacheStall;
+    logic [WORDLEN-1:0]            ReadDataWord;
+    logic                          CacheMiss;
+    logic                          CacheAccess;
+    logic                          SelHPTW;
+    logic                          CacheBusAck;
+    logic                          SelBusBeat;
+    logic [LOGBWPL-1:0]            BeatCount;
+    logic [LINELEN-1:0]            FetchBuffer;
+    logic [1:0]                    CacheBusRW;
+    logic [PA_BITS-1:0]            CacheBusAdr;
+
+    logic [WORDLEN-1:0]            returned_word;
+    logic [WORDLEN-1:0] backing_mem [0:3];
+    logic [LINELEN-1:0] expected_line;
+
+    typedef enum logic [1:0] {
+        BUS_IDLE,
+        BUS_FILL,
+        BUS_ACK
+    } bus_state_t;
+
+    bus_state_t bus_state;
+
+    logic                    pending_bus;
+    logic [PA_BITS-1:0]      latched_bus_addr;
+    logic [LOGBWPL-1:0]      responder_beat;
+
+    integer fetch_request_count;
+    integer fetch_ack_count;
+
+        cache #(
+        .P(P),
+        .PA_BITS(PA_BITS), .LINELEN(LINELEN),
+        .NUMSETS(NUMSETS), .NUMWAYS(NUMWAYS),
+        .LOGBWPL(LOGBWPL), .WORDLEN(WORDLEN),
+        .MUXINTERVAL(MUXINTERVAL), .READ_ONLY_CACHE(READ_ONLY_CACHE)
+    ) dut (
+        .clk(clk),
+        .reset(reset),
+        .Stall(Stall),
+        .FlushStage(FlushStage),
+        .InvalidateFlushStage(InvalidateFlushStage),
+        .CacheRW(CacheRW),
+        .FlushCache(FlushCache),
+        .InvalidateCache(InvalidateCache),
+        .CMOpM(CMOpM),
+        .NextSet(NextSet),
+        .PAdr(PAdr),
+        .ByteMask(ByteMask),
+        .WriteData(WriteData),
+        .CacheCommitted(CacheCommitted),
+        .CacheStall(CacheStall),
+        .ReadDataWord(ReadDataWord),
+        .CacheMiss(CacheMiss),
+        .CacheAccess(CacheAccess),
+        .SelHPTW(SelHPTW),
+        .CacheBusAck(CacheBusAck),
+        .SelBusBeat(SelBusBeat),
+        .BeatCount(BeatCount),
+        .FetchBuffer(FetchBuffer),
+        .CacheBusRW(CacheBusRW),
+        .CacheBusAdr(CacheBusAdr)
+    );
+
+    initial begin
+        clk = 0;
+        forever #5 clk = ~clk;
+    end
+    initial begin
+        bus_responder();
+    end
+
+    task automatic reset_the_dut();
+        reset                = 1'b1;
+        Stall                = 1'b0;
+        FlushStage           = 1'b0;
+        InvalidateFlushStage = 1'b0;
+        CacheRW              = 2'b00;
+        FlushCache           = 1'b0;
+        InvalidateCache      = 1'b0;
+        CMOpM                = 4'b0000;
+        NextSet              = '0;
+        PAdr                 = '0;
+        ByteMask             = '0;
+        WriteData            = '0;
+        SelHPTW              = 1'b0;
+        repeat(3) @(posedge clk);    
+        @(negedge clk);
+        reset = '0;
+    endtask
+    initial begin
+        reset_the_dut();
+    end
+
+    task automatic cpu_load(input logic [PA_BITS-1:0] addr);
+        @(negedge clk);
+        NextSet = addr[11:0];
+        @(negedge clk);
+        PAdr = addr;
+        CacheRW = 2'b10;
+        do begin
+            @(negedge clk);
+        end while (CacheStall);
+
+        returned_word = ReadDataWord;
+
+        CacheRW = '0;
+        PAdr = '0;
+        NextSet = '0;
+    endtask
+
+    task automatic init_test_data();
+
+        // Stimulus-side backing memory
+        backing_mem[0] = 32'h1111_0000;
+        backing_mem[1] = 32'h2222_0001;
+        backing_mem[2] = 32'h3333_0002;
+        backing_mem[3] = 32'h4444_0003;
+
+        // Independent reference-side expected line
+        expected_line[31:0]   = 32'h1111_0000;
+        expected_line[63:32]  = 32'h2222_0001;
+        expected_line[95:64]  = 32'h3333_0002;
+        expected_line[127:96] = 32'h4444_0003;
+
+    endtask
+
+    task automatic bus_responder();
+        bus_state = BUS_IDLE;
+        pending_bus = 1'b0;
+        latched_bus_addr = '0;
+        responder_beat = '0;
+
+        fetch_ack_count = 0;
+        fetch_request_count = 0;
+
+        CacheBusAck = 1'b0;
+        SelBusBeat = 1'b0;
+        BeatCount = '0;
+        FetchBuffer = '0;
+
+        forever begin
+            @(negedge clk);
+            if (reset) begin
+                bus_state = BUS_IDLE;
+                pending_bus = 1'b0;
+                latched_bus_addr = '0;
+                responder_beat = '0;
+
+                CacheBusAck = 1'b0;
+                SelBusBeat = 1'b0;
+                BeatCount = '0;
+                FetchBuffer = '0;
+            end
+            else begin
+                CacheBusAck = 1'b0;
+                case (bus_state) 
+                    BUS_IDLE: begin
+                        SelBusBeat = 1'b0;
+                        BeatCount = '0;
+
+                        if (CacheBusRW[0])
+                            $fatal(1, "Unexpected bus write");
+                        
+                        if (CacheBusRW == 2'b10) begin
+                            pending_bus = 1;
+                            latched_bus_addr = CacheBusAdr;
+                            responder_beat = '0;
+
+                            fetch_request_count++;
+
+                            if (CacheBusAdr[3:0] != '0) begin
+                                $fatal(1,
+                                "Unaligned CacheBusAdr: %h",
+                                CacheBusAdr);
+                            end
+                            bus_state = BUS_FILL;
+                        end
+                    end
+
+                    BUS_FILL: begin
+                        SelBusBeat = 1'b1;
+                        BeatCount = responder_beat;
+
+                        FetchBuffer[responder_beat*WORDLEN +: WORDLEN]
+                        = backing_mem[responder_beat];
+
+                        if (responder_beat == 2'd3) begin
+                            CacheBusAck = 1'b1;
+                            SelBusBeat = 1'b0;
+
+                            fetch_ack_count++;
+
+                            bus_state = BUS_ACK;
+                        end
+                        else begin
+                            responder_beat++;
+                        end
+                    end
+
+                    BUS_ACK: begin
+                        CacheBusAck = 1'b0;
+                        SelBusBeat = 1'b0;
+                        BeatCount = '0;
+
+                        pending_bus = 0;
+                        bus_state = BUS_IDLE;
+                    end
+                endcase
+            end
+        end
+    endtask
+
+                        
+
+
+
+
+
+
+endmodule

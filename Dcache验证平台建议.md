@@ -1,0 +1,676 @@
+# Wally Dcache 轻量验证平台建议：VCS 单工具、固定最终配置
+
+考察日期：2026-09-04  
+考察对象：`D:/验证项目/cvw/cache_extracted`  
+交付性质：结构考察与实施建议，不是已经实现或通过回归的 UVM 平台。
+
+修订约束：按用户要求，仅以 VCS 为目标；取消多模拟器对照与配置矩阵。从第一版 SV TB 开始使用同一最终配置，后续增加场景、检查和覆盖，不通过更换几何参数推进阶段。旧六个习题的验证代码全部不复用，新平台从 RTL/接口契约独立建立。本次仅修改建议文档，不修改 RTL/TB，也不运行 VCS。
+
+## 1. 结论与推荐路线
+
+建议将验证对象固定为 `cache.sv` 的 Dcache 实例，即 `READ_ONLY_CACHE=0`。从第一天使用 **64 sets × 4 ways × 64-byte line、64-bit 数据口、56-bit 物理地址**，即 16 KiB Dcache；工具目标固定为 **VCS + UVM 1.2**，采用以下路线：
+
+1. **先建立约 900～1100 行的自检 SV TB**：真实四路 cache DUT、简明 CPU 时序 BFM、八拍行级内存 responder，以及独立的四路 Model/PLRU、SCB、SVA、COV。
+2. **再做等价的 UVM 封装**：只复用本次新建并验收的 SV 基础，不复用旧六个习题；不同时扩展功能，不重写参考模型；相同事务与相同内存延迟脚本在 SV/UVM 下得到相同的观测结果。
+3. **最后按设计相关的历史 bug 增量扩展**：从 dirty forwarding、PLRU/stall，到 CMO、flush/kill；HPTW/LSU 完整系统问题另列可选集成清单。工具争议不作为 DUT 验证主线。
+
+这里的“最小 SV TB”指最少激励与组织层次，不指缩小 DUT。参数、数据类型、八拍传输、四路模型骨架和事件接口一次确定，SV→UVM 时复用；不经历 1-way→2-way→4-way、32-bit→64-bit 的重复迁移。
+
+这里的“从零建立”仅针对验证代码；沿用原始 `src/` RTL 及其必需依赖。新平台不复制旧 TB、helper、checker、fake bus 或 hazard shim，不链接旧 `common/*.svh`，不调用旧练习的运行脚本。旧材料保留原状，无须先整理它们才能启动新平台。
+
+最终建议预算为 **2350 行，另留 150 行余量，活动平台总量不超过 2500 行**。这个约束适用于 cache 单元级平台，不包括完整 CPU、MMU、AHB VIP、UVM 库和 DUT RTL；不能在这个预算内承诺完整 SoC 验证。
+
+简明不等于只保留 driver 和几个读写测试。应把代码优先留给四个核心：
+
+| 核心 | 必须回答的问题 |
+| --- | --- |
+| Model | 按独立行为语义，这个请求应读到什么、应产生哪些行级访存？ |
+| SCB | 实际返回值、写回地址、整行数据、顺序及数量是否符合预测？ |
+| SVA | 每个时钟边沿，关键控制、写使能及接口约束是否成立？ |
+| COV | 关键状态组合与历史缺陷触发条件是否真正发生？ |
+
+首轮不要增加 virtual sequencer、RAL、通用 AXI/AHB VIP、乱序事务表和多层继承。这些不是当前 DUT 的必要复杂度。
+
+## 2. 本地 RTL 与现有测试的考察结果
+
+### 2.1 版本与证据边界
+
+父仓库 origin 为 `https://github.com/openhwgroup/cvw.git`。本地父仓库 HEAD：
+
+```text
+21e2c033ab56ee151eaf458f0d5d024c627dd63c
+2026-08-27  docs: add local FPU UVM documents 2026-08-27
+```
+
+提取目录中的五个 cache RTL 文件与父仓库对应文件逐一 SHA-256 比较，结果相同；相关父仓库 RTL 没有未提交修改。最近一次影响 cache 目录的本地历史提交是：
+
+```text
+f0d656da087cf5fe972819ca8563ad7aa4b82e9d
+Revert ... harden HPTW vs ITLB-miss store drop (#1538) (#1774)
+```
+
+因此不能按文件头中的 “Modified: 2023” 判断版本，也不能认为近期所有历史修复都已保留。本文的 RTL 结论针对这份本地快照；GitHub issue 状态为本次查询时所见，不表示本地快照等于最新上游 main。
+
+### 2.2 实际结构
+
+| 模块 | 本地实现特征 | 对验证的影响 |
+| --- | --- | --- |
+| `cache.sv` | 统一 I$/D$ 数据通路；地址选择、way 合并、字节写掩码、refill 合并、flush 扫描 | 作为主 DUT，避免只测子模块就宣称 Dcache 验证完成 |
+| `cachefsm.sv` | ACCESS、FETCH、WRITEBACK、WRITE_LINE、ADDRESS_SETUP、FLUSH、FLUSH_WRITEBACK，共 7 个状态 | 单个阻塞式 miss 流程，无 MSHR、事务 ID 或乱序返回接口 |
+| `cacheway.sv` | 每 way 的 tag/data RAM、valid/dirty；读地址寄存；写时字节使能 | 检查 tag/data/valid 对齐、掩码保持、写后读与 dirty forwarding |
+| `cacheLRU.sv` | tree-PLRU，优先选择最低编号 invalid way；LRU 读写旁路 | 多路时才有意义，不能把 true LRU 队列当作黄金算法 |
+| `subcachelineread.sv` | 从行中按 `MUXINTERVAL` 选择 `WORDLEN` 位窗口 | 本计划始终固定两者为 64 bit，跨界/倍宽接口不属于本次验收 |
+
+正常读写表现为 write-back、write-allocate：clean miss 取行，dirty victim 先写回再取行，store miss 将字节写入与取回行合并。
+
+```mermaid
+flowchart LR
+  CPU["CPU/LSU 侧<br/>NextSet + PAdr + CacheRW"] --> ADR["地址与控制选择"]
+  ADR --> WAY["NUMWAYS × cacheway<br/>tag / data / valid / dirty"]
+  WAY --> MERGE["way 合并 + 字选择<br/>ReadDataWord"]
+  WAY --> LRU["tree-PLRU<br/>invalid 优先"]
+  LRU --> WAY
+  FSM["cachefsm<br/>7 states"] --> ADR
+  FSM --> WAY
+  FSM --> BUS["行级总线接口<br/>CacheBusRW / Adr / Ack"]
+  BUS --> FB["FetchBuffer<br/>由外部接口持有"]
+  FB --> WAY
+  FB --> MERGE
+  MERGE --> CPU
+  MERGE --> BUS
+```
+
+主要证据：[cache 数据通路](D:/验证项目/cvw/cache_extracted/src/cache/cache.sv:31)、[状态机](D:/验证项目/cvw/cache_extracted/src/cache/cachefsm.sv:80)、[cacheway](D:/验证项目/cvw/cache_extracted/src/cache/cacheway.sv:31)、[PLRU](D:/验证项目/cvw/cache_extracted/src/cache/cacheLRU.sv:31)。
+
+### 2.3 一次固定最终配置，不建立配置矩阵
+
+旧练习采用 4 sets、1 way、16 B line、32-bit 数据口，本次复查时位于 `exercise_tb`。它们不参与新平台的参数定义、编译或实现，不移动、恢复或复制它们。
+
+| 参数 | 新平台唯一固定值 |
+| --- | --- |
+| READ_ONLY_CACHE | 0 |
+| PA_BITS | 56 |
+| NUMSETS / NUMWAYS | 64 / 4 |
+| LINELEN | 512 bit，即 64 byte |
+| WORDLEN / MUXINTERVAL | 64 / 64 bit |
+| LOGBWPL / 每行数据拍数 | 3 / 8 |
+| ByteMask 宽度 | 8 bit |
+| P.XLEN / P.LLEN / P.AHBW | 64 / 64 / 64 |
+| P.CACHE_SRAMLEN | 128 bit，每 way 的数据行由 4 个子阵列组成 |
+| USE_SRAM | 0，行为 RAM |
+| P.ZICCLSM_SUPPORTED | 0，本计划不验证 LSU 倍宽/跨行未对齐路径 |
+| 总数据容量 | 64 × 4 × 64 B = 16 KiB |
+
+这是原建议最后一档的具体化，不是直接导入完整 `rv64gc` 配置：cache 几何与父仓库 [rv64gc 配置](D:/验证项目/cvw/config/rv64gc/config.vh:128) 一致；56-bit PA 依据 [共享配置](D:/验证项目/cvw/config/shared/config-shared.vh:18)。但完整 rv64gc 开启未对齐访问，LSU 可将 cache 的 WORDLEN 扩为 128 bit；本计划保持先前约定的 64-bit 单元接口，不承诺完整 RV64GC 集成覆盖。
+
+地址划分一次定义：tag=`PAdr[55:12]`，set=`PAdr[11:6]`，line offset=`PAdr[5:0]`，word=`PAdr[5:3]`，byte lane=`PAdr[2:0]`。构造同 set 不同 tag 的地址可使用 `A(k)=line_base+k*4096`，并检查 56-bit 地址不溢出。
+
+所有几何常量只放在 `dc_cfg_pkg.sv` 一处；DUT 参数和 `cvw_t P` 对应字段保持一致。地址、mask、line、beat 类型从这些常量导出，但不开发运行期重配置或泛化到任意 way 数的框架。
+
+第一版就实现 64×4 的 shadow cache、每 set 3-bit tree-PLRU 和八拍数据检查。PLRU 可以用清晰的固定四路树算法，不需要同时支持 1/2/8-way。Model 的稀疏内存以完整 56-bit 地址为 key，不分配 2^56 字节数组，也不将 tag 截成 32 bit。
+
+调试时先访问 1～2 个 set 和少量 tag；之后扩展到所有 64 个 set、8 个 word、8 个 byte lane，以及高位 tag。这是改变访问集合，不是改变 DUT 配置。第 5 个同组 tag 才会在组已满时强制替换，victim 由独立 PLRU 预测，不能默认一定是第 1 条线。
+
+退出覆盖范围也固定：验证这一实例的数据与控制行为，不宣称验证参数化 RTL 的全部配置、真实 SRAM 宏、倍宽未对齐接口或完整 SoC。固定配置减少迁移成本，但不能取消正常的缺陷定位与必要修正。
+
+### 2.4 新平台与旧六个练习完全解耦
+
+旧练习不作为源码基础、不作为接口规范，也不作为新平台已通过测试的证据。新平台直接以本地 cache RTL、父工程真实接线和明确的行为语义为依据，独立编写以下部分：
+
+| 新建部分 | 边界 |
+| --- | --- |
+| 配置包与地址函数 | 固定 56-bit PA、四路、64 B line，不引用旧 cache_tb_pkg |
+| dc_if / CPU BFM | 独立定义 clocking、E/M 调度和唯一驱动者，不复制 common include |
+| 行级内存 responder | 独立实现八拍服务、等待与 ACK，写回由 DUT 实际输出采集 |
+| Model / SCB | 独立行为预测和事件比较，不继承练习中的层次化检查方法 |
+| SVA / COV | 由接口契约和设计不变量推导，不移植练习 TODO 或替代 DUT 的 shim |
+| build/run 入口 | 新建 VCS filelist/Makefile，不调用旧 Verilator 练习 runner |
+
+首个里程碑是：**在真实 cache 顶层，从零完成 store→dirty eviction→refetch 的四路自检闭环**。不先清理旧习题、不把旧习题分别包装成 UVM test。
+
+后续“复用”只指复用本次新建、已验收的 SV BFM/Model/SVA/数据类型，并将组织方式迁移为 UVM。所有新 `.sv/.svh` 仍计入 2500 行预算，不把独立重写变成复制一套 SV 再复制一套 UVM。
+
+## 3. 必须先写清楚的接口契约
+
+### 3.1 CPU 侧不是 valid/ready
+
+真实 LSU 将 E 阶段地址低位接到 `NextSet`，M 阶段物理地址接到 `PAdr`。cache 本身没有独立 `req_valid/req_ready/rsp_valid`。
+
+因此 `CacheRW!=0 && !CacheStall` 不能无条件当成标准握手；地址刚驱动时 tag/data 可能还对应上一笔。`CacheCommitted` 也不是 “CPU 指令已提交/响应有效”，而是 cache 正在执行不应被随意中断的多周期过程。本地 D$ 的 ADDRESS_SETUP 中它仍为 1。
+
+第一版 BFM 使用显式阶段，不依靠组合输出碰运气：
+
+1. 空闲时准备 `NextSet=next_addr[11:0]`，`CacheRW=0`，给 SRAM 一个地址采样边沿。
+2. 下一阶段再给出匹配的 `PAdr/CacheRW/ByteMask/WriteData`；维护一个 pending 请求及本地递增 ID。
+3. 在保持 M 阶段期间稳定当前请求。只在已经完成地址准备、未被 kill、允许流水前进且 cache 不再阻塞时产生一次 `op_done`。
+4. miss 结束时的读结果必须在合法完成采样点取得；不能一直等 `CacheCommitted=0` 后才任意取数，因为 ADDRESS_SETUP 仍选择 `FetchBuffer`。
+5. retire 后撤销请求。BFM 从第一版就定义 E/M 两个槽及 `gap_cycles` 调度入口；基础用例将下一 E 槽置空并插入安全空拍，后期只启用已有相邻发射路径，不改引脚或 monitor 事件格式。
+
+推荐统一使用 negedge 驱动、posedge 的 clocking input `#1step` 采样。明确采的是本边沿之前的输出，不把 NBA 后值与边沿前值混着使用；需要观察寄存器更新的 SVA 使用下一采样边沿关系。
+
+`op_begin/op_done/op_kill` 是 TB 的观测事件，不是 DUT 新增端口。monitor 根据接口及薄流水包装器的阶段标记重建事件，检查标记与真正驱动的引脚一致；Model 的地址、数据和操作来自 monitor，不直接来自 sequence 里的期望值。
+
+始终只允许一个 M 阶段请求在途；下一 E 阶段请求能否预备由同一套流水契约决定，简单用例暂不使用这一能力，不引入多 miss outstanding。
+
+### 3.2 Stall、FlushStage 与结构冒险
+
+- `Stall` 是外部流水保持输入，`CacheStall` 是 cache 产生的阻塞输出。不能为了方便直接短接二者。
+- 不能写 “Stall 时所有内部状态必须不变” 的断言：在途 refill/writeback 可以继续推进，ADDRESS_SETUP 则可能等待外部释放。
+- 不能用 `CacheCommitted` 当作全部系统提交条件；真实 LSU 还合并 HPTW 与总线的 committed 状态。
+- 普通合法回归不在已不可中断的总线事务中随机拉 `FlushStage`。kill 测试必须区分提交前取消、外部 flush 协议、复位终止这三种情况。
+- 真实 controller 有 store/AMO 后接 load/AMO 的 `StoreStallD`。单元 TB 应实现这一外部环境契约，不能默认裸 cache 自己负责全部结构冒险。
+
+后期时序测试只保留真实流水必须的 bubble，不人为给所有操作额外插空拍，否则可能屏蔽 CMO 的 ADDRESS_SETUP 类缺陷。
+
+证据：[LSU cache 接线](D:/验证项目/cvw/src/lsu/lsu.sv:331)、[StoreStallD](D:/验证项目/cvw/src/ieu/controller.sv:476)、[CacheCommitted/CacheStall](D:/验证项目/cvw/cache_extracted/src/cache/cachefsm.sv:147)。
+
+### 3.3 行级总线：不是 AHB 引脚，不需要先实现完整 VIP
+
+| 信号 | TB 责任 |
+| --- | --- |
+| CacheBusRW / CacheBusAdr | monitor 捕获新行级操作；同一笔持续请求不能重复入队 |
+| CacheBusAck | responder 返回一笔行操作的完成；不是每一个 beat 的 ready |
+| FetchBuffer | responder 组装整行，refill 后保持至 cache 已写入并完成所需旁路读取 |
+| BeatCount / SelBusBeat | 写回时选择 DUT 输出的行内窗口；暂停时保持，推进时采集一次 |
+| ReadDataWord | CPU 读返回和总线写回复用，必须按事件类型解释 |
+
+responder 内部只需要 `idle / fetch / writeback / ack` 一类简明状态与一笔 outstanding 记录。读数据来自自己的 byte-addressed `backing_mem`；写回数据必须从 DUT 逐拍采样，不能用参考模型数据代替。
+
+重要边界：WRITEBACK 完成的 ACK 周期，cache 可以已经输出下一笔 FETCH 的请求/地址。因此：
+
+- 使用锁存的 outstanding 地址检查上一笔写回；不要在 ACK 时把当前 `CacheBusAdr` 当成旧写回地址。
+- ACK 周期不再采一次旧写回 beat；新读请求单独排队，或在其下一持续周期捕获，不能丢失也不能重复。
+- 不写 `CacheBusAck |-> |CacheBusRW` 或 “ACK 时地址必须还是旧地址” 这样的错误断言。
+- ACK 基于锁存事务与进度产生，避免对即时 `CacheBusRW` 做组合应答而形成组合环。
+
+从首版保留 `first_delay`、`beat_gap`、`last_delay` 三个调度字段，先赋固定值，后期仅改变取值和约束；八拍采集和 ACK 逻辑不重写。这些是此行级 responder 的服务节奏，不应冒充真实 AHB `HREADY` 的全部语义。
+
+### 3.4 CMO 编码与 zero 数据约定
+
+本地接口注释把 clean/flush 的名字写反了。实际 controller 将指令编码 immediate=1 映射到 bit1、immediate=2 映射到 bit2；FSM 的 bit2 路径会清 valid。因此 TB 应使用：
+
+| TB 操作 | CMOpM | 本地预期行为 |
+| --- | --- | --- |
+| CBO_INVAL | 0001 | 目标命中行失效，不主动保存其 dirty 数据 |
+| CBO_CLEAN | 0010 | dirty hit 写回并清 dirty，保留 valid |
+| CBO_FLUSH | 0100 | dirty hit 先写回再失效；clean hit 也要失效 |
+| CBO_ZERO | 1000 | 分配/更新目标整行为零，置 dirty；必要时处理 dirty victim |
+
+该映射与 ISA 中 immediate=1 为 clean 的定义相符；不要复制错误注释作为 Model 的操作表。[RISC-V 官方编码说明](https://docs.riscv.org/reference/isa/v20240411/_attachments/riscv-unprivileged.pdf)
+
+另外，cache 的 zero 数据通路使用输入 `WriteData`，真实 LSU 在 CBO_ZERO 时提前把该数据置零。因此 TB 的合法 zero 请求必须同时驱动 `WriteData='0`，并令 `CacheRW=0`、只设置 CMO。不能用随机非零 WriteData 检查它是否自己生成全零后，直接判定 cache 错误。
+
+证据：[CMO 实际译码](D:/验证项目/cvw/src/ieu/controller.sv:385)、[ClearValid 的 bit2 路径](D:/验证项目/cvw/cache_extracted/src/cache/cachefsm.sv:159)、[上游零数据选择](D:/验证项目/cvw/src/lsu/lsu.sv:183)、[cache 写数据合并](D:/验证项目/cvw/cache_extracted/src/cache/cache.sv:172)。
+
+## 4. 推荐 UVM 环境
+
+### 4.1 环境框图
+
+```mermaid
+flowchart TB
+  TEST["dc_test<br/>配置 / 用例选择 / objection"] --> SEQ["dc_sequence<br/>统一操作表 + 少量定向配方"]
+  subgraph ENV["dc_env"]
+    subgraph CPUAG["dc_cpu_agent"]
+      SEQR["uvm_sequencer #dc_item"] --> DRV["dc_driver<br/>调用复用的 CPU BFM"]
+      MON["dc_monitor<br/>CPU + bus 的唯一采样入口"]
+    end
+    MEM["dc_mem_responder<br/>服务延迟 + backing_mem"]
+    SCB["dc_scb<br/>按周期排序、配对、比较、超时"]
+    MODEL["dc_model，纯 SV 类<br/>shadow cache + expected memory + PLRU"]
+    COV["dc_cov<br/>功能覆盖 + bug bins"]
+    MON -->|"op / bus / reset events"| SCB
+    SCB -->|"begin / finish / cancel"| MODEL
+    MODEL -->|"expected read / bus plan"| SCB
+    SCB -->|"已归类的实际事件与结果"| COV
+  end
+  SEQ --> SEQR
+  DRV --> IF["dc_if<br/>CPU 驱动、bus 驱动、采样 clocking"]
+  IF --> DUT["cache DUT<br/>READ_ONLY_CACHE=0"]
+  DUT --> IF
+  MEM <--> IF
+  IF -.->|"被动采样"| MON
+  SVA["dc_sva<br/>接口断言 + 只读内部 bind"] -.-> DUT
+```
+
+图中不允许出现 `backing_mem → Model` 的运行期取值连接，也不允许 Model 通过 `dut.VictimWay` 决定自己的 victim。虚线为观测/检查，不是 DUT 控制路径。
+
+### 4.2 为什么只保留一个 active agent
+
+CPU 有明确的 sequence→driver 激励需求，保留一个标准 agent。内存侧由 DUT 发起请求，仅需一个 reactive UVM component，暂不增加 bus sequencer 和 bus sequence。
+
+CPU 与 bus 由同一个 monitor 统一采样，发布带 cycle、epoch 和本地事务 ID 的事件；这样比两个 monitor 在同一仿真时刻竞争调用 SCB 更容易控制顺序。后续真要复用外部 bus agent，再拆分。
+
+`dc_model` 是不继承 UVM 的纯 SV 类，`dc_scb` 持有它。COV 可为轻量 subscriber；SVA 为 module/checker，经 top/bind 连接，不伪装成 UVM class。
+
+不用自定义 sequencer 类；`uvm_sequencer#(dc_item)` 已够用。使用一个 cfg 对象传递 virtual interface、超时和延迟策略；不为每一个字段做 config_db 操作。
+
+## 5. Model 与 SCB 的核心设计
+
+### 5.1 两份独立存储，避免自洽式漏检
+
+responder 持有实际 `backing_mem`；Model 持有独立的 `expected_mem` 和 `shadow[set][way]`。两者只在初始化时使用相同、确定的 `init_byte(address, seed)` 规则，不共享可变数组句柄。
+
+影子行最小字段：`valid、dirty、tag、data[LINE_BYTES]`；每 set 再保存 tree-PLRU 位。地址拆分和 byte merge 用简短函数完成。
+
+| 事件 | responder 的实际状态 | Model 的预测状态 |
+| --- | --- | --- |
+| CPU store hit | backing_mem 不变 | 合并 shadow 行的受选字节，置 dirty |
+| CPU load miss | 提供 backing_mem 对应行 | 从 expected_mem 构造预期行，预测 refill |
+| dirty eviction | 接收 DUT 输出的整行，写入 backing_mem | 先按独立 victim/data 检查，成功后提交预期写回 |
+| CBO clean | 接收必要的写回 | 清目标 dirty，保留 valid |
+| CBO flush | 接收必要的写回 | 写回后目标 valid 清零 |
+| CBO inval | 不应凭空更新 backing_mem | 丢弃目标行；随后可能重新读到旧 backing 内容 |
+
+不能只用一个“CPU 最新写值”的平面数组覆盖所有语义：dirty 行的 inval 会丢弃尚未写回的数据，reset 也不等于 flush。若只维护永久最新值，CMO/reset 的预期值就会错误。
+
+### 5.2 预测行为，不复制 FSM
+
+Model 的逻辑是行为级规则：
+
+```text
+decode request -> lookup shadow set/tag
+hit            -> read / byte-merge / CMO action
+miss           -> choose invalid-first or tree-PLRU victim
+dirty victim   -> expect WRITEBACK(old_line_addr, old_line_data)
+normal miss    -> expect FETCH(new_line_addr, expected_mem_line)
+refill/store   -> install line, merge bytes if needed, update PLRU
+```
+
+不逐周期重写 ACCESS/FETCH/WRITE_LINE 状态机。内存等待周期由 responder 控制，SCB 检查事件和必要的顺序，SVA 检查微结构控制。
+
+tree-PLRU 从 SV 第一版就存在，采用独立的固定四路树遍历算法表达，不抄 RTL 的位展开/mux 网络。先用少量手算案例校对模型；后续历史测试增加能区分 tree-PLRU 与 true LRU 的访问历史，不把 direct-mapped 模型推倒重写。
+
+### 5.3 预测、完成与取消分开
+
+`op_begin` 先形成 pending plan：预期读值、可能的 WRITEBACK/FETCH、目标行变化和 PLRU 变化。SCB 在同周期处理实际 bus 事件之前先建立此计划。
+
+已完成的 bus writeback 是不可随意回滚的外部副作用；CPU 操作最终完成与行写回不是同一个事件。建议 Model 提供 `begin_op / complete_bus / finish_op / cancel_op / reset_epoch` 五个简短入口：
+
+- 无总线命中操作在合法完成点提交逻辑变化。
+- miss 的 bus 计划在请求开始时就可用于比较，不能等 CPU 完成后才预测写回。
+- killed 请求按已定义的边界取消；只允许撤销尚未生效的计划，不用一句 `pending.delete()` 擦除已完成外部写回。
+- reset 清 pending、cache valid 和 PLRU，保留已经提交的外部内存；是否重建整个内存镜像属于新测试初始化，不是 DUT reset 的默认语义。
+- 普通 flush/CMO 同一时间只运行一个；首版不与普通请求重叠。
+
+第一版不支持活动 writeback 中途 reset。以后若加入，必须明确逐 beat 外存提交还是整行原子提交的 responder 契约，再调整模型，不能任意选择有利于测试通过的结果。
+
+### 5.4 SCB 至少检查三条路径
+
+1. CPU 路径：读返回、byte mask 合并后再读、完成一次且仅一次、kill 不产生不合法提交。
+2. bus 路径：类型、行对齐地址、旧 victim 地址、拍顺序、整行每个字节、操作数量及 WRITEBACK→FETCH 顺序。
+3. 结束路径：pending/expected/actual 队列为空，responder 不忙，无超时，关键比较确实执行过。
+
+普通事务的 bus plan 按顺序比较；全 cache flush 可用预期 dirty-line 集合逐项匹配，检查无遗漏、无重复、无多写，不必把 set/way 扫描顺序写死成通用数据正确性要求。
+
+每轮结束先执行 drain/flush，使保留在 cache 内的修改经过真实写回，再比较触达的 backing 字节。对刻意 inval 丢弃的 dirty 数据、reset 丢弃数据按对应语义处理，不能仍要求它们等于“最新 CPU store”。
+
+错误日志至少包含：seed、case/bug_id、epoch、transaction ID、cycle、op、PAdr、set/tag/offset、expected/actual bus op/address/data，以及最近约 16 个事件。
+
+### 5.5 同周期排序与对象所有权
+
+统一采样包可以同时包含本周期 CPU 和 bus 信息。SCB 显式区分：旧请求 retire、新请求进入 M、旧 bus ACK、新 bus 请求、reset/kill。
+
+事件格式从第一版就区分旧 CPU 请求 retire、新请求进入 M、旧 bus ACK 和新 bus 请求。定义每个事件归属的 ID，建立当前请求计划后再比较其 bus 事件；同边沿新旧 CPU 请求交接时，先完成旧请求再建立新请求。reset/合法取消优先处理。基础用例把相邻发射槽留空，后期启用相邻发射不改变这套排序契约。
+
+analysis port 写出后不再修改同一个对象；使用 fresh item 或 clone。尤其不能把一个重复填充的 transaction 句柄压入多个队列。
+
+## 6. SVA：少而有效，并区分环境责任
+
+### 6.1 建议保留的断言组
+
+| 组 | 建议断言 | 前提/注意 |
+| --- | --- | --- |
+| 接口合法性 | bus RW 非 11、有效 bus 地址行对齐、控制信号无 X | 正常 reset 后有效窗口；CPU 的 RW=11 可表示 AMO，不能混淆 |
+| CPU 环境契约 | M 阶段 hold 时地址/操作/写数据/掩码稳定 | 这是 BFM 责任，不能直接要求 NextSet 总与 PAdr 相同 |
+| 唯一选择 | 有效查找时 `$onehot0(HitWay)`；需要 victim 时 `$onehot(VictimWay)` | 排除 reset/尚未完成地址采样等无效窗口 |
+| kill 抑制 | FlushStage 时最终 data/tag 写使能关闭 | 检查实际 RAM 写使能，而不是仅检查上游 SetDirty |
+| refill 完整性 | 一笔 refill 写入前已收到对应整行；一笔计划只安装一次 | bind 观测与独立 bus 跟踪组合，不从 SetValid 反向定义成功 |
+| 写回稳定性 | 同一笔未完成写回地址不变；暂停拍号稳定 | ACK 结束/下一笔地址切换必须例外处理 |
+| invalidation | 合法全局 invalidate 后 valid 清零，受抑制时不应执行该动作 | 排除同周期其他有效写入；Dcache 集成通常不使用该端口 |
+| PLRU | 未授权 LRU 写入时该 set 的 LRUMemory 不变；授权时满足独立树更新 | 不误断言整个 CurrLRU 在 Stall 下不变 |
+
+DirtyBits 没有 reset 不是自动的设计错误；valid=0 时它们可以无意义。不要写 `reset |=> DirtyBits=='0`，也不要对整个未初始化 data RAM 做无 X 断言。
+
+### 6.2 少量写法示意
+
+以下只是建议文档中的示意，不是已编译交付代码；`m_hold` 为包装器确认的保持窗口，`lookup_valid` 为已经完成 tag 地址采样的有效查找窗口。内部信号通过只读 bind 取得。
+
+```systemverilog
+default clocking cb @(posedge clk); endclocking
+default disable iff (reset);
+
+ap_bus_kind: assert property (
+  !$isunknown(CacheBusRW) && $onehot0(CacheBusRW));
+
+ap_bus_align: assert property (
+  (|CacheBusRW) |-> CacheBusAdr[OFFSET_BITS-1:0] == '0);
+
+ap_hit_unique: assert property (
+  lookup_valid |-> (!$isunknown(HitWay) && $onehot0(HitWay)));
+
+// 作为环境检查：只有连续两个采样点都在同一 M 请求保持窗口才比较。
+ap_env_hold: assert property (
+  m_hold && $past(m_hold) && !$past(reset) && !FlushStage
+  |-> $stable({PAdr, CacheRW, CMOpM, WriteData, ByteMask}));
+
+// bind 到每个 cacheway；检查最终写控制。
+ap_kill_no_write: assert property (
+  FlushStage |-> !(SelectedWriteWordEn || SetValidEN || ClearValidEN));
+```
+
+有界完成性必须建立在 “responder 延迟有上界、外部 Stall 会释放” 的条件上。首版使用 SCB watchdog 更直观；普通操作和全 cache flush 使用不同预算，后者随 `NUMSETS*NUMWAYS*beats_per_line` 增长。
+
+每一类关键 SVA 配一个 `cover property` 或命中计数，确保不是 antecedent 从未发生的空通过。环境断言失败标记为 TB/protocol error，DUT 断言失败标记为 design error，避免归因混乱。
+
+## 7. COV：按事件采样，不靠大面积 cross
+
+一个主 covergroup 加少量历史 bug 的 temporal cover 足够起步。操作覆盖在 `op_done/op_kill` 采样；bus 覆盖在实际行级完成时采样；内部状态覆盖只作辅助。
+
+| 维度 | 必要 bins |
+| --- | --- |
+| op | load、store、flush_all、4 类 CMO、kill；暂不支持项显式排除 |
+| lookup | hit、miss-invalid、miss-clean-victim、miss-dirty-victim |
+| offset/mask | 8 个 word offset 均命中；8 个单 byte lane、全字节、交替字节、零掩码 |
+| 地址关系 | 同行不同 word、同 set 不同 tag、不同 set |
+| 固定实例边界 | set 0～63 均访问，包含 set 63、word 7、byte 7；tag 高位有区分度 |
+| 时序 | 无等待、短等待、长等待、末拍等待；外部 Stall 类型 |
+| way/PLRU | invalid 分配、满组替换、每 way 被命中/写回、不同树路径 |
+| CMO | hit/miss × clean/dirty；操作后 hit 或 refetch；无关 way 为 dirty |
+| 历史 bug | 每个 bug 的前置条件、触发动作、检查完成三类标记 |
+
+只选择有判别价值的 cross：`op×lookup`、`store_mask×word_position`、`CMO×target_state`、`dirty_eviction×bus_wait`、`stall×same_set_relation`。不设置 simulator×config cross；64 个 set 的访问覆盖与 4 个 way 的行为覆盖分别收敛，不制造全组合覆盖负担。
+
+跨时间的 “store→miss→writeback→refetch” 用小状态标记或 cover property 表达，不用同周期 cross 冒充事件序列。
+
+`CacheMiss/CacheAccess` 是性能事件，不可代替 Model 的 hit/miss 判定。当前 CacheMiss 在 ADDRESS_SETUP 产生，不能简单认为它是请求发起时的 miss 标志；性能计数应后期单独建契约。
+
+覆盖达标建议：定向必达 bins 全部命中；每个 bug 触发链有证据；随机测试未达 bins 逐项解释。不要用一个“总体 95%”掩盖关键 dirty eviction 或 clean-line flush 从未发生。
+
+## 8. 文件结构与 2500 行预算
+
+下列目录为建议，不表示现在已经生成。新代码统一放入 `tb/dcache`，仅依赖 `src/` RTL、该目录内的新验证代码与所选 VCS/UVM 库。旧 `exercise_tb` 保留原状，filelist、include 搜索路径和新 Makefile 均不得依赖它；VCS 构建入口独立于旧的 Verilator PowerShell runner。
+
+```text
+tb/dcache/
+  dc_cfg_pkg.sv          # 参数、typedef、地址辅助函数
+  dc_if.sv               # clocking / modport / 复用 CPU BFM tasks
+  dc_model.sv            # 纯 SV 行为模型，SV/UVM 共用
+  dc_sva.sv              # 断言与只读 bind
+  dc_uvm_pkg.sv          # 按依赖顺序 include 以下类
+  dc_item.svh
+  dc_driver.svh
+  dc_monitor.svh
+  dc_cpu_agent.svh
+  dc_mem_responder.svh
+  dc_scb.svh
+  dc_cov.svh
+  dc_env.svh
+  dc_sequences.svh
+  dc_test.svh
+  dc_top.sv
+  files.f
+  Makefile               # 仅 VCS，build/run/coverage 输出独立
+```
+
+| 部分 | 最终物理行预算 |
+| --- | ---: |
+| 配置/类型/pkg 外壳/地址函数 | 90 |
+| interface + 共用 BFM | 160 |
+| top/reset/DUT 接线 | 80 |
+| item/event 定义 | 100 |
+| CPU driver，首版即确定的轻量 E/M 时序 | 230 |
+| 统一 CPU/bus monitor | 170 |
+| CPU agent | 65 |
+| memory responder + backing memory | 210 |
+| Model，固定四路 shadow cache/byte merge/PLRU/CMO | 340 |
+| SCB/队列/超时/诊断 | 200 |
+| COV | 130 |
+| SVA/bind | 150 |
+| env | 75 |
+| sequence/历史缺陷配方 | 270 |
+| test/objection/结束检查 | 80 |
+| **合计** | **2350** |
+| **未分配余量** | **150** |
+
+统计口径：包含所有活动 `.sv/.svh` 的空行、注释和 bind glue；每个源文件只计一次。复用的 SV helper 仍计入，不通过 include 隐藏代码量。UVM 库、DUT、构建脚本和历史教学 TB 不计入“活动 UVM 平台”这一口径；可另报仓库验证代码总量。
+
+这是设计预算而非已测得代码量。若某阶段超预算，先减少继承层级、重复 sequence 和通用化接口，不删核心检查器，也不把多条语句挤在一行假装精简。
+
+## 9. 分阶段实施与退出条件
+
+### S0：冻结单配置与 VCS 构建契约
+
+冻结第 2.3 节的全部尺寸、数据类型和地址函数，以及 CPU E/M 两阶段时序、bus 八拍采样/ACK、CMO 操作表和事件格式。工具采用第 12.1 节的单一 VCS 基线，不安排多版本比较。
+
+本阶段只静态审阅 filelist、库映射、UVM DPI、coverage 选项和采样规则；沿用用户“不直接验证”的要求，不启动 VM、探测许可证或运行工具。实际实现获准开始后，第一次 SV smoke 顺便验收编译/运行链，不另建一套多工具 feature-probe 工程。
+
+退出条件：单一配置表与 filelist 明确；手工逐周期核对一个 load hit 和一个 load miss；环境里每个输入只有一个驱动者；为实际实施保留日志/VDB 检查项。静态通过不写成 VCS 动态通过。
+
+### S1：固定最终配置的自检 SV TB，约 900～1100 行
+
+直接使用 64 sets、4 ways、64 B line、64-bit 数据口，不使用 UVM、不做复杂约束随机。只建立一个请求入口、一个 responder、一个纯 SV Model 和一个检查循环。四路 shadow cache、3-bit/set PLRU、56-bit 地址类型、八拍服务与事件格式一次落地；先只用少量 set/tag 降低读波形负担。
+
+至少有以下闭环：
+
+1. reset→cold load→refill→同地址 hit。
+2. store hit→各 byte mask→读回，并检查其他字节未变。
+3. store miss→refill merge→整行逐 word 读回。
+4. 同 set 填入 4 个 tag，制造独立模型预测的 dirty victim，再访问第 5 个 tag→旧行写回→refetch 检查。写命中会更新 PLRU，所以选择受害行时必须考虑刚发生的 store。
+5. 多个 set 的 dirty 行→flush_all→backing memory 一致，再次 flush 不重复写回。
+6. 八拍 refill/writeback 加固定等待；检查第 0～7 拍无缺失/重复，同一持续请求不能被计为多笔。
+
+基础 SVA 与 COV 从这个阶段就存在，Model/SCB 不等 UVM 阶段才出现。基础读写、invalid-first 和四路 PLRU 必须完整；CMO 行为分支可以后续补充，但类型、模型存储布局、事件 ID 和 API 不再因参数变化重构。
+
+退出条件：全部场景自检；故意改变一个 expected byte 能稳定失败；丢一个写回 beat 能被检测；结束时所有队列排空。
+
+### S2：同配置、同 VCS 的 UVM 形式化，约 1500～1800 行
+
+把请求列表搬进 sequence，BFM 放入 interface 供 driver 调用，检查循环封装为 SCB，采样移入 monitor，内存服务封装为 component。Model 的核心行为保持不变。
+
+SV/UVM 均在同一个 VCS 版本、同一个固定配置下，使用同一个显式事务列表与显式延迟列表。仅使用相同随机 seed 不足以保证二者随机调用顺序相同，因此不能把“相同 seed”当成轨迹相同的充分条件。这是 TB 封装等价检查，不是跨模拟器比对。
+
+退出条件：每个定向用例的 op/bus 轨迹、读结果、写回行和比较次数一致；日志无 UVM error/fatal；结束前通过 drain；未新增为了适配 UVM 才需要的额外 DUT delay。
+
+### S3：增加设计历史缺陷触发场景，约 1900～2100 行
+
+不增加配置、不更换 Model。使用既有四路算法和流水入口，增加同 set 第 5 条冲突行、有效/无效 way 分配、外部 Stall 和 E/M 地址错开的配方，扩展 dirty forwarding 与 PLRU 的 SVA/COV。
+
+优先落实后文 H1/H2：先数据正确，再替换与保持窗口正确。H1 的相邻 dirty 旁路用 SVA 直接检查，写回再做最终数据检查；不要为了让旧的一路配方立即逐出 A 而改回 1-way。不得把内部 VictimWay 读出来作为 Model 的选择结果。
+
+退出条件：4-way 中每个 way 都经历命中/dirty eviction；至少一个序列区分 true LRU 与 tree-PLRU；预先列出的历史突变被对应 checker 检出。
+
+### S4：CMO、flush 与 kill，约 2150～2350 行
+
+补充 H3～H5 的独立 CMO 语义、全 flush 集合检查和合法 kill 生命周期处理。通过已有 E/M 调度入口启用 CMO 后立即访问不同 set 的配方，不改变固定接口宽度、beat 数或 Model 存储结构。
+
+退出条件：clean/dirty/miss 的 CMO 矩阵通过；必须触发 #1725/#1746 类 SRAM 地址更新窗口；所有数据写回都由真实 bus monitor 检查，而非 backdoor 读取后直接更新 expected。
+
+### S5：固定实例覆盖收敛；集成扩展单列可选项
+
+使用同一编译配置扩展访问集合，覆盖全部 64 个 set、8 个 word、8 个 byte lane、4 个 way、高位 tag、长等待和已有 CMO 配方；必要时补充轻量 SelHPTW 切换/外部保持的端口级场景。
+
+H6/H7 的完整 fence.i trap、#1538 复现，以及 non-cacheable CBO_ZERO、跨行未对齐和真实 AHB，列为需要新范围授权的父工程集成任务，不是本次单元平台必须一路做完的阶段。
+
+退出条件：固定实例必达 bins 收敛，5 个主线历史课题完成适用性/触发/checker 记录；区分“单元边界已覆盖”和“CPU 原始 bug 已复现”。无需其他模拟器或其他参数配置通过，才允许本次平台验收。
+
+## 10. 用真实 GitHub historical bugs 驱动增量
+
+以下按环境依赖顺序排列，而非单纯按提交日期排列。相关修复 diff 已结合本地 Git 历史检查；issue/PR 页面在本次考察中查询。测试配方是本文的迁移建议，不是声称已在本地复现。
+
+筛选规则：保留能转化为独立设计不变量的历史问题，例如字节保持、dirty forwarding、PLRU 更新、CMO 失效和重新寻址；移出只要求解释不同模拟器行为的工具问题。问题最初在哪个模拟器发现，不决定它是否值得测；有明确 RTL 机制、能在固定配置下构造检查，就可以在 VCS 中验证，但没有实测前不保证旧缺陷一定在 VCS 下重现。
+
+H1～H5 为主线设计课题；H6/H7 为集成边界参考。本次不以“GitHub 上所有 cache issue 都复现”作为完成标准。
+
+### H1：dirty bit 同址读写旁路，数据基础阶段
+
+- 历史证据：[8a4868ac5，2024-11-12](https://github.com/openhwgroup/cvw/commit/8a4868ac57e79c4b06b083dde0e8f3b854c7422f)。补丁在更新 dirty 位时，对 tag/data set 相同的情况直接转发新的 Dirty。
+- 最小配方：四路已就绪时对 A 做 store hit，分别制造 `CacheSetData==CacheSetTag` 和不相等的合法读地址窗口；用每 way 的 SVA 在下一采样点检查 dirty 更新/旁路。随后通过模型计算的访问历史让 A 成为 victim，再访问同 set 新 tag 检查写回。
+- 新增内容：相邻操作配方、dirty forwarding SVA 和对应覆盖；存储与 PLRU 预测从 S1 复用。
+- 检查：同址 dirty 更新必须在对应观测点反映新值，异址读取不能串用；A 真正成为 victim 时写回须包含刚写入的字节，其他行不能被污染。相邻旁路缺陷由时序断言捕捉，较晚写回不替代该检查。
+- 四路约束：组未满时新 tag 只分配 invalid way；store A 又会将 A 更新为近期使用。不能把 “A dirty→任意 B miss→必须写回 A” 当成本配置的普遍规则。
+- COV：dirty 更新的同址/异址窗口、断言前件命中，以及已预测 dirty victim 的实际写回。
+- 本地状态：存在补丁对应的 Dirty forwarding 代码。
+
+### H2：Stall 期间 LRU 地址/状态污染，固定四路时序测试
+
+- 历史证据：[3137fd7db，2024-11-11](https://github.com/openhwgroup/cvw/commit/3137fd7db207472d09ff44bf455f43c831d10a61)。修复增加独立 LRU 地址选择，将 Stall 纳入选择条件。
+- 最小配方：4-way 填满 set S，建立确定的 PLRU 历史；M 阶段保持 S，E 阶段预备另一个 set T；施加合法 Stall 后释放，再向 S/T 分别制造替换。
+- 新增内容：两阶段地址错开的 Stall 配方与断言/覆盖；复用已有 E/M 控制和独立 tree-PLRU，不重做 driver。
+- 检查：受影响 set 的下一 victim 与独立预测一致，未访问 set 的历史不被污染；不要要求每个 Stall 周期整个 LRU 模块完全静止。
+- COV：Stall×E/M 同/异 set；替换 victim 的所有 way。
+- 本地状态：`AdrSelMuxSelLRU` 已包含 Stall。
+
+### H3：clean 行执行 CBO.FLUSH 后仍 valid，CMO 语义阶段
+
+- 历史证据：[b7b7c7972](https://github.com/openhwgroup/cvw/commit/b7b7c797265fe789e6875b015b0a2d0309b138de) 修复 clean 行 flush 未清 valid；紧随的 [383fce552](https://github.com/openhwgroup/cvw/commit/383fce552227c1201df7fc111bcc237833f8e416) 调整条件，避免 dirty 路径过早清 valid。
+- 最小配方：clean A→CBO_FLUSH(A)→load A，必须重新 fetch；dirty A→CBO_FLUSH(A) 必须先写回再失效；CBO_CLEAN(A) 后 load A 应保留命中。
+- 新增环境能力：独立 CMO enum、valid/dirty 行模型、对“没有 bus 操作”的检查。
+- 检查：语义顺序、写回数据和后续是否 refetch；单独比较 read data 不足以发现 clean 行未失效。
+- COV：clean/dirty × clean/flush × 后续 hit/refetch。
+- 本地状态：具备修复条件，但仍应加入多路、无关 dirty way 的扩展组合。
+
+### H4：CBO.ZERO 后缺少 SRAM 重新寻址，背靠背阶段
+
+- 历史证据：[#1725](https://github.com/openhwgroup/cvw/issues/1725) 报告 zero 一个地址影响另一个地址；本地修复 [d08350fdd](https://github.com/openhwgroup/cvw/commit/d08350fdda402f48ac1bdf93611dc6ba110662c9) 增加 no-eviction zero 的 stall/ADDRESS_SETUP。
+- 最小配方：两个不同 set 的有效行 A/B 保存不同非零图案；CBO_ZERO(A) 后紧接 load B，再读 A 和邻近行。改变 zero 的行内地址低位，并覆盖 hit/miss、clean/dirty victim。
+- 新增内容：使用既有 E/M 相邻调度入口的 CMO 配方，以及 CMO 完成/下一 SRAM 寻址的检查；不重写基础接口。
+- 检查：A 整行零，B 与邻行不变，zero 的合法 WriteData 必须为零。
+- COV：zero-no-eviction→next-op different-set，first/middle/last offset。
+- 本地状态：已包含相应 ADDRESS_SETUP 修复。第一版全插 bubble 的 TB 不足以验证该修复。
+
+### H5：CBO.INVAL 后紧接 load 返回错误，CMO 时序推广
+
+- 历史证据：[#1746](https://github.com/openhwgroup/cvw/issues/1746) 报告 inval 后返回非预期数据；[0e36f780e](https://github.com/openhwgroup/cvw/commit/0e36f780e2bcb802338058fb621b8bf3986284f7) 将无 dirty writeback 的 CMO 统一转入 ADDRESS_SETUP，并纳入 stall 条件。
+- 最小配方：A/B 不同 set，重复修改 A；在 A 行内不同 offset 做 inval，然后立即访问 A/B。dirty inval 用本地 discard 策略检查 backing 旧值，不套用“最新 store 永远可见”。
+- 新增内容：复用 H4 的相邻时序，仅新增配方和覆盖，不新增 driver 类型。
+- 检查：无串行数据、目标失效正确、无关行保持；检查因失效导致的真实 refetch。
+- 本地状态：已包含全 CMO 的 ADDRESS_SETUP/stall 条件。
+
+### H6：fence.i 与 trap 并发，可选集成参考
+
+- 历史证据：[#1714](https://github.com/openhwgroup/cvw/issues/1714) 与 [PR #1750](https://github.com/openhwgroup/cvw/pull/1750)，引入独立 InvalidateFlushStage 等调整。
+- 单元配方：在无其他写入的受控条件下，组合 invalidate 与 InvalidateFlushStage，检查 valid/PLRU 是否按契约保持；检查提交前被 FlushStage 杀死的 store 不写 RAM。
+- 新增环境能力：kill/reset epoch、final write-enable SVA、取消覆盖。
+- 边界：真实 Dcache 的 `InvalidateCache` 在 LSU 中接 0；全 cache invalidate 属于通用 cache 模块端口测试，不是该 Dcache 实例的主功能。原始 fence.i→I$ invalidate+D$ flush+trap 需要 IFU/LSU/流水集成测试。
+- 本地状态：新增端口与相应连线已存在；不据此声称原始 SoC 场景已验证。
+
+### H7：HPTW/ITLB miss 并发导致 store 丢失，可选集成研究
+
+- 历史证据：[#1538](https://github.com/openhwgroup/cvw/issues/1538) 当前为 reopened/open；相关修复被 [PR #1774](https://github.com/openhwgroup/cvw/pull/1774) 回退，回退说明提到 FPGA Buildroot 失败。
+- 单元配方：先检查 SelHPTW 导致地址来源切换、切回后 tag/data 重新对齐，以及外部 Stall/FlushStage 下 pending store 的处理。
+- 新增环境能力：复用 E/M 控制和数据保持监测；记录外部控制的具体波形脚本。
+- 边界：BTB、DTLB/ITLB、页表权限与完整 HPTW 状态不在提取 DUT 内，不能声称在裸 cache 上复现完整 issue。
+- 本地状态：包含回退，不能把曾出现过的 fix commit 当作当前已修复证明。列为 open integration risk，而非已完成单元回归条目。
+
+### 10.1 每个 bug 的交付闭环
+
+每个新增项只要求一个小闭环：
+
+```text
+GitHub issue/commit/PR
+  -> 本地版本适用性与前置条件
+  -> 最小端口级 stimulus / 明确的集成缺口
+  -> 一个主要 checker + 一个触发覆盖点
+  -> 修复版 PASS 与缺陷版/定向突变 FAIL 的证据
+```
+
+报告字段建议：`bug_id、source_url、fix_sha、revert_sha、fixed_config_id、vcs_version、precondition、sequence、checker、coverage_bin、expected_status、observed_status`。配置 ID 与 VCS 版本是可追溯信息，不是新增回归矩阵轴。
+
+历史 checkout 经常存在端口和参数漂移，不为了迁就旧版本更改固定配置或长期维护一套旧 TB。允许时在隔离副本中仅回退相关 RTL 条件做突变，并明确标记为“历史缺陷机制的 mutation”，不要宣称等价于完整旧版本。只有旧版本本身可沿用同一接口/配置时才考虑原样复现；否则记录边界。不要在当前工作树反复 checkout、覆盖用户 RTL。
+
+### 10.2 移出主线：TOOL-752
+
+[#752](https://github.com/openhwgroup/cvw/issues/752) 与 [2fc9edff4](https://github.com/openhwgroup/cvw/commit/2fc9edff45194d02d523a411869fcea31e9a0e10) 留作工具历史说明，不设置专门的 VCS/Verilator/Questa 对照任务，不计入主线 bug 完成率，不将其复现作为本平台验收条件。
+
+仍保留不同 way 的 tag/data 隔离、LRU 正确性、合法采样和无竞争写法：这些是设计/TB 的基础要求，不需要以工具争议作为测试理由。使用 VCS 也不能取消 `$past` 首拍保护、clocking 采样或 X 检查。
+
+## 11. 本次静态考察发现的优先验证风险
+
+本节是从本地代码推导的测试线索，未运行复现，不是已经确认的新增 bug。
+
+### R1：HitLineDirty 的来源未显式按命中 way 限定
+
+本地 `cacheway` 的 `HitDirtyWay = Dirty & ValidWay`，顶层再执行 `HitLineDirty = |HitDirtyWay`。其信号名看起来像“命中行是否 dirty”，实际表达式没有 HitWay 限定。
+
+建议专测：同 set 内 clean A 与 dirty B 共存，在 A 上做 clean/flush/zero，检查不该发生的写回、A/B 的有效性、以及 B 的数据保持。需要结合状态机与选 way 路径复现后，才能判定是正确但保守的操作、性能问题还是功能错误。
+
+证据：[HitDirtyWay](D:/验证项目/cvw/cache_extracted/src/cache/cacheway.sv:115)、[HitLineDirty 汇总](D:/验证项目/cvw/cache_extracted/src/cache/cache.sv:137)。
+
+### R2：CMO/普通 miss 共用输出旁路
+
+`SelFetchBuffer` 在 WRITE_LINE 和 ADDRESS_SETUP 都置位，CMO 也会经过 ADDRESS_SETUP。CPU monitor 不能在每个低 CacheStall 周期盲目比较 ReadDataWord；CMO 没有普通 load 返回，必须确认正在完成的是哪种操作。
+
+建议专测 CMO→load、store miss→load、writeback ACK→fetch 的相邻边界，而不是因为某周期 ReadDataWord “不对”就直接判错。
+
+### R3：全局 FlushCache 不等于 CBO_FLUSH
+
+全局 FlushCache 扫描全部 dirty 行写回，代码并不因此统一清除所有 valid；CBO_FLUSH 是目标行写回并失效。Model 必须用不同操作枚举和后置条件。
+
+全局 flush 中 dirty 清除的时点也不同于普通写回完成；RTL 注释明确讨论单核条件。不要套用 snoop/多核一致性断言。
+
+### R4：固定四路配置下的初始化与边界
+
+新平台一直运行四路，不存在绕开 PLRU 的初期配置。用稀疏访问调试后，仍须覆盖末 set、末 word、末 byte 和高 tag，不能把“只访问前两个 set”误写成完整实例覆盖。VCS 的四态控制检查也不能替代 valid 约束：行为 RAM 的 bit 存储会隐藏部分未初始化 X，复位断言应围绕 valid、控制和合法数据使用点，不围绕全 RAM 清零。
+
+## 12. 工具、回归与验收
+
+### 12.1 只使用一个 VCS 基线
+
+拟定基线为 **VCS O-2018.09-SP2 + 随附 UVM 1.2**，沿用 `D:/w1465` 中已经记录过 UVM 仿真和官方 URG 成功的 CentOS 7 VM 环境。已有 [6-test URG 报告](D:/w1465/VCS18_CR2_URG_Report_20260812/urgReport/dashboard.txt:1) 与 [VCS18 运行故障后续处理](D:/w1465/VCS_故障病例库.md:628) 支撑这一选择；不是说当前 Dcache 已经在该环境通过。
+
+新平台自己建立小型 VCS Makefile/filelist，只借鉴已经查明的工具调用约束，不复制 AHB 工程的 runner/验证框架，也不复制六个习题的代码：
+
+- 工具明确使用 `-full64`，保持 SystemVerilog 编译和统一时间精度。
+- VCS18 使用独立 WORK 库映射；分阶段编译时 UVM 选项、DPI 链接按该安装版本的已知流程处理，不混用 VCS2023 专用选项。
+- 按既有记录保留 `VCS_USE_MALLOC=1`，临时清除遗留 `VCS_ARCH_OVERRIDE`；不改系统库、许可证或全局 shell 配置。
+- 实施运行时在 Linux VM 的纯英文路径下使用独立工程副本和输出目录，Windows 源码保持清晰，不让旧 AHB/练习产物混入。
+- 首个正式回归就启用所需 coverage 插桩、功能 covergroup 和 per-run VDB；确认 ASSERT/GROUP 真正进入报告。不能只依据 UVM 日志中的百分比验收。
+
+相关调用约束见 [现有 VCS18 toolchain](D:/w1465/AHB_Matrix_vcs18_worktree/mk/toolchains/vcs18.mk:1)。这是工具设置参考，不是新 Dcache Makefile 应直接 include 的外部工程依赖。
+
+VCS2023 的既有 URG 风险仅留作环境背景，不安排 2018→2023 的阶段迁移，也不建立版本矩阵。若未来必须改版本，需要单独记录原因和一次工具验收，不将它变成常规测试轴。当前不运行许可证探测、编译、仿真或 URG。
+
+使用 VCS 不改变 Model/SCB 的独立性要求；SVA 只负责时序/控制，COV 只证明观察到场景，不能因为采用商用工具就省略数据正确性检查。
+
+### 12.2 推荐回归层次
+
+| 回归 | 内容 | 退出条件 |
+| --- | --- | --- |
+| 每次修改 smoke | 固定最终配置的基础 6 类闭环、SVA、结束队列检查 | 零错误、比较计数非零 |
+| bug regression | 同一配置/同一 VCS 的 H1～H5 定向用例、必要延迟脚本 | 每个主线 bug 的 trigger/check bins 命中 |
+| 小规模随机 | 热点 set、冲突 tag、word/mask、有限等待 | 先 10 seeds×100 ops 调环境，再按覆盖缺口扩展 |
+| 收敛回归 | 同一配置下全部 set/word/byte/way、高位 tag、长等待、CMO 配方 | 固定实例必达覆盖与数据完整性通过，无未解释排除项 |
+| checker 自测 | 注入错字节、丢 beat、错 victim、漏 invalidate | 每个突变被预定 checker 稳定检出 |
+
+seed 数是调试/回归起点，不是正确性证明；每个随机失败保存事务与延迟脚本并缩减为定向用例。
+
+### 12.3 最终验收清单
+
+- 活动 SV/SVH 物理行数 ≤2500，优选约2350；提供逐文件统计和编译清单。
+- 新平台不复制、include 或链接六个旧习题的验证代码；不依赖旧练习 runner。
+- 原始 RTL 不因迁就 TB 被修改；若有独立修复另开明确的变更范围。
+- SV 与 UVM 在同一 VCS、同一最终配置下的基础用例轨迹一致；UVM 只是组织形式的变化。
+- Model 不读取 DUT 的数据/dirty/victim 作为期望，不与 responder 共享可变内存。
+- CPU load、store merge、bus writeback 整行、地址、数量、顺序均有独立检查。
+- SVA 真正启用且关键 antecedent 被触发；环境错误与 DUT 错误分开报告。
+- COV 按完成/取消事件采样，历史触发链有明确 bins，未支持功能单独列出。
+- 始终使用 64 sets × 4 ways、64 B line、64-bit 数据口；PLRU、八拍与边界覆盖达标，不要求其他配置。
+- TOOL-752 不进入 DUT bug 完成率，不要求 Verilator/Questa 或第二 VCS 版本通过。
+- 仿真结束前 drain；pending/expected/actual 清空；至少发生过预期的比较和写回。
+- 对 #1538、fence.i trap 等完整系统行为明确标注单元级验证边界。
+
+## 13. 建议实际开工顺序
+
+第一步只做一件事：在新的 `tb/dcache` 中，从零实现固定最终配置下的 load/store/refill/dirty eviction/flush SV 自检闭环。一次确定事件采样、四路 Model/PLRU、八拍传输和数据类型，不从六个习题搬运代码。
+
+第二步原封不动迁移行为 Model 与配方，建立简明 UVM 外壳。
+
+第三步按 H1→H2→H3→H4/H5 增量增加设计相关的定向场景、checker 和覆盖；再收敛固定实例全部边界。H6/H7 留作可选集成扩展，TOOL-752 不进入主线。
+
+整个过程变化的是请求序列、访问地址集合和功能检查的深度；不变化的是 DUT 几何、接口宽度、基本数据结构、VCS 版本和采样契约。发现真实问题仍要修正，但不人为制造配置迁移和旧习题重构的返工。
+
+这一方案的重点不是用最少类名搭出一个 UVM 示例，而是在 2500 行以内保持可追溯的闭环：**接口契约正确、参考预测独立、实际观测完整、历史问题能定位。**
+
+---
+
+考察与修订依据：前序本地 RTL/父工程接口与历史 GitHub 证据、`D:/w1465` 的静态工具记录，以及用户本次提出的 VCS-only、固定最终配置、不复用六个习题三项约束。前序另做过旧 EX04 的 Verilator lint，它既不是本次 VCS 验证，也不作为新平台验收证据。本轮只修订文档，没有修改 RTL/TB、复制旧代码、启动 VM、查询许可证或运行编译仿真。文中行数与退出条件均为实施目标。

@@ -1,0 +1,5 @@
+/build/
+/tmp/
+tb/exercises/**/.verilator_build/
+tb/exercises/**/.verilator_lint/
+tb/exercises/**/.verilator/
