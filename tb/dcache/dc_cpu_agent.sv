@@ -10,10 +10,10 @@ class dc_cpu_agent extends uvm_agent;
 
     function void build_phase(uvm_phase phase);
         super.build_phase(phase);
-        sequencer = uvm_sequencer::type_id::create(
+        sequencer = uvm_sequencer #(dc_item)::type_id::create(
             "sequencer", this
         );
-        driver = dc_driver::type_id:create(
+        driver = dc_driver::type_id::create(
             "driver", this
         );
     endfunction

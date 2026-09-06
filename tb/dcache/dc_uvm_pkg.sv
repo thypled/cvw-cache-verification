@@ -9,6 +9,7 @@ package dc_uvm_pkg;
   `include "dc_sv01_sequence.sv"
   `include "dc_driver.sv"
   `include "dc_cpu_agent.sv"
+  `include "dc_mem_responder.sv"
 
   // Future S1B components belong here after their classes are defined.
 endpackage
