@@ -1,0 +1,14 @@
+package dc_uvm_pkg;
+  import uvm_pkg::*;
+  `include "uvm_macros.svh"
+
+  import dc_cfg_pkg::*;
+
+  `include "dc_item.sv"
+  `include "dc_base_sequence.sv"
+  `include "dc_sv01_sequence.sv"
+  `include "dc_driver.sv"
+  `include "dc_cpu_agent.sv"
+
+  // Future S1B components belong here after their classes are defined.
+endpackage
