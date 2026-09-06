@@ -1,0 +1,59 @@
+class dc_driver extends uvm_driver #(dc_item);
+    `uvm_component_utils(dc_driver)
+
+    virtual dc_if vif;
+
+    function new(string name = "dc_driver",
+                 uvm_component parent = null);
+        super.new(name, parent);
+    endfunction
+
+
+    function void build_phase(uvm_phase phase);
+        super.build_phase(phase);
+
+        if (!uvm_config_db #(virtual dc_if)::get(
+                this, "", "vif", vif)) begin
+            `uvm_fatal("DC_DRV", "Failed to get virtual dc_if")
+        end
+    endfunction
+
+
+    task run_phase(uvm_phase phase);
+        dc_word_t returned_data;
+
+        forever begin
+
+            seq_item_port.get_next_item(req);
+
+            `uvm_info(
+                "DC_DRV",
+                $sformatf("Driving op=%0d addr=%h",
+                          req.op, req.addr),
+                UVM_HIGH
+            )
+
+            case (req.op)
+
+                DC_OP_LOAD: begin
+                    vif.cpu_load(req.addr, returned_data);
+                end
+
+                default: begin
+                    `uvm_fatal(
+                        "DC_DRV",
+                        $sformatf(
+                            "Unsupported operation in S1A: op=%0d",
+                            req.op
+                        )
+                    )
+                end
+
+            endcase
+
+            seq_item_port.item_done();
+
+        end
+    endtask
+
+endclass
