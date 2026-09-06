@@ -71,6 +71,27 @@ interface dc_if(input logic clk);
     SelHPTW              = 1'b0;
   endtask
 
+  // Moved from the standalone SV01 reset BFM without changing its protocol.
+  // reset is active-high and is released on a negedge after three posedges.
+  task automatic reset_the_dut();
+    reset                = 1'b1;
+    Stall                = 1'b0;
+    FlushStage           = 1'b0;
+    InvalidateFlushStage = 1'b0;
+    CacheRW              = 2'b00;
+    FlushCache           = 1'b0;
+    InvalidateCache      = 1'b0;
+    CMOpM                = 4'b0000;
+    NextSet              = '0;
+    PAdr                 = '0;
+    ByteMask             = '0;
+    WriteData            = '0;
+    SelHPTW              = 1'b0;
+    repeat (3) @(posedge clk);
+    @(negedge clk);
+    reset = 1'b0;
+  endtask
+
   // Moved from the standalone SV01 CPU BFM without changing its protocol.
   task automatic cpu_load(
       input  dc_addr_t addr,
