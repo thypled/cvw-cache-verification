@@ -1,0 +1,106 @@
+interface dc_if(input logic clk);
+  import dc_cfg_pkg::*;
+
+  // CPU-side inputs to the cache.
+  logic                         reset;
+  logic                         Stall;
+  logic                         FlushStage;
+  logic                         InvalidateFlushStage;
+  logic [1:0]                   CacheRW;
+  logic                         FlushCache;
+  logic                         InvalidateCache;
+  logic [3:0]                   CMOpM;
+  logic [11:0]                  NextSet;
+  logic [PA_BITS-1:0]           PAdr;
+  logic [WORDLEN/8-1:0]         ByteMask;
+  logic [WORDLEN-1:0]           WriteData;
+  logic                         SelHPTW;
+
+  // Cache outputs to the CPU / performance counters.
+  logic                         CacheCommitted;
+  logic                         CacheStall;
+  logic [WORDLEN-1:0]           ReadDataWord;
+  logic                         CacheMiss;
+  logic                         CacheAccess;
+
+  // Line-level bus interface.
+  logic                         CacheBusAck;
+  logic                         SelBusBeat;
+  logic [LOGBWPL-1:0]           BeatCount;
+  logic [LINELEN-1:0]           FetchBuffer;
+  logic [1:0]                   CacheBusRW;
+  logic [PA_BITS-1:0]           CacheBusAdr;
+
+  clocking cpu_cb @(negedge clk);
+    default input #1step output #0;
+    output Stall, FlushStage, InvalidateFlushStage;
+    output CacheRW, FlushCache, InvalidateCache, CMOpM;
+    output NextSet, PAdr, ByteMask, WriteData, SelHPTW;
+    input CacheCommitted, CacheStall, ReadDataWord, CacheMiss, CacheAccess;
+  endclocking
+
+  clocking mon_cb @(posedge clk);
+    default input #1step;
+    input reset, Stall, FlushStage, InvalidateFlushStage;
+    input CacheRW, FlushCache, InvalidateCache, CMOpM;
+    input NextSet, PAdr, ByteMask, WriteData, SelHPTW;
+    input CacheCommitted, CacheStall, ReadDataWord, CacheMiss, CacheAccess;
+    input CacheBusAck, SelBusBeat, BeatCount, FetchBuffer;
+    input CacheBusRW, CacheBusAdr;
+  endclocking
+
+  clocking bus_cb @(negedge clk);
+    default input #1step output #0;
+    input CacheBusRW, CacheBusAdr;
+    output CacheBusAck, SelBusBeat, BeatCount, FetchBuffer;
+  endclocking
+
+  task automatic init_signals();
+    reset                = 1'b1;
+    Stall                = 1'b0;
+    FlushStage           = 1'b0;
+    InvalidateFlushStage = 1'b0;
+    CacheRW              = 2'b00;
+    FlushCache           = 1'b0;
+    InvalidateCache      = 1'b0;
+    CMOpM                = 4'b0000;
+    NextSet              = '0;
+    PAdr                 = '0;
+    ByteMask             = '0;
+    WriteData            = '0;
+    SelHPTW              = 1'b0;
+  endtask
+
+  // Moved from the standalone SV01 CPU BFM without changing its protocol.
+  task automatic cpu_load(
+      input  dc_addr_t addr,
+      output dc_word_t data
+  );
+    int unsigned wait_cycles;
+
+    @(negedge clk);
+    CacheRW = 2'b00;
+    NextSet = addr[11:0];
+
+    @(negedge clk);
+    PAdr    = addr;
+    CacheRW = 2'b10;
+
+    wait_cycles = 0;
+    do begin
+      @(negedge clk);
+      wait_cycles++;
+      if (wait_cycles > LOAD_TIMEOUT_CYCLES)
+        $fatal(1, "CPU load timeout at address %h", addr);
+    end while (CacheStall || Stall);
+
+    data = ReadDataWord;
+
+    CacheRW   = 2'b00;
+    PAdr      = '0;
+    NextSet   = '0;
+    ByteMask  = '0;
+    WriteData = '0;
+  endtask
+
+endinterface
