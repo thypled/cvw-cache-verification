@@ -1,28 +1,31 @@
 # Wally Dcache 轻量验证平台建议：VCS 单工具、固定最终配置
 
-考察日期：2026-09-04  
+初次考察日期：2026-09-04
+
 阶段规划修订：2026-09-05（SV 初级阶段完成后提前引入 UVM）
 
-考察对象：`D:/验证项目/cvw/cache_extracted`  
-交付性质：结构考察与实施建议，不是已经实现或通过回归的 UVM 平台。
+实现进度更新：2026-09-07（以当前 S1A 实现为起点，推进 S1B）
 
-修订约束：按用户要求，仅以 VCS 为目标；取消多模拟器对照与配置矩阵。从第一版 SV TB 开始使用同一最终配置，后续增加场景、检查和覆盖，不通过更换几何参数推进阶段。旧六个习题的验证代码全部不复用，新平台从 RTL/接口契约独立建立。本次仅修改建议文档，不修改 RTL/TB，也不运行 VCS。
+考察对象：`D:/验证项目/cvw/cache_extracted`  
+交付性质：现有实现进度记录与后续实施建议。当前已有 S1A UVM 读路径实现；本文不新增仿真通过声明。
+
+修订约束：按用户要求，接受当前已有验证环境的正确性，本次仅考察实现进度，不重新审查环境正确性或工具可用性。仅以 VCS 为目标；取消多模拟器对照与配置矩阵。从第一版 SV TB 开始使用同一最终配置，后续增加场景、检查和覆盖，不通过更换几何参数推进阶段。旧六个习题的验证代码全部不复用。本次仅更新本文并新增 [S1B 阶段建议](D:/验证项目/cvw/cache_extracted/Dcache验证平台1B阶段建议.md)，不修改 RTL/TB，也不运行 VCS。
 
 ## 1. 结论与推荐路线
 
 建议将验证对象固定为 `cache.sv` 的 Dcache 实例，即 `READ_ONLY_CACHE=0`。从第一天使用 **64 sets × 4 ways × 64-byte line、64-bit 数据口、56-bit 物理地址**，即 16 KiB Dcache；工具目标固定为 **VCS + UVM 1.2**，采用以下路线：
 
 1. **S1 保留已完成的 SV 初级测试基线**：当前 `tb/tb_cache.sv` 的 SV01 覆盖 clean load miss→八拍 refill→同址 hit；它不代表原 S1 的完整读写/替换/flush 清单已经完成。
-2. **插入 S1A：先将现有简单测试等价 UVM 化**：迁移现有 CPU BFM、读 responder、采样与检查，建立最小 agent/env/test/sequence。只迁移已实现行为，不以补齐原 SV 清单作为进入 UVM 的前提。
+2. **S1A 已有实现，作为后续扩展基线**：`tb/dcache` 已建立 CPU BFM、读 responder、monitor、SCB、agent/env/test/sequence、SVA 和编译清单，SV01 已写成 UVM sequence。沿用这些组件，功能范围见第 2.5 节。
 3. **插入 S1B：在 UVM 上补齐原 SV 阶段余项**：补齐 store/mask、store miss merge、四路 Model/PLRU、dirty eviction、全局 flush、写回与基础 SVA/COV；新场景直接写为 UVM sequence，不另建对应的纯 SV 测试套件。
 4. **原 S2 缩减为 UVM 环境整理与验收**：复核组件连接、配置、生命周期、回归入口和证据完整性，复用 S1A/S1B 的交付，不再重复封装或重写模型。
 5. **S3～S5 按设计相关的历史 bug 增量扩展并收敛**：从 dirty forwarding、PLRU/stall，到 CMO、flush/kill；HPTW/LSU 完整系统问题另列可选集成清单。工具争议不作为 DUT 验证主线。
 
-这里的“最小 SV TB”指最少激励与组织层次，不指缩小 DUT。现有固定参数与八拍读传输在 S1A 中保留，事件接口在迁移时明确，完整四路模型在 S1B 中补齐；不经历 1-way→2-way→4-way、32-bit→64-bit 的重复迁移。第 3～8 节描述目标环境契约，未实现的能力按第 9 节归属逐步补齐，不倒推为 SV01 已有能力。
+这里的“最小 SV TB”指最少激励与组织层次，不指缩小 DUT。现有固定参数与八拍读传输已在 S1A 中保留，CPU 请求/完成和 fetch/ACK 事件已有实现；完整四路模型及写回事件在 S1B 中补齐。不经历 1-way→2-way→4-way、32-bit→64-bit 的重复迁移。第 3～8 节描述目标环境契约，当前实现以第 2.5 节为准，未实现的能力按第 9 节逐步补齐。
 
 这里的“从零建立”仅指最初独立于旧六个练习建立验证代码；沿用原始 `src/` RTL 及其必需依赖。当前 SV01 是本次新平台的迁移来源，不要求重新从零实现。新平台不复制旧六个练习的 TB、helper、checker、fake bus 或 hazard shim，不链接旧 `common/*.svh`，不调用旧练习的运行脚本。旧材料保留原状，无须先整理它们才能启动新平台。
 
-最终建议预算为 **2350 行，另留 150 行余量，活动平台总量不超过 2500 行**。这个约束适用于 cache 单元级平台，不包括完整 CPU、MMU、AHB VIP、UVM 库和 DUT RTL；不能在这个预算内承诺完整 SoC 验证。
+原建议的 **约 2350～2500 行** 是按功能划分作出的早期规模估计，未充分计入实际编码的排版展开，现修正为粗略参考，**不再作为物理行数上限或阶段验收门槛**。UVM 宏、参数列表、诊断信息、注释和空行会显著增加源码行数；正常换行和排版应以可读性为先。平台保持 cache 单元级范围，控制重复实现和不必要的抽象；完整 CPU、MMU、AHB VIP 与 SoC 验证仍不在本计划内。
 
 简明不等于只保留 driver 和几个读写测试。应把代码优先留给四个核心：
 
@@ -39,6 +42,8 @@
 
 ### 2.1 版本与证据边界
 
+本轮进度基准为提取目录自身仓库 HEAD `6ae5837`（2026-09-07，`Add SVA hooks and event coverage placeholder`）；最近的实现增量包括 UVM 启动框架、读 responder、monitor 标记与 agent 连线、SVA 接入和 COV 占位。以下父仓库版本与历史结论保留为 2026-09-04 初次考察记录，本轮未重新核验上游历史或外部 issue 状态，不将它们作为 2026-09-07 的实时信息。
+
 父仓库 origin 为 `https://github.com/openhwgroup/cvw.git`。本地父仓库 HEAD：
 
 ```text
@@ -53,7 +58,7 @@ f0d656da087cf5fe972819ca8563ad7aa4b82e9d
 Revert ... harden HPTW vs ITLB-miss store drop (#1538) (#1774)
 ```
 
-因此不能按文件头中的 “Modified: 2023” 判断版本，也不能认为近期所有历史修复都已保留。本文的 RTL 结论针对这份本地快照；GitHub issue 状态为本次查询时所见，不表示本地快照等于最新上游 main。
+因此不能按文件头中的 “Modified: 2023” 判断版本，也不能认为近期所有历史修复都已保留。前序 RTL 结论针对当时的本地快照；GitHub issue 状态为初次查询时所见，不表示当前上游状态。
 
 ### 2.2 实际结构
 
@@ -130,11 +135,29 @@ S1A 保留现有八拍 refill 检查；S1B 补齐 64×4 的 shadow cache、每 s
 | SVA / COV | 由接口契约和设计不变量推导，不移植练习 TODO 或替代 DUT 的 shim |
 | build/run 入口 | 新建 VCS filelist/Makefile，不调用旧 Verilator 练习 runner |
 
-初级 SV01 已按用户反馈完成；下一里程碑是 **S1A 等价迁移现有简单测试**，随后在 S1B 完成 **store→dirty eviction→refetch 的四路自检闭环**。不先清理旧习题、不把旧习题分别包装成 UVM test。
+初级 SV01 已按用户反馈完成，S1A 的 UVM 读路径也已有代码实现；下一里程碑是 **S1B 的 store→dirty eviction→refetch 四路自检闭环**。直接扩展当前 `tb/dcache`，不先清理旧习题、不把旧习题分别包装成 UVM test。
 
-后续“复用”只指复用本次新建、已验收的 SV BFM/检查/SVA/数据类型，并将组织方式迁移为 UVM；完整 Model 等缺失能力在 S1B 新增。所有新 `.sv/.svh` 仍计入 2500 行预算，不把独立重写变成复制一套 SV 再复制一套 UVM。
+后续“复用”只指复用本次新建、已验收的 SV BFM/检查/SVA/数据类型，并将组织方式迁移为 UVM；完整 Model 等缺失能力在 S1B 新增。所有活动 `.sv/.svh` 纳入源码规模记录，不设硬性行数配额；通过复用共用逻辑避免长期维护两套完整场景。
 
-## 3. 必须先写清楚的接口契约
+### 2.5 当前实现进度（2026-09-07）
+
+本节只区分“已实现能力”和“下一阶段新增能力”，接受既有环境为工作基线。枚举预留、空组件及接口端口不计为相应功能已经实现。
+
+| 部分 | 当前已实现 | S1B 增量 |
+| --- | --- | --- |
+| 固定配置与顶层 | `dc_cfg_pkg.sv` 固定 56-bit PA、64×4、512-bit line、64-bit word；`dc_top.sv` 接入 DUT、vif、SVA；`files.f` 已存在 | 保持配置，增加模型/sequence 的编译依赖 |
+| UVM 组织 | 标准 sequencer、driver、monitor、agent、env、test 已创建并连接；test 有 reset、objection 和 SV01 完成等待 | 扩展用例选择、统一 drain 和分级 watchdog |
+| CPU 请求 | `dc_item` 含 `op/addr`；driver 仅分派 LOAD；`dc_if.cpu_load` 有地址准备、等待、64 周期 load 超时及 begin/done toggle | 增加 `wdata/mask/gap_cycles`，实现 STORE、FLUSH_ALL，增加 E/M 调度入口 |
+| 事件 | `dc_event` 含 `kind/op/addr/data/cycle`；monitor 发布 CPU request/complete、bus fetch/ACK | 补充请求/总线 ID、写数据/mask、writeback/beat/整行信息；扩展写回 ACK 与下一 fetch 交接处理 |
+| 内存服务 | `dc_mem_responder` 有 IDLE/FILL/ACK、锁存地址、8-word 数组、八拍填充和整行 ACK；当前拒绝 bus write | 56-bit 地址索引的稀疏 backing memory、实际八拍写回、显式等待脚本 |
+| 数据检查 | `dc_scb` 独立构造 SV01 期望行，检查固定地址、两次 load、一次 fetch/ACK、读值及最终计数 | 新增独立 `dc_model`，将 SCB 扩展为逐请求预测与总线计划比较 |
+| SVA | `dc_sva` 已实例化，含 bus 控制无 X、onehot0、64 B 对齐及 S1A 禁写共 4 条断言 | 将禁写限定在 SV01；增加基础写回/保持/完成断言和触发覆盖 |
+| COV | `dc_cov` 已创建并订阅 monitor，`write()` 目前为占位，无 covergroup | 实现按已检查完成事件采样的功能覆盖 |
+| 场景与模型 | `dc_sv01_sequence` 连续发起两次 `TEST_LOAD_ADDR` 的 LOAD；操作枚举已预留 STORE/FLUSH_ALL/CMO；尚无 `dc_model.sv` | 新增 store/mask、merge、四路替换、flush 和等待配方；CMO 实现仍归 S4 |
+
+按 `tb/dcache/*.sv` 每文件计一次、包含注释和空行统计，当前为 **17 个 SV 文件、1048 行**，另有 `files.f`。这不是最终覆盖率或阶段完成百分比；原“整个 UVM 平台尚待建立”的描述已过时。详细扩展任务、六类场景和验收项见 [S1B 阶段建议](D:/验证项目/cvw/cache_extracted/Dcache验证平台1B阶段建议.md)。
+
+## 3. 既有接口契约与后续扩展约束
 
 ### 3.1 CPU 侧不是 valid/ready
 
@@ -187,7 +210,7 @@ responder 内部只需要 `idle / fetch / writeback / ack` 一类简明状态与
 - 不写 `CacheBusAck |-> |CacheBusRW` 或 “ACK 时地址必须还是旧地址” 这样的错误断言。
 - ACK 基于锁存事务与进度产生，避免对即时 `CacheBusRW` 做组合应答而形成组合环。
 
-S1A 将现有读服务节奏记录为显式延迟脚本；S1B 统一 `first_delay`、`beat_gap`、`last_delay` 三个调度字段并补齐写回服务，先赋固定值，后期仅改变取值和约束。这些是此行级 responder 的服务节奏，不应冒充真实 AHB `HREADY` 的全部语义。
+当前 S1A 已实现固定八拍读服务；S1B 将既有节奏记录为基准脚本，统一 `first_delay`、`beat_gap`、`last_delay` 三个额外等待字段并补齐写回服务。先赋固定值，后期仅改变取值和约束。这些是此行级 responder 的服务节奏，不应冒充真实 AHB `HREADY` 的全部语义。
 
 ### 3.4 CMO 编码与 zero 数据约定
 
@@ -246,7 +269,7 @@ CPU 与 bus 由同一个 monitor 统一采样，发布带 cycle、epoch 和本�
 
 `dc_model` 是不继承 UVM 的纯 SV 类，`dc_scb` 持有它。COV 可为轻量 subscriber；SVA 为 module/checker，经 top/bind 连接，不伪装成 UVM class。
 
-不用自定义 sequencer 类；`uvm_sequencer#(dc_item)` 已够用。使用一个 cfg 对象传递 virtual interface、超时和延迟策略；不为每一个字段做 config_db 操作。
+沿用现有 `uvm_sequencer#(dc_item)` 和 virtual interface 传递方式。S1B 增加超时与延迟策略时集中管理配置；字段较多时可使用一个轻量 cfg 对象，不为每一个字段分别做 config_db 操作，也不以新增 cfg 类作为阶段前置条件。
 
 ## 5. Model 与 SCB 的核心设计
 
@@ -314,7 +337,7 @@ tree-PLRU 在 S1B 补齐，采用独立的固定四路树遍历算法表达，�
 
 统一采样包可以同时包含本周期 CPU 和 bus 信息。SCB 显式区分：旧请求 retire、新请求进入 M、旧 bus ACK、新 bus 请求、reset/kill。
 
-S1A 明确事件格式，区分旧 CPU 请求 retire、新请求进入 M、旧 bus ACK 和新 bus 请求，暂未支持的事件保留定义。定义每个事件归属的 ID，建立当前请求计划后再比较其 bus 事件；同边沿新旧 CPU 请求交接时，先完成旧请求再建立新请求。reset/合法取消优先处理；合法 kill 的实现和验收归 S4。基础用例把相邻发射槽留空，后期启用相邻发射不改变这套排序契约。
+当前 S1A 事件已含 cycle 和 CPU/fetch/ACK 类型；S1B 扩展每个事件归属的 ID、写回拍及事务类型，区分旧 CPU 请求 retire、新请求进入 M、旧 bus ACK 和新 bus 请求。建立当前请求计划后再比较其 bus 事件；同边沿新旧 CPU 请求交接时，先完成旧请求再建立新请求。reset/合法取消优先处理；epoch/合法 kill 的完整实现和验收归 S4。基础用例把相邻发射槽留空，后期启用相邻发射沿用这套排序契约。
 
 analysis port 写出后不再修改同一个对象；使用 fresh item 或 clone。尤其不能把一个重复填充的 transaction 句柄压入多个队列。
 
@@ -390,67 +413,61 @@ ap_kill_no_write: assert property (
 
 覆盖达标建议：定向必达 bins 全部命中；每个 bug 触发链有证据；随机测试未达 bins 逐项解释。不要用一个“总体 95%”掩盖关键 dirty eviction 或 clean-line flush 从未发生。
 
-## 8. 文件结构与 2500 行预算
+## 8. 文件结构与代码规模估计
 
-下列目录为建议，不表示现在已经生成。新代码统一放入 `tb/dcache`，仅依赖 `src/` RTL、该目录内的新验证代码与所选 VCS/UVM 库。旧 `exercise_tb` 保留原状，filelist、include 搜索路径和新 Makefile 均不得依赖它；VCS 构建入口独立于旧的 Verilator PowerShell runner。
+当前 `tb/dcache` 已存在 17 个 `.sv` 文件和 `files.f`，以下按实际命名标明新增项；不为匹配旧目录示意把类文件批量改为 `.svh`。代码仅依赖 `src/` RTL、该目录内的验证代码与既有 VCS/UVM 库；回归入口沿用现有工作方式，需要归档到本目录时在 S2 整理。
 
 ```text
 tb/dcache/
   dc_cfg_pkg.sv          # 参数、typedef、地址辅助函数
-  dc_if.sv               # clocking / modport / 复用 CPU BFM tasks
-  dc_model.sv            # 纯 SV 行为模型，SV/UVM 共用
-  dc_sva.sv              # 断言与只读 bind
-  dc_uvm_pkg.sv          # 按依赖顺序 include 以下类
-  dc_item.svh
-  dc_driver.svh
-  dc_monitor.svh
-  dc_cpu_agent.svh
-  dc_mem_responder.svh
-  dc_scb.svh
-  dc_cov.svh
-  dc_env.svh
-  dc_sequences.svh
-  dc_test.svh
+  dc_if.sv               # 已有 clocking 和 CPU BFM，S1B 扩展操作
+  dc_model.sv            # S1B 新增：纯 SV 行为模型
+  dc_sva.sv              # 已有 4 条基础断言
+  dc_uvm_pkg.sv          # 已有类 include 入口，新增依赖按顺序加入
+  dc_item.sv
+  dc_event.sv
+  dc_driver.sv
+  dc_monitor.sv
+  dc_cpu_agent.sv
+  dc_mem_responder.sv
+  dc_scb.sv
+  dc_cov.sv              # 已有订阅器占位，S1B 实现 covergroup
+  dc_env.sv
+  dc_base_sequence.sv
+  dc_sv01_sequence.sv
+  dc_s1b_sequence.sv     # S1B 建议新增：集中存放基础配方
+  dc_test.sv
   dc_top.sv
   files.f
-  Makefile               # 仅 VCS，build/run/coverage 输出独立
+  Makefile               # 本目录尚无；按需要在 S2 归档既有 VCS 入口
 ```
 
-| 部分 | 最终物理行预算 |
-| --- | ---: |
-| 配置/类型/pkg 外壳/地址函数 | 90 |
-| interface + 共用 BFM | 160 |
-| top/reset/DUT 接线 | 80 |
-| item/event 定义 | 100 |
-| CPU driver，S1A 迁移、S1B 补齐轻量 E/M 时序 | 230 |
-| 统一 CPU/bus monitor | 170 |
-| CPU agent | 65 |
-| memory responder + backing memory | 210 |
-| Model，固定四路 shadow cache/byte merge/PLRU/CMO | 340 |
-| SCB/队列/超时/诊断 | 200 |
-| COV | 130 |
-| SVA/bind | 150 |
-| env | 75 |
-| sequence/历史缺陷配方 | 270 |
-| test/objection/结束检查 | 80 |
-| **合计** | **2350** |
-| **未分配余量** | **150** |
+原来的逐组件精确行数分配撤回，改用功能职责判断规模是否合理：
 
-统计口径：包含所有活动 `.sv/.svh` 的空行、注释和 bind glue；每个源文件只计一次。复用的 SV helper 仍计入，不通过 include 隐藏代码量。UVM 库、DUT、构建脚本和历史教学 TB 不计入“活动 UVM 平台”这一口径；可另报仓库验证代码总量。
+| 部分 | 规模控制重点 |
+| --- | --- |
+| 配置、类型、接口、top 与 UVM 外壳 | 复用已有结构，避免重复配置和不必要的继承层级 |
+| CPU driver 与 monitor | 集中调度和事件采样，保留清晰的时序与事务归属 |
+| memory responder 与 backing memory | 共用行服务和延迟逻辑，保留实际八拍采集 |
+| Model 与 SCB | 优先保证独立预测、完整比较、队列和诊断，按功能需要展开代码 |
+| SVA 与 COV | 保留有效检查和触发覆盖，控制无意义的重复与全量交叉 |
+| sequence、test 与回归组织 | 共用操作 helper 和定向配方，避免每个场景复制一套流程 |
 
-这是设计预算而非已测得代码量。若某阶段超预算，先减少继承层级、重复 sequence 和通用化接口，不删核心检查器，也不把多条语句挤在一行假装精简。
+统计口径：物理行数包含所有活动 `.sv/.svh` 的空行、注释和 bind glue，每个源文件只计一次；复用 helper 和 include 文件均纳入。UVM 库、DUT、构建脚本和历史教学 TB 不计入“活动 UVM 平台”，可另报仓库验证代码总量。物理行数用于记录实际体量，不直接代表功能量、实现进度或维护成本；缩进本身不增加行数，换行、空行和宏展开式排版会增加行数。
+
+当前实测为 1048 物理行。此前 S1B 的 1500～1800 行及最终约 2350～2500 行均属按功能估算的早期参考，不能与当前物理行数相减得出“剩余可写行数”，也不作完成率分母。实际源码因正常排版超过参考值，无须为行数单独解释或压缩代码。仅当新增重复逻辑、无必要的抽象或功能范围扩张增加维护成本时，再评估组织方式；不得为控制行数删除检查、覆盖、诊断或必要注释。
 
 ## 9. 分阶段实施与退出条件
 
 推进顺序固定为 **S0 → S1（初级已完成）→ S1A（第一插入阶段）→ S1B（第二插入阶段）→ S2（原 UVM 阶段，减重）→ S3 → S4 → S5**。保留原 S2～S5 编号，便于追踪原规划；原 S1 未完成的任务整体移入 S1B，不再要求先补完纯 SV TB。
 
-完成状态以用户反馈和可追溯的验收记录区分：用户已确认 SV 初级阶段完成，本次静态阅读也确认 `tb/tb_cache.sv` 含 SV01 的激励与自检；本轮未运行仿真，不补写 VCS PASS。S1A 及以后均为待实施计划。以下阶段行数均指活动平台累计预算，不是各阶段新增量；最终仍以第 8 节的 2350+150 行预算为准。
+当前状态：S1 初级基线保留，S1A 的 UVM 组织与 SV01 读路径已有实现，后续从 S1B 功能扩展推进。当前具体能力见第 2.5 节；S1B～S5 仍是后续目标。以下退出条件用于后续增量交付，不要求重新证明现有环境正确性；本轮不运行仿真、不新增 PASS 声明。阶段完成以功能、自检和覆盖交付为准，源码行数仅按第 8 节记录实际体量。
 
 ### S0：冻结单配置与 VCS 构建契约
 
 冻结第 2.3 节的全部尺寸、数据类型和地址函数，以及 CPU E/M 两阶段时序、bus 八拍采样/ACK、CMO 操作表和事件格式。工具采用第 12.1 节的单一 VCS 基线，不安排多版本比较。
 
-本阶段只静态审阅 filelist、库映射、UVM DPI、coverage 选项和采样规则；沿用用户“不直接验证”的要求，不启动 VM、探测许可证或运行工具。实际实现获准开始后，第一次 SV smoke 顺便验收编译/运行链，不另建一套多工具 feature-probe 工程。
+固定配置与现有工作环境作为后续阶段的既定输入。`dc_cfg_pkg.sv` 和 `files.f` 已落地，本轮不重开 S0，也不安排许可证、库映射、DPI 或工具可用性复验。
 
 退出条件：单一配置表与 filelist 明确；手工逐周期核对一个 load hit 和一个 load miss；环境里每个输入只有一个驱动者；为实际实施保留日志/VDB 检查项。静态通过不写成 VCS 动态通过。
 
@@ -462,26 +479,26 @@ tb/dcache/
 
 交接物：SV01 源码版本、固定参数、显式 load 列表、初始化数据规则、responder 延迟节奏以及已有日志；缺少的同 VCS 轨迹证据在 S1A 等价验收时补录。
 
-### S1A：第一插入阶段——现有简单测试的等价 UVM 化
+### S1A：第一插入阶段——现有简单测试的 UVM 化（已有实现）
 
-目标是让当前 SV01 在最小 UVM 环境中保持相同行为，迁移范围仅覆盖现有简单测试。按第 4 节建立 CPU agent、标准 sequencer、driver、统一 monitor、reactive memory responder、SCB、env、test 和 sequence；COV/SVA 保留现有检查语义。
+本阶段已建立 CPU agent、标准 sequencer、driver、统一 monitor、reactive memory responder、SCB、env、test 和 sequence；SV01 的两次 load、读值及 fetch/ACK 检查已有代码，基础 SVA 已接入。COV 为订阅器占位，完整功能覆盖在 S1B 新增。以下按实际交接物说明，不再作为“重新搭建 S1A”的任务清单。
 
-- 将现有 load 列表移入 sequence；CPU BFM 放入 interface 由 driver 调用，保持引脚采样和安全空拍时序。
-- 把八拍读 responder 封装成 component，保留初始化数据、ACK 与延迟规则；把现有读值、fetch 地址/数量、pending 检查迁入 SCB，不冒充已支持 writeback。
-- 由 monitor 发布实际 CPU/bus 事件，明确 cycle、epoch、本地 ID 和事件顺序；SCB 从实际观测检查结果，分析端口对象发布后不再修改。现有期望数据检查与 responder 的可变存储分离。
-- 建立一个 cfg 对象、virtual interface 连接、test objection、超时与结束 drain，形成可独立运行的 VCS/UVM 入口。仅建立 SV01 所需能力；完整 Model/PLRU、store 和写回留给 S1B。
+- `dc_sv01_sequence` 已承载两次同址 load；driver 调用 interface 内的 `cpu_load`。
+- 八拍读 responder 已封装为 component，SCB 已实现独立期望行、固定地址、读结果、fetch/ACK 数量及结束计数检查。
+- monitor 已发布带 cycle 的 CPU/bus 事件，并逐次创建事件对象；S1B 增加事务 ID 和写回信息，S4 再补完整 epoch/取消语义。
+- virtual interface、reset、test objection、load 超时和等待 `sv01_done` 已实现；S1B 扩展统一 drain、watchdog 和可配置延迟。已有配置包足以冻结参数，不以另建 cfg 类作为进入 S1B 的前置条件。
 
 等价证据只比较 **SV01 共有能力**：SV/UVM 在同一 VCS、同一固定配置下使用相同的显式事务列表、初始化规则和显式延迟列表，比较 op/bus 轨迹、读结果、fetch 地址、请求/ACK 数量及对应检查次数。仅使用相同 seed 不足以保证随机调用顺序相同。这是 TB 封装等价检查，不是跨模拟器比对；当前无写回，不设置虚假的“写回比较非零”要求。
 
-退出条件：SV01 等价证据齐全；现有基础 SVA/COV 保留且命中；无 UVM error/fatal，无新增的额外 DUT delay；读数据比较非零且 fetch/ACK 各一次；结束时请求与队列排空。SV01 中禁止 bus write 的断言保持到本阶段结束，S1B 增加合法 store/writeback 时改为按用例约束。
+交接检查项：引用既有 SV01 记录和上述源码；SV01 的目标计数为 CPU request/complete 各 2、fetch/ACK 各 1。原规划中的功能 COV、通用 drain、事务 ID 和延迟字段按当前进度明确归入 S1B，不再写成已经实现。SV01 专属禁写约束在增加合法 store/writeback 时按用例限定。此前已有的有效验收结论继续沿用，不为本次进度文档重跑 S1A。
 
-### S1B：第二插入阶段——在 UVM 上补齐原 SV 阶段余项，累计约 1500～1800 行
+### S1B：第二插入阶段——在 UVM 上补齐原 SV 阶段余项
 
 复用 S1A 环境，新场景直接以 sequence/定向配方加入。此阶段承担原 S1 的完整基础功能门槛，不要求再制作一套纯 SV 对照场景，也不重建 agent/env/driver 外壳。
 
 | 原 SV 基础闭环 | S1B 的任务与检查 |
 | --- | --- |
-| 1. reset→cold load→refill→同地址 hit | 复用 S1A 已通过的 SV01 回归，作为扩展后的稳定基线 |
+| 1. reset→cold load→refill→同地址 hit | 复用 S1A 已有的 SV01，作为扩展后的稳定基线 |
 | 2. store hit→byte mask→读回 | 新增 store 驱动，覆盖单字节、全字节、交替与零 mask；独立检查受选字节更新及其他字节保持 |
 | 3. store miss→refill merge | 预测分配和字节合并，整行逐 word 读回，检查未写字节来自独立 expected memory |
 | 4. 四路冲突→dirty eviction→refetch | 同 set 填入 4 个 tag，覆盖 invalid-first 和基础 clean/dirty 替换；由独立 PLRU 预测第 5 个 tag 的 victim、旧行地址和整行数据；写命中更新历史后再预测 victim |
@@ -494,21 +511,21 @@ tb/dcache/
 
 退出条件：六类闭环全部在 UVM 中自检通过；基础 invalid-first/四路 PLRU、store merge、全局 flush 集合检查有效；错 expected byte 与丢写回 beat 的 checker 自测均稳定失败；正常回归零错误、数据/写回比较非零，结束时所有队列排空。CMO、合法 kill、H1/H2 时序触发及全实例覆盖收敛仍由后续阶段负责。
 
-### S2：原 UVM 阶段——环境整理与验收（减重，累计约 1500～1800 行）
+### S2：原 UVM 阶段——环境整理与验收（减重）
 
-不再执行原来的整套 UVM 迁移。sequence/driver/monitor/responder/SCB 封装及 SV01 等价检查已经由 S1A 完成；完整 Model/PLRU、基础六类场景和数据检查已经由 S1B 完成，均直接复用。
+进入 S2 时，直接引用 S1A 的已有封装与有效交接记录，以及届时由 S1B 交付的完整 Model/PLRU、基础六类场景和数据检查，不再执行原来的整套 UVM 迁移。此处描述 S2 的输入条件，不代表当前 S1B 已经完成。
 
 本阶段只收尾：核对第 4/8 节的组件连接和文件职责；统一已有 cfg、用例选择、日志及 seed/延迟脚本记录方式；整理 smoke/定向回归入口和 coverage/VDB/URG 产物索引；检查 objection、超时、drain 和错误汇总在扩展后的全部基础用例中一致。发现缺口就修正原组件，不复制一套新的 UVM 平台。
 
-退出条件：从统一入口可运行基础六类闭环；可追溯到 S1A 的 SV01 等价证据和 S1B 的功能/checker 自测证据；日志无 UVM error/fatal，结束检查有效，ASSERT/GROUP 报告可查，活动源码统计在累计预算内。S1B 新增场景以独立 Model/SCB 验收，不要求补造 SV 版本做形式等价。已有有效证据直接引用，仅在整理涉及行为变化时重跑对应检查。
+退出条件：从统一入口可运行基础六类闭环；可追溯到 S1A 的 SV01 等价证据和 S1B 的功能/checker 自测证据；日志无 UVM error/fatal，结束检查有效，ASSERT/GROUP 报告可查，活动源码统计与编译清单齐全。S1B 新增场景以独立 Model/SCB 验收，不要求补造 SV 版本做形式等价。已有有效证据直接引用，仅在整理涉及行为变化时重跑对应检查。
 
 ### 9.1 任务归属与去重规则
 
 | 任务 | 唯一首次交付阶段 | 后续处理 |
 | --- | --- | --- |
-| 现有 SV01 的 UVM 封装、基础 cfg/objection/drain | S1A | S1B 扩展既有组件，S2 仅整理复核 |
+| 现有 SV01 的 UVM 封装、配置包/vif/objection 与用例完成等待 | S1A 已有 | S1B 扩展既有组件，S2 仅整理复核 |
 | SV/UVM 同事务、同延迟等价检查 | S1A，仅限 SV01 | S2 引用证据；新功能不补造 SV 对照版 |
-| 完整 Model/PLRU、写回 responder、E/M/延迟扩展入口 | S1B | S2 不重写；S3/S4 复用并启用新场景 |
+| 完整 Model/PLRU、写回 responder、事务 ID、E/M/延迟入口、通用 drain/watchdog | S1B | S2 不重写；S3/S4 复用并启用新场景 |
 | 基础六类闭环、全局 flush 集合检查、基础 SVA/COV 与 checker 自测 | S1B（SV01 复用 S1A） | 后续回归保留，不再作为新建任务计数 |
 | 统一回归入口、证据索引、环境一致性验收 | S2 | 复核现有交付并补缺，不再整套迁移 |
 | H1/H2 相邻 dirty forwarding、Stall/PLRU 历史触发 | S3 | 基础第 5 tag 替换与 invalid-first 复用 S1B |
@@ -517,7 +534,7 @@ tb/dcache/
 
 去重的是首次实现和首次验收任务，既有场景仍留在后续回归中。阶段转换不增加第二套模型、第二套 BFM 或平行维护的 SV 场景集。
 
-### S3：增加设计历史缺陷触发场景，约 1900～2100 行
+### S3：增加设计历史缺陷触发场景
 
 不增加配置、不更换 Model。复用 S1B 已完成的同 set 第 5 条冲突行、有效/无效 way 分配和基础替换检查；新增相邻操作、外部 Stall 和 E/M 地址错开的历史触发配方，扩展 dirty forwarding 与 PLRU 的 SVA/COV。
 
@@ -525,7 +542,7 @@ tb/dcache/
 
 退出条件：4-way 中每个 way 都经历命中/dirty eviction；至少一个序列区分 true LRU 与 tree-PLRU；预先列出的历史突变被对应 checker 检出。
 
-### S4：CMO、flush 与 kill，约 2150～2350 行
+### S4：CMO、flush 与 kill
 
 补充 H3～H5 的独立 CMO 语义和合法 kill 生命周期处理；全局 flush 的基础模型与集合检查复用 S1B，仅增加与 CMO/合法取消相关且符合接口契约的边界组合。通过已有 E/M 调度入口启用 CMO 后立即访问不同 set 的配方，不改变固定接口宽度、beat 数或 Model 存储结构。
 
@@ -602,7 +619,7 @@ H1～H5 为主线设计课题；H6/H7 为集成边界参考。本次不以“Git
 
 ### H7：HPTW/ITLB miss 并发导致 store 丢失，可选集成研究
 
-- 历史证据：[#1538](https://github.com/openhwgroup/cvw/issues/1538) 当前为 reopened/open；相关修复被 [PR #1774](https://github.com/openhwgroup/cvw/pull/1774) 回退，回退说明提到 FPGA Buildroot 失败。
+- 历史证据：[#1538](https://github.com/openhwgroup/cvw/issues/1538) 在初次考察时为 reopened/open；相关修复被 [PR #1774](https://github.com/openhwgroup/cvw/pull/1774) 回退，回退说明提到 FPGA Buildroot 失败。本轮未刷新 issue 状态。
 - 单元配方：先检查 SelHPTW 导致地址来源切换、切回后 tag/data 重新对齐，以及外部 Stall/FlushStage 下 pending store 的处理。
 - 新增环境能力：复用 E/M 控制和数据保持监测；记录外部控制的具体波形脚本。
 - 边界：BTB、DTLB/ITLB、页表权限与完整 HPTW 状态不在提取 DUT 内，不能声称在裸 cache 上复现完整 issue。
@@ -630,9 +647,9 @@ GitHub issue/commit/PR
 
 仍保留不同 way 的 tag/data 隔离、LRU 正确性、合法采样和无竞争写法：这些是设计/TB 的基础要求，不需要以工具争议作为测试理由。使用 VCS 也不能取消 `$past` 首拍保护、clocking 采样或 X 检查。
 
-## 11. 本次静态考察发现的优先验证风险
+## 11. 前序考察保留的后续测试线索
 
-本节是从本地代码推导的测试线索，未运行复现，不是已经确认的新增 bug。
+本节保留 2026-09-04 的 DUT 测试线索，供后续场景规划使用，不属于本轮实现进度检查的新发现，也不用于质疑现有验证环境。R1/R2 的 CMO 扩展主要归 S4，R3 的全局 flush 基础闭环归 S1B，R4 的全实例收敛归 S5。
 
 ### R1：HitLineDirty 的来源未显式按命中 way 限定
 
@@ -662,19 +679,19 @@ GitHub issue/commit/PR
 
 ### 12.1 只使用一个 VCS 基线
 
-拟定基线为 **VCS O-2018.09-SP2 + 随附 UVM 1.2**，沿用 `D:/w1465` 中已经记录过 UVM 仿真和官方 URG 成功的 CentOS 7 VM 环境。已有 [6-test URG 报告](D:/w1465/VCS18_CR2_URG_Report_20260812/urgReport/dashboard.txt:1) 与 [VCS18 运行故障后续处理](D:/w1465/VCS_故障病例库.md:628) 支撑这一选择；不是说当前 Dcache 已经在该环境通过。
+沿用既定 **VCS O-2018.09-SP2 + UVM 1.2** 工作环境，接受其正确性和可用性，不重做工具选型或环境验收。`D:/w1465` 的既有工具记录仅作历史索引；本轮进度更新不新增运行结果。
 
-新平台自己建立小型 VCS Makefile/filelist，只借鉴已经查明的工具调用约束，不复制 AHB 工程的 runner/验证框架，也不复制六个习题的代码：
+`tb/dcache/files.f` 已存在；以下调用约定继续沿用，用于未来新增场景的正常回归。本目录的 Makefile/产物索引可在 S2 按需要归档，不作为 S1B 开工门槛：
 
 - 工具明确使用 `-full64`，保持 SystemVerilog 编译和统一时间精度。
 - VCS18 使用独立 WORK 库映射；分阶段编译时 UVM 选项、DPI 链接按该安装版本的已知流程处理，不混用 VCS2023 专用选项。
 - 按既有记录保留 `VCS_USE_MALLOC=1`，临时清除遗留 `VCS_ARCH_OVERRIDE`；不改系统库、许可证或全局 shell 配置。
 - 实施运行时在 Linux VM 的纯英文路径下使用独立工程副本和输出目录，Windows 源码保持清晰，不让旧 AHB/练习产物混入。
-- 首个正式回归就启用所需 coverage 插桩、功能 covergroup 和 per-run VDB；确认 ASSERT/GROUP 真正进入报告。不能只依据 UVM 日志中的百分比验收。
+- S1B 新增 covergroup 与断言触发点时，将对应 ASSERT/GROUP 结果纳入既有 coverage 产物，记录实际命中项。
 
 相关调用约束见 [现有 VCS18 toolchain](D:/w1465/AHB_Matrix_vcs18_worktree/mk/toolchains/vcs18.mk:1)。这是工具设置参考，不是新 Dcache Makefile 应直接 include 的外部工程依赖。
 
-VCS2023 的既有 URG 风险仅留作环境背景，不安排 2018→2023 的阶段迁移，也不建立版本矩阵。若未来必须改版本，需要单独记录原因和一次工具验收，不将它变成常规测试轴。当前不运行许可证探测、编译、仿真或 URG。
+维持单一 VCS 版本，S1B 不包含跨工具、跨版本或配置矩阵任务。本轮仅编辑文档，不运行许可证探测、编译、仿真或 URG。
 
 使用 VCS 不改变 Model/SCB 的独立性要求；SVA 只负责时序/控制，COV 只证明观察到场景，不能因为采用商用工具就省略数据正确性检查。
 
@@ -692,7 +709,7 @@ seed 数是调试/回归起点，不是正确性证明；每个随机失败保�
 
 ### 12.3 最终验收清单
 
-- 活动 SV/SVH 物理行数 ≤2500，优选约2350；提供逐文件统计和编译清单。
+- 提供活动 SV/SVH 的逐文件物理行数与编译清单；保留正常排版、必要注释和完整检查，不设置物理行数通过门槛。
 - 新平台不复制、include 或链接六个旧习题的验证代码；不依赖旧练习 runner。
 - 原始 RTL 不因迁就 TB 被修改；若有独立修复另开明确的变更范围。
 - S1A 的 SV01 在同一 VCS、同一最终配置、显式事务和延迟脚本下保持 SV/UVM 轨迹一致；S1B 新增场景由独立 Model/SCB 验收，不要求补造纯 SV 对照版。
@@ -708,16 +725,16 @@ seed 数是调试/回归起点，不是正确性证明；每个随机失败保�
 
 ## 13. 建议实际开工顺序
 
-当前从 **S1A** 开始：以已完成的 `tb/tb_cache.sv` SV01 为基线，在 `tb/dcache` 中建立最小 UVM 环境并等价迁移现有 load miss/refill/hit 测试，保留原 SV01 源码与轨迹作为对照。先完成这一小闭环，不以 store/PLRU/flush 补齐作为迁移前置条件。
+当前从 **已有 S1A 实现进入 S1B**：保留 `tb/dcache` 的组件、连线、采样方式和 SV01 配方，首先扩展 `dc_item/dc_event` 的写入字段与事务标识，并新增独立 `dc_model`，将固定 SV01 SCB 扩展为逐请求检查。当前 17 个 SV 文件、1048 行的实现作为进度基准。
 
-随后进入 **S1B**：直接在上述 UVM 环境内补齐原 SV 清单的 store/mask、store miss merge、四路 Model/PLRU、dirty eviction、flush_all、八拍写回及基础检查/覆盖。现有组件按职责扩展，不平行维护完整纯 SV 与 UVM 两套场景。
+**S1B 的具体顺序**为：模型与事件扩展 → store hit/mask → store miss merge → 八拍写回及四路 dirty eviction/refetch → 多 set flush_all → 基础 COV/SVA、等待脚本与结束检查收口。检查和覆盖随每项功能同步增加，最后统一汇总。详细任务、场景配方、修改文件和验收标准单独列于 [Dcache验证平台1B阶段建议.md](D:/验证项目/cvw/cache_extracted/Dcache验证平台1B阶段建议.md)。
 
 再用减重后的 **S2** 整理环境与回归入口、汇总验收证据；直接引用 S1A/S1B 的有效结果，完成一次一致性检查。之后按 **S3 的 H1/H2 → S4 的 H3～H5/合法 kill → S5 的固定实例覆盖收敛** 推进。H6/H7 留作可选集成扩展，TOOL-752 不进入主线。
 
 整个过程变化的是请求序列、访问地址集合和功能检查的深度；不变化的是 DUT 几何、接口宽度、基本数据结构、VCS 版本和采样契约。发现真实问题仍要修正，但不人为制造配置迁移和旧习题重构的返工。
 
-这一方案的重点不是用最少类名搭出一个 UVM 示例，而是在 2500 行以内保持可追溯的闭环：**接口契约正确、参考预测独立、实际观测完整、历史问题能定位。**
+这一方案以清晰、可维护的实现保持可追溯的闭环：**接口契约正确、参考预测独立、实际观测完整、历史问题能定位。** 代码规模通过功能范围和重复程度控制，正常排版不受行数配额限制。
 
 ---
 
-考察与修订依据：前序本地 RTL/父工程接口与历史 GitHub 证据、`D:/w1465` 的静态工具记录，以及既有 VCS-only、固定最终配置、不复用六个习题三项约束。2026-09-05 按用户“SV 初级阶段已完成，先迁移简单测试，再在 UVM 上补齐 SV 余项，并对原 UVM 阶段去重”的要求修订阶段规划；本轮静态核对当前 `tb/tb_cache.sv` 的 SV01 范围，未重新查询历史外部资料。前序另做过旧 EX04 的 Verilator lint，它既不是本次 VCS 验证，也不作为新平台验收证据。本轮只修订文档，没有修改 RTL/TB、复制旧代码、启动 VM、查询许可证或运行编译仿真。文中行数与未完成阶段的退出条件均为实施目标。
+修订记录：2026-09-05 调整为先迁移简单 SV 测试、再在 UVM 中补齐功能；2026-09-07 按当前仓库 HEAD `6ae5837`、`tb/dcache` 全部 17 个 SV 文件及 `files.f` 更新实现进度，并新增独立的 S1B 建议文档。同日按用户反馈修正代码规模陈述：早期功能估算不作为物理行数上限，撤回逐组件行数配额及由此推导的剩余行数。本轮接受现有环境正确性，没有修改 RTL/TB、运行编译仿真或重新查询外部历史资料。1048 行为当前实测体量，阶段退出条件为后续功能目标；历史 GitHub/父仓库材料均保留其原考察时点。
