@@ -7,6 +7,7 @@ module dc_top;
 
   logic clk;
   dc_if vif(clk);
+  dc_sva sva(vif);
 
   cache #(
     .P(DC_P),

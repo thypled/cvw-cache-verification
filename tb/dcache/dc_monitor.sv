@@ -8,6 +8,8 @@ class dc_monitor extends uvm_monitor;
     bit bus_pending;
     bit last_begin_toggle;
     bit last_done_toggle;
+    dc_addr_t active_cpu_addr;
+    dc_op_e active_cpu_op;
 
     function new(string name = "dc_monitor",
                  uvm_component parent = null);
@@ -34,15 +36,20 @@ class dc_monitor extends uvm_monitor;
                 bus_pending = 0;
                 last_begin_toggle = vif.mon_cb.tb_op_begin_toggle;
                 last_done_toggle  = vif.mon_cb.tb_op_done_toggle;
+                active_cpu_addr   = '0;
+                active_cpu_op     = DC_OP_LOAD;
                 continue;
             end
 
             // CPU request begins
             if (vif.mon_cb.tb_op_begin_toggle != last_begin_toggle) begin
+                active_cpu_addr = vif.mon_cb.PAdr;
+                active_cpu_op   = vif.mon_cb.tb_op;
+
                 ev = dc_event::type_id::create("cpu_begin");
                 ev.kind  = DC_EV_CPU_REQUEST;
-                ev.op    = vif.mon_cb.tb_op;
-                ev.addr  = vif.mon_cb.PAdr;
+                ev.op    = active_cpu_op;
+                ev.addr  = active_cpu_addr;
                 ev.cycle = cycle;
                 ap.write(ev);
             end
@@ -76,8 +83,8 @@ class dc_monitor extends uvm_monitor;
             if (vif.mon_cb.tb_op_done_toggle != last_done_toggle) begin
                 ev = dc_event::type_id::create("cpu_done");
                 ev.kind  = DC_EV_CPU_COMPLETE;
-                ev.op    = vif.mon_cb.tb_op;
-                ev.addr  = vif.mon_cb.PAdr;
+                ev.op    = active_cpu_op;
+                ev.addr  = active_cpu_addr;
                 ev.data  = vif.mon_cb.ReadDataWord;
                 ev.cycle = cycle;
                 ap.write(ev);

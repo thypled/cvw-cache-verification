@@ -31,6 +31,7 @@ src/cache/cache.sv
 // Testbench package/interface and UVM startup framework.
 tb/dcache/dc_cfg_pkg.sv
 tb/dcache/dc_if.sv
+tb/dcache/dc_sva.sv
 tb/dcache/dc_uvm_pkg.sv
 tb/dcache/dc_env.sv
 tb/dcache/dc_test.sv
