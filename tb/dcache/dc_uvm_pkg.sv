@@ -8,6 +8,8 @@ package dc_uvm_pkg;
   `include "dc_base_sequence.sv"
   `include "dc_sv01_sequence.sv"
   `include "dc_driver.sv"
+  `include "dc_event.sv"
+  `include "dc_monitor.sv"
   `include "dc_cpu_agent.sv"
   `include "dc_mem_responder.sv"
 

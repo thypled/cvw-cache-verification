@@ -31,6 +31,10 @@ interface dc_if(input logic clk);
   logic [1:0]                   CacheBusRW;
   logic [PA_BITS-1:0]           CacheBusAdr;
 
+  logic   tb_op_begin_toggle;
+  logic   tb_op_done_toggle;
+  dc_op_e tb_op;
+
   clocking cpu_cb @(negedge clk);
     default input #1step output #0;
     output Stall, FlushStage, InvalidateFlushStage;
@@ -47,6 +51,7 @@ interface dc_if(input logic clk);
     input CacheCommitted, CacheStall, ReadDataWord, CacheMiss, CacheAccess;
     input CacheBusAck, SelBusBeat, BeatCount, FetchBuffer;
     input CacheBusRW, CacheBusAdr;
+    input tb_op_begin_toggle, tb_op_done_toggle, tb_op;
   endclocking
 
   clocking bus_cb @(negedge clk);
@@ -69,6 +74,9 @@ interface dc_if(input logic clk);
     ByteMask             = '0;
     WriteData            = '0;
     SelHPTW              = 1'b0;
+    tb_op_begin_toggle   = 1'b0;
+    tb_op_done_toggle    = 1'b0;
+    tb_op                = DC_OP_LOAD;
   endtask
 
   // Moved from the standalone SV01 reset BFM without changing its protocol.
@@ -87,6 +95,9 @@ interface dc_if(input logic clk);
     ByteMask             = '0;
     WriteData            = '0;
     SelHPTW              = 1'b0;
+    tb_op_begin_toggle   = 1'b0;
+    tb_op_done_toggle    = 1'b0;
+    tb_op                = DC_OP_LOAD;
     repeat (3) @(posedge clk);
     @(negedge clk);
     reset = 1'b0;
@@ -107,7 +118,11 @@ interface dc_if(input logic clk);
     PAdr    = addr;
     CacheRW = 2'b10;
 
+    tb_op       = DC_OP_LOAD;
+    tb_op_begin_toggle = ~tb_op_begin_toggle;
+
     wait_cycles = 0;
+
     do begin
       @(negedge clk);
       wait_cycles++;
@@ -116,6 +131,7 @@ interface dc_if(input logic clk);
     end while (CacheStall || Stall);
 
     data = ReadDataWord;
+    tb_op_done_toggle = ~tb_op_done_toggle;
 
     CacheRW   = 2'b00;
     PAdr      = '0;

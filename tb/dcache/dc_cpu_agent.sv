@@ -7,6 +7,7 @@ class dc_cpu_agent extends uvm_agent;
 
     uvm_sequencer #(dc_item) sequencer;
     dc_driver driver;
+    dc_monitor monitor;
 
     function void build_phase(uvm_phase phase);
         super.build_phase(phase);
@@ -15,6 +16,9 @@ class dc_cpu_agent extends uvm_agent;
         );
         driver = dc_driver::type_id::create(
             "driver", this
+        );
+        monitor = dc_monitor::type_id::create(
+            "monitor", this
         );
     endfunction
 
