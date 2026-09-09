@@ -89,6 +89,26 @@ package dc_cfg_pkg;
     endcase
   endfunction
 
+  function automatic byte unsigned initial_byte(input dc_addr_t addr);
+    dc_word_t ref_word;
+
+    if (line_addr(addr) == TEST_LINE_ADDR) begin
+      ref_word = reference_word(addr[5:3]);
+      initial_byte = ref_word[8*addr[2:0] +: 8];
+    end
+    else begin
+      initial_byte =
+          addr[7:0]   ^
+          addr[15:8]  ^
+          addr[23:16] ^
+          addr[31:24] ^
+          addr[39:32] ^
+          addr[47:40] ^
+          addr[55:48] ^
+          8'hA5;
+    end
+  endfunction
+
   function automatic dc_word_t expected_word(
       input dc_addr_t addr,
       input dc_line_t line

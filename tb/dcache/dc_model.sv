@@ -56,4 +56,53 @@ class dc_model;
     bus_plan.delete();
   endfunction
 
+  function automatic byte unsigned read_mem_byte(input dc_addr_t addr);
+    if (!expected_mem.exists(addr))
+      expected_mem[addr] = initial_byte(addr);
+
+    return expected_mem[addr];
+  endfunction
+
+  function automatic dc_line_t read_mem_line(input dc_addr_t addr);
+    dc_line_t result;
+    dc_addr_t base;
+
+    base   = line_addr(addr);
+    result = '0;
+
+    for (int b = 0; b < LINELEN/8; b++)
+      result[8*b +: 8] = read_mem_byte(base + b);
+
+    return result;
+  endfunction
+
+  function automatic int find_hit_way(input dc_addr_t addr);
+    dc_set_t set_idx;
+    dc_tag_t tag;
+
+    set_idx = set_index(addr);
+    tag     = tag_of(addr);
+
+    find_hit_way = -1;
+
+    for (int way = 0; way < NUMWAYS; way++) begin
+      if (shadow[set_idx][way].valid &&
+          shadow[set_idx][way].tag == tag) begin
+        find_hit_way = way;
+        break;
+      end
+    end
+  endfunction
+
+  function automatic int find_invalid_way(input dc_set_t set_idx);
+    find_invalid_way = -1;
+
+    for (int way = 0; way < NUMWAYS; way++) begin
+      if (!shadow[set_idx][way].valid) begin
+        find_invalid_way = way;
+        break;
+      end
+    end
+  endfunction
+
 endclass
