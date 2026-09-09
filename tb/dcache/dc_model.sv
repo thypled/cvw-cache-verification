@@ -56,6 +56,145 @@ class dc_model;
     bus_plan.delete();
   endfunction
 
+  function bit begin_op(input dc_event ev);
+
+    int          hit_way;
+    int          invalid_way;
+    dc_set_t     set_idx;
+    dc_tag_t     tag;
+    dc_line_t    fetch_line;
+    bus_expect_t fetch_plan;
+    pending_t    next_pending;
+    bit          need_fetch;
+
+    begin_op   = 1'b0;
+    need_fetch = 1'b0;
+
+    if (ev.kind != DC_EV_CPU_REQUEST)
+      return 0;
+
+    if (ev.op_id == 0)
+      return 0;
+
+    if (pending.valid)
+      return 0;
+
+    if (bus_plan.size() != 0)
+      return 0;
+
+    if (ev.op != DC_OP_LOAD)
+      return 0;
+
+    set_idx = set_index(ev.addr);
+    tag     = tag_of(ev.addr);
+    hit_way = find_hit_way(ev.addr);
+
+    next_pending = '0;
+    next_pending.valid   = 1;
+    next_pending.op_id   = ev.op_id;
+    next_pending.op      = ev.op;
+    next_pending.addr    = ev.addr;
+    next_pending.set_idx = set_idx;
+    next_pending.tag     = tag;
+
+    if (hit_way >= 0) begin
+      next_pending.hit           = 1;
+      next_pending.way           = hit_way;
+      next_pending.expected_data =
+          expected_word(
+            ev.addr,
+            shadow[set_idx][hit_way].data
+          );
+    end
+
+    else begin
+      invalid_way = find_invalid_way(set_idx);
+
+      if (invalid_way < 0)
+        return 0;
+
+      fetch_line = read_mem_line(ev.addr);
+
+      fetch_plan.kind = DC_EV_BUS_FETCH;
+      fetch_plan.addr = line_addr(ev.addr);
+      fetch_plan.line = fetch_line;
+
+      next_pending.hit           = 0;
+      next_pending.way           = invalid_way;
+      next_pending.expected_data =
+          expected_word(ev.addr, fetch_line);
+
+      need_fetch = 1;
+    end
+
+    pending = next_pending;
+    bus_plan.delete();
+
+    if (need_fetch)
+      bus_plan.push_back(fetch_plan);
+
+    begin_op = 1'b1;
+  endfunction
+
+  // Called after the SCB has matched the actual bus transaction and ACK.
+  function bit complete_bus();
+    bus_expect_t expected_bus;
+
+    complete_bus = 1'b0;
+
+    // Preconditions for committing the next planned bus side effect.
+    if (!pending.valid)
+      return 0;
+
+    if (bus_plan.size() == 0)
+      return 0;
+
+    if (pending.op != DC_OP_LOAD)
+      return 0;
+
+    if (pending.way >= NUMWAYS)
+      return 0;
+
+    expected_bus = bus_plan[0];
+
+    if (expected_bus.kind != DC_EV_BUS_FETCH)
+      return 0;
+
+    if (expected_bus.addr != line_addr(pending.addr))
+      return 0;
+
+    // Commit the completed FETCH into the selected shadow line.
+    shadow[pending.set_idx][pending.way].valid = 1'b1;
+    shadow[pending.set_idx][pending.way].dirty = 1'b0;
+    shadow[pending.set_idx][pending.way].tag   = pending.tag;
+    shadow[pending.set_idx][pending.way].data  = expected_bus.line;
+
+    bus_plan.pop_front();
+    complete_bus = 1'b1;
+
+    return complete_bus;
+  endfunction
+
+  function bit finish_op(input longint unsigned op_id);
+    finish_op = 1'b0;
+
+    if (!pending.valid)
+      return 0;
+
+    if (op_id == 0)
+      return 0;
+
+    if (op_id != pending.op_id)
+      return 0;
+
+    if (bus_plan.size() != 0)
+      return 0;
+
+    pending = '0;
+    finish_op = 1'b1;
+    return finish_op;
+  endfunction
+
   function automatic byte unsigned read_mem_byte(input dc_addr_t addr);
     if (!expected_mem.exists(addr))
       expected_mem[addr] = initial_byte(addr);
@@ -106,37 +245,3 @@ class dc_model;
   endfunction
 
 endclass
-  // Called after the SCB has matched the actual bus transaction and ACK.
-  function bit complete_bus();
-    bus_expect_t expected_bus;
-
-    complete_bus = 1'b0;
-
-    // Preconditions for committing the next planned bus side effect.
-    if (!pending.valid)
-      return 0;
-
-    if (bus_plan.size() == 0)
-      return 0;
-
-    if (pending.op != DC_OP_LOAD)
-      return 0;
-
-    if (pending.way >= NUMWAYS)
-      return 0;
-
-    expected_bus = bus_plan[0];
-
-    if (expected_bus.kind != DC_EV_BUS_FETCH)
-      return 0;
-
-    if (expected_bus.addr != line_addr(pending.addr))
-      return 0;
-
-    // TODO: install expected_bus.line into shadow[pending.set_idx][pending.way].
-    // TODO: set the installed line valid, clean, and tagged with pending.tag.
-    // TODO: pop_front() only after the shadow side effect is committed.
-    // TODO: set complete_bus = 1'b1 after the implementation is complete.
-
-    return 0;
-  endfunction
