@@ -32,9 +32,16 @@ package dc_cfg_pkg;
   localparam logic [PA_BITS-1:0] TEST_LOAD_ADDR = 56'h0000_0000_0000_0048;
   localparam int unsigned LOAD_TIMEOUT_CYCLES = 64;
 
+  localparam int SET_BITS = $clog2(NUMSETS);
+  localparam int TAG_BITS = PA_BITS - SET_BITS - OFFSET_BITS;
+
   typedef logic [PA_BITS-1:0]  dc_addr_t;
   typedef logic [WORDLEN-1:0]  dc_word_t;
   typedef logic [LINELEN-1:0]  dc_line_t;
+  typedef logic [WORDLEN/8-1:0] dc_mask_t;
+  typedef logic [SET_BITS-1:0]  dc_set_t;
+  typedef logic [TAG_BITS-1:0]  dc_tag_t;
+  typedef logic [LOGBWPL-1:0]   dc_beat_t;
 
   typedef enum logic [2:0] {
     DC_OP_LOAD      = 3'd0,
@@ -47,12 +54,26 @@ package dc_cfg_pkg;
   } dc_op_e;
 
   typedef enum logic [2:0] {
-    DC_EV_CPU_REQUEST  = 3'd0,
-    DC_EV_CPU_COMPLETE = 3'd1,
-    DC_EV_BUS_FETCH    = 3'd2,
-    DC_EV_BUS_ACK      = 3'd3,
-    DC_EV_RESET        = 3'd4
+    DC_EV_CPU_REQUEST   = 3'd0,
+    DC_EV_CPU_COMPLETE  = 3'd1,
+    DC_EV_BUS_FETCH     = 3'd2,
+    DC_EV_BUS_WRITEBACK = 3'd3,
+    DC_EV_BUS_BEAT      = 3'd4,
+    DC_EV_BUS_ACK       = 3'd5,
+    DC_EV_RESET         = 3'd6
   } dc_event_kind_e;
+
+  function automatic dc_addr_t line_addr(input dc_addr_t addr);
+    line_addr = {addr[PA_BITS-1:OFFSET_BITS], {OFFSET_BITS{1'b0}}};
+  endfunction
+
+  function automatic dc_set_t set_index(input dc_addr_t addr);
+    set_index = addr[OFFSET_BITS + SET_BITS - 1 : OFFSET_BITS];
+  endfunction
+
+  function automatic dc_tag_t tag_of(input dc_addr_t addr);
+    tag_of = addr[PA_BITS-1 : OFFSET_BITS + SET_BITS];
+  endfunction
 
   function automatic dc_word_t reference_word(input int unsigned index);
     case (index)
