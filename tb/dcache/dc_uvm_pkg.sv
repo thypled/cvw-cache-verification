@@ -9,6 +9,7 @@ package dc_uvm_pkg;
   `include "dc_sv01_sequence.sv"
   `include "dc_driver.sv"
   `include "dc_event.sv"
+  `include "dc_model.sv"
   `include "dc_monitor.sv"
   `include "dc_scb.sv"
   `include "dc_cov.sv"
