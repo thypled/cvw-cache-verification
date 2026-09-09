@@ -106,3 +106,37 @@ class dc_model;
   endfunction
 
 endclass
+  // Called after the SCB has matched the actual bus transaction and ACK.
+  function bit complete_bus();
+    bus_expect_t expected_bus;
+
+    complete_bus = 1'b0;
+
+    // Preconditions for committing the next planned bus side effect.
+    if (!pending.valid)
+      return 0;
+
+    if (bus_plan.size() == 0)
+      return 0;
+
+    if (pending.op != DC_OP_LOAD)
+      return 0;
+
+    if (pending.way >= NUMWAYS)
+      return 0;
+
+    expected_bus = bus_plan[0];
+
+    if (expected_bus.kind != DC_EV_BUS_FETCH)
+      return 0;
+
+    if (expected_bus.addr != line_addr(pending.addr))
+      return 0;
+
+    // TODO: install expected_bus.line into shadow[pending.set_idx][pending.way].
+    // TODO: set the installed line valid, clean, and tagged with pending.tag.
+    // TODO: pop_front() only after the shadow side effect is committed.
+    // TODO: set complete_bus = 1'b1 after the implementation is complete.
+
+    return 0;
+  endfunction
