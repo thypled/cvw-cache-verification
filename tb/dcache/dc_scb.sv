@@ -3,7 +3,14 @@ class dc_scb extends uvm_scoreboard;
 
     uvm_analysis_imp #(dc_event, dc_scb) analysis_export;
 
-    dc_line_t expected_line;
+    dc_model model;
+
+    bit                actual_bus_pending;
+    bit                actual_bus_matches_plan;
+    longint unsigned   actual_bus_id;
+    longint unsigned   actual_bus_op_id;
+    dc_event_kind_e    actual_bus_kind;
+    dc_addr_t          actual_bus_addr;
 
     int unsigned cpu_req_count;
     int unsigned cpu_done_count;
@@ -24,18 +31,20 @@ class dc_scb extends uvm_scoreboard;
     function void build_phase(uvm_phase phase);
         super.build_phase(phase);
 
-        expected_line = '0;
+        model = new();
 
-        for (int i = 0; i < NUM_BEATS; i++) begin
-            expected_line[i*WORDLEN +: WORDLEN] =
-                reference_word(i);
-        end
+        actual_bus_pending      = 1'b0;
+        actual_bus_matches_plan = 1'b0;
+        actual_bus_id           = 0;
+        actual_bus_op_id        = 0;
+        actual_bus_kind         = DC_EV_BUS_FETCH;
+        actual_bus_addr         = '0;
 
         cpu_req_count  = 0;
         cpu_done_count = 0;
         fetch_count    = 0;
         ack_count      = 0;
-        sv01_done      = 0;
+        sv01_done      = 1'b0;
     endfunction
 
 
@@ -46,29 +55,15 @@ class dc_scb extends uvm_scoreboard;
             DC_EV_CPU_REQUEST: begin
                 cpu_req_count++;
 
-                if (ev.op != DC_OP_LOAD)
+                if (!model.begin_op(ev))
                     `uvm_error(
                         "DC_SCB",
                         $sformatf(
-                            "Unexpected CPU op: %0d",
-                            ev.op
+                            "Model rejected CPU request: op_id=%0d op=%0d addr=%h",
+                            ev.op_id,
+                            ev.op,
+                            ev.addr
                         )
-                    )
-
-                if (ev.addr != TEST_LOAD_ADDR)
-                    `uvm_error(
-                        "DC_SCB",
-                        $sformatf(
-                            "Unexpected load address: got %h expected %h",
-                            ev.addr,
-                            TEST_LOAD_ADDR
-                        )
-                    )
-
-                if (cpu_req_count > 2)
-                    `uvm_error(
-                        "DC_SCB",
-                        "More than two CPU requests observed in SV01"
                     )
             end
 
@@ -76,116 +71,261 @@ class dc_scb extends uvm_scoreboard;
             DC_EV_BUS_FETCH: begin
                 fetch_count++;
 
-                if (ev.addr != TEST_LINE_ADDR)
+                if (actual_bus_pending) begin
                     `uvm_error(
                         "DC_SCB",
                         $sformatf(
-                            "Wrong fetch address: got %h expected %h",
-                            ev.addr,
-                            TEST_LINE_ADDR
+                            "New bus request observed while bus #%0d is pending",
+                            actual_bus_id
                         )
                     )
+                end
+                else begin
+                    actual_bus_pending      = 1'b1;
+                    actual_bus_matches_plan = 1'b0;
+                    actual_bus_id           = ev.bus_id;
+                    actual_bus_op_id        = ev.op_id;
+                    actual_bus_kind         = ev.kind;
+                    actual_bus_addr         = ev.addr;
 
-                if (fetch_count > 1)
-                    `uvm_error(
-                        "DC_SCB",
-                        "Unexpected extra cache-line fetch"
-                    )
+                    if (ev.bus_id == 0)
+                        `uvm_error(
+                            "DC_SCB",
+                            "BUS_FETCH has invalid bus_id=0"
+                        )
+
+                    if (ev.op_id == 0)
+                        `uvm_error(
+                            "DC_SCB",
+                            "BUS_FETCH has invalid op_id=0"
+                        )
+
+                    if (!model.pending.valid)
+                        `uvm_error(
+                            "DC_SCB",
+                            "BUS_FETCH observed without a pending CPU operation"
+                        )
+                    else if (model.bus_plan.size() == 0)
+                        `uvm_error(
+                            "DC_SCB",
+                            $sformatf(
+                                "Unexpected BUS_FETCH for hit operation op_id=%0d",
+                                model.pending.op_id
+                            )
+                        )
+                    else begin
+                        if (ev.op_id != model.pending.op_id)
+                            `uvm_error(
+                                "DC_SCB",
+                                $sformatf(
+                                    "BUS_FETCH op ownership mismatch: got op_id=%0d expected %0d",
+                                    ev.op_id,
+                                    model.pending.op_id
+                                )
+                            )
+
+                        if (ev.kind != model.bus_plan[0].kind)
+                            `uvm_error(
+                                "DC_SCB",
+                                $sformatf(
+                                    "BUS_FETCH kind mismatch: got %0d expected %0d",
+                                    ev.kind,
+                                    model.bus_plan[0].kind
+                                )
+                            )
+
+                        if (ev.addr != model.bus_plan[0].addr)
+                            `uvm_error(
+                                "DC_SCB",
+                                $sformatf(
+                                    "BUS_FETCH address mismatch: got %h expected %h",
+                                    ev.addr,
+                                    model.bus_plan[0].addr
+                                )
+                            )
+
+                        if ((ev.op_id == model.pending.op_id) &&
+                            (ev.kind  == model.bus_plan[0].kind) &&
+                            (ev.addr  == model.bus_plan[0].addr)) begin
+                            actual_bus_matches_plan = 1'b1;
+                        end
+                    end
+                end
             end
 
 
             DC_EV_BUS_ACK: begin
                 ack_count++;
 
-                if (ack_count > 1)
+                if (!actual_bus_pending) begin
                     `uvm_error(
                         "DC_SCB",
-                        "Unexpected extra bus ACK"
+                        "BUS_ACK observed without a pending actual bus transaction"
                     )
+                end
+                else if ((ev.bus_id != actual_bus_id) ||
+                         (ev.op_id  != actual_bus_op_id) ||
+                         (ev.addr   != actual_bus_addr)) begin
+                    `uvm_error(
+                        "DC_SCB",
+                        $sformatf(
+                            "BUS_ACK ownership mismatch: got bus=%0d op=%0d addr=%h, expected bus=%0d op=%0d addr=%h",
+                            ev.bus_id,
+                            ev.op_id,
+                            ev.addr,
+                            actual_bus_id,
+                            actual_bus_op_id,
+                            actual_bus_addr
+                        )
+                    )
+                end
+                else begin
+                    if (!actual_bus_matches_plan)
+                        `uvm_error(
+                            "DC_SCB",
+                            $sformatf(
+                                "BUS_ACK cannot commit unmatched bus #%0d",
+                                actual_bus_id
+                            )
+                        )
+                    else if (!model.complete_bus())
+                        `uvm_error(
+                            "DC_SCB",
+                            $sformatf(
+                                "Model failed to complete bus #%0d",
+                                actual_bus_id
+                            )
+                        )
+
+                    actual_bus_pending      = 1'b0;
+                    actual_bus_matches_plan = 1'b0;
+                end
             end
 
 
             DC_EV_CPU_COMPLETE: begin
-                dc_word_t expected_data;
+                bit finish_ok;
 
                 cpu_done_count++;
+                finish_ok = 1'b0;
 
-                expected_data =
-                    expected_word(ev.addr, expected_line);
-
-                if (ev.data !== expected_data)
+                if (!model.pending.valid) begin
                     `uvm_error(
                         "DC_SCB",
                         $sformatf(
-                            "Load mismatch at %h: got %h expected %h",
-                            ev.addr,
-                            ev.data,
-                            expected_data
+                            "CPU_COMPLETE observed without pending operation: op_id=%0d",
+                            ev.op_id
                         )
                     )
-
-                //
-                // First completion must have gone through refill.
-                //
-                if (cpu_done_count == 1) begin
-
-                    if (fetch_count != 1)
-                        `uvm_error(
-                            "DC_SCB",
-                            $sformatf(
-                                "First load completed with fetch_count=%0d, expected 1",
-                                fetch_count
-                            )
-                        )
-
-                    if (ack_count != 1)
-                        `uvm_error(
-                            "DC_SCB",
-                            $sformatf(
-                                "First load completed with ack_count=%0d, expected 1",
-                                ack_count
-                            )
-                        )
                 end
-
-                //
-                // Second completion must be a same-line hit:
-                // counters must still be exactly one.
-                //
-                else if (cpu_done_count == 2) begin
-
-                    if (fetch_count != 1)
-                        `uvm_error(
-                            "DC_SCB",
-                            $sformatf(
-                                "Second load caused extra fetch: count=%0d",
-                                fetch_count
-                            )
-                        )
-
-                    if (ack_count != 1)
-                        `uvm_error(
-                            "DC_SCB",
-                            $sformatf(
-                                "Second load caused extra ACK: count=%0d",
-                                ack_count
-                            )
-                        )
-
-                    sv01_done = 1'b1;
-                end
-
                 else begin
-                    `uvm_error(
-                        "DC_SCB",
-                        "More than two CPU completions observed"
-                    )
+                    if (ev.op_id != model.pending.op_id)
+                        `uvm_error(
+                            "DC_SCB",
+                            $sformatf(
+                                "CPU_COMPLETE op_id mismatch: got %0d expected %0d",
+                                ev.op_id,
+                                model.pending.op_id
+                            )
+                        )
+
+                    if (ev.op != model.pending.op)
+                        `uvm_error(
+                            "DC_SCB",
+                            $sformatf(
+                                "CPU_COMPLETE op mismatch: got %0d expected %0d",
+                                ev.op,
+                                model.pending.op
+                            )
+                        )
+
+                    if (ev.addr != model.pending.addr)
+                        `uvm_error(
+                            "DC_SCB",
+                            $sformatf(
+                                "CPU_COMPLETE address mismatch: got %h expected %h",
+                                ev.addr,
+                                model.pending.addr
+                            )
+                        )
+
+                    if (model.bus_plan.size() != 0)
+                        `uvm_error(
+                            "DC_SCB",
+                            $sformatf(
+                                "CPU_COMPLETE arrived with %0d bus plan entries remaining",
+                                model.bus_plan.size()
+                            )
+                        )
+
+                    if (actual_bus_pending)
+                        `uvm_error(
+                            "DC_SCB",
+                            $sformatf(
+                                "CPU_COMPLETE arrived while bus #%0d is still pending",
+                                actual_bus_id
+                            )
+                        )
+
+                    if (ev.data !== model.pending.expected_data)
+                        `uvm_error(
+                            "DC_SCB",
+                            $sformatf(
+                                "Load mismatch at %h: got %h expected %h",
+                                ev.addr,
+                                ev.data,
+                                model.pending.expected_data
+                            )
+                        )
+
+                    finish_ok = model.finish_op(ev.op_id);
+                    if (!finish_ok)
+                        `uvm_error(
+                            "DC_SCB",
+                            $sformatf(
+                                "Model failed to finish CPU operation op_id=%0d",
+                                ev.op_id
+                            )
+                        )
                 end
+
+                if (cpu_done_count == 2)
+                    sv01_done = 1'b1;
+            end
+
+
+            DC_EV_BUS_WRITEBACK,
+            DC_EV_BUS_BEAT: begin
+                `uvm_error(
+                    "DC_SCB",
+                    $sformatf(
+                        "Unexpected event in 1B-01 LOAD-only checker: kind=%0d op_id=%0d bus_id=%0d",
+                        ev.kind,
+                        ev.op_id,
+                        ev.bus_id
+                    )
+                )
+            end
+
+
+            DC_EV_RESET: begin
+                model.reset_state();
+                actual_bus_pending      = 1'b0;
+                actual_bus_matches_plan = 1'b0;
+                actual_bus_id           = 0;
+                actual_bus_op_id        = 0;
+                actual_bus_addr         = '0;
             end
 
 
             default: begin
-                // Ignore event kinds not used by SV01.
+                `uvm_error(
+                    "DC_SCB",
+                    $sformatf(
+                        "Unknown event kind observed: %0d",
+                        ev.kind
+                    )
+                )
             end
 
         endcase
@@ -199,7 +339,7 @@ class dc_scb extends uvm_scoreboard;
             `uvm_error(
                 "DC_SCB",
                 $sformatf(
-                    "Expected 2 CPU requests, got %0d",
+                    "Expected 2 CPU requests in SV01, got %0d",
                     cpu_req_count
                 )
             )
@@ -208,7 +348,7 @@ class dc_scb extends uvm_scoreboard;
             `uvm_error(
                 "DC_SCB",
                 $sformatf(
-                    "Expected 2 CPU completions, got %0d",
+                    "Expected 2 CPU completions in SV01, got %0d",
                     cpu_done_count
                 )
             )
@@ -217,7 +357,7 @@ class dc_scb extends uvm_scoreboard;
             `uvm_error(
                 "DC_SCB",
                 $sformatf(
-                    "Expected 1 fetch, got %0d",
+                    "Expected 1 fetch in SV01, got %0d",
                     fetch_count
                 )
             )
@@ -226,8 +366,32 @@ class dc_scb extends uvm_scoreboard;
             `uvm_error(
                 "DC_SCB",
                 $sformatf(
-                    "Expected 1 ACK, got %0d",
+                    "Expected 1 ACK in SV01, got %0d",
                     ack_count
+                )
+            )
+
+        if (model.pending.valid)
+            `uvm_error(
+                "DC_SCB",
+                "Model still has a pending CPU operation at end of test"
+            )
+
+        if (model.bus_plan.size() != 0)
+            `uvm_error(
+                "DC_SCB",
+                $sformatf(
+                    "Model still has %0d bus plan entries at end of test",
+                    model.bus_plan.size()
+                )
+            )
+
+        if (actual_bus_pending)
+            `uvm_error(
+                "DC_SCB",
+                $sformatf(
+                    "Actual bus #%0d is still pending at end of test",
+                    actual_bus_id
                 )
             )
 
