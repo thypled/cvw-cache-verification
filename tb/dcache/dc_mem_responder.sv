@@ -11,7 +11,7 @@ class dc_mem_responder extends uvm_component;
 
   bus_state_t state;
 
-  dc_word_t backing_mem [0:NUM_BEATS-1];
+  byte unsigned backing_mem[dc_addr_t];
 
   logic                  pending_bus;
   dc_addr_t              latched_bus_addr;
@@ -20,6 +20,28 @@ class dc_mem_responder extends uvm_component;
   function new(string name = "dc_mem_responder",
                uvm_component parent = null);
     super.new(name, parent);
+  endfunction
+
+  function automatic byte unsigned read_backing_byte(
+      input dc_addr_t addr
+  );
+    if (!backing_mem.exists(addr))
+      backing_mem[addr] = initial_byte(addr);
+
+    return backing_mem[addr];
+  endfunction
+
+  function automatic dc_word_t read_backing_word(
+      input dc_addr_t addr
+  );
+    dc_word_t result;
+
+    result = '0;
+
+    for (int b = 0; b < WORDLEN/8; b++)
+      result[8*b +: 8] = read_backing_byte(addr + b);
+
+    return result;
   endfunction
 
   function void build_phase(uvm_phase phase);
@@ -32,9 +54,7 @@ class dc_mem_responder extends uvm_component;
   endfunction
 
   function void init_memory();
-    for (int i = 0; i < NUM_BEATS; i++) begin
-      backing_mem[i] = reference_word(i);
-    end
+    backing_mem.delete();
   endfunction
 
   task reset_responder();
@@ -63,11 +83,11 @@ class dc_mem_responder extends uvm_component;
         // ACK is a pulse.
         vif.CacheBusAck = 1'b0;
 
-        // S1A only supports clean load/refill.
+        // 1B-01 remains load/refill-only.
         if (vif.CacheBusRW[0]) begin
           `uvm_fatal(
             "DC_MEM",
-            "Unexpected bus write during S1A"
+            "Unexpected bus write during 1B-01 LOAD-only stage"
           )
         end
 
@@ -78,10 +98,6 @@ class dc_mem_responder extends uvm_component;
             vif.BeatCount  = '0;
 
             if (vif.CacheBusRW == 2'b10) begin
-              pending_bus      = 1'b1;
-              latched_bus_addr = vif.CacheBusAdr;
-              responder_beat   = '0;
-
               if (vif.CacheBusAdr[OFFSET_BITS-1:0] != '0) begin
                 `uvm_fatal(
                   "DC_MEM",
@@ -91,6 +107,10 @@ class dc_mem_responder extends uvm_component;
                   )
                 )
               end
+
+              pending_bus      = 1'b1;
+              latched_bus_addr = line_addr(vif.CacheBusAdr);
+              responder_beat   = '0;
 
               state = BUS_FILL;
             end
@@ -102,7 +122,9 @@ class dc_mem_responder extends uvm_component;
 
             vif.FetchBuffer[
               responder_beat*WORDLEN +: WORDLEN
-            ] = backing_mem[responder_beat];
+            ] = read_backing_word(
+                  latched_bus_addr + responder_beat * (WORDLEN / 8)
+                );
 
             if (responder_beat == LAST_BEAT) begin
               vif.CacheBusAck = 1'b1;
