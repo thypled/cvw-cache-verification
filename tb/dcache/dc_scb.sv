@@ -12,11 +12,17 @@ class dc_scb extends uvm_scoreboard;
     dc_event_kind_e    actual_bus_kind;
     dc_addr_t          actual_bus_addr;
 
+    int unsigned expected_cpu_req_count;
+    int unsigned expected_cpu_done_count;
+    int unsigned expected_fetch_count;
+    int unsigned expected_ack_count;
+
     int unsigned cpu_req_count;
     int unsigned cpu_done_count;
     int unsigned fetch_count;
     int unsigned ack_count;
 
+    bit scenario_done;
     bit sv01_done;
 
 
@@ -40,10 +46,16 @@ class dc_scb extends uvm_scoreboard;
         actual_bus_kind         = DC_EV_BUS_FETCH;
         actual_bus_addr         = '0;
 
+        expected_cpu_req_count  = 2;
+        expected_cpu_done_count = 2;
+        expected_fetch_count    = 1;
+        expected_ack_count      = 1;
+
         cpu_req_count  = 0;
         cpu_done_count = 0;
         fetch_count    = 0;
         ack_count      = 0;
+        scenario_done  = 1'b0;
         sv01_done      = 1'b0;
     endfunction
 
@@ -287,6 +299,14 @@ class dc_scb extends uvm_scoreboard;
                                 ev.op_id
                             )
                         )
+
+                    if (finish_ok &&
+                        (cpu_done_count == expected_cpu_done_count) &&
+                        !model.pending.valid &&
+                        (model.bus_plan.size() == 0) &&
+                        !actual_bus_pending) begin
+                        scenario_done = 1'b1;
+                    end
                 end
 
                 if (cpu_done_count == 2)
@@ -315,6 +335,7 @@ class dc_scb extends uvm_scoreboard;
                 actual_bus_id           = 0;
                 actual_bus_op_id        = 0;
                 actual_bus_addr         = '0;
+                scenario_done           = 1'b0;
             end
 
 
@@ -335,38 +356,42 @@ class dc_scb extends uvm_scoreboard;
     function void check_phase(uvm_phase phase);
         super.check_phase(phase);
 
-        if (cpu_req_count != 2)
+        if (cpu_req_count != expected_cpu_req_count)
             `uvm_error(
                 "DC_SCB",
                 $sformatf(
-                    "Expected 2 CPU requests in SV01, got %0d",
+                    "Expected %0d CPU requests, got %0d",
+                    expected_cpu_req_count,
                     cpu_req_count
                 )
             )
 
-        if (cpu_done_count != 2)
+        if (cpu_done_count != expected_cpu_done_count)
             `uvm_error(
                 "DC_SCB",
                 $sformatf(
-                    "Expected 2 CPU completions in SV01, got %0d",
+                    "Expected %0d CPU completions, got %0d",
+                    expected_cpu_done_count,
                     cpu_done_count
                 )
             )
 
-        if (fetch_count != 1)
+        if (fetch_count != expected_fetch_count)
             `uvm_error(
                 "DC_SCB",
                 $sformatf(
-                    "Expected 1 fetch in SV01, got %0d",
+                    "Expected %0d fetches, got %0d",
+                    expected_fetch_count,
                     fetch_count
                 )
             )
 
-        if (ack_count != 1)
+        if (ack_count != expected_ack_count)
             `uvm_error(
                 "DC_SCB",
                 $sformatf(
-                    "Expected 1 ACK in SV01, got %0d",
+                    "Expected %0d ACKs, got %0d",
+                    expected_ack_count,
                     ack_count
                 )
             )
@@ -395,10 +420,10 @@ class dc_scb extends uvm_scoreboard;
                 )
             )
 
-        if (!sv01_done)
+        if (!scenario_done)
             `uvm_error(
                 "DC_SCB",
-                "SV01 did not reach normal completion"
+                "Scenario did not reach normal completion"
             )
 
     endfunction

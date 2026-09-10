@@ -33,7 +33,7 @@ class dc_test extends uvm_test;
 
     seq = dc_sv01_sequence::type_id::create("seq");
     seq.start(env.cpu_agent.sequencer);
-    wait (env.scb.sv01_done);
+    wait (env.scb.scenario_done);
 
     phase.drop_objection(this);
   endtask

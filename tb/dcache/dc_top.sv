@@ -53,8 +53,14 @@ module dc_top;
   end
 
   initial begin
+    string test_name;
+
     uvm_config_db #(virtual dc_if)::set(null, "*", "vif", vif);
-    run_test("dc_test");
+
+    if (!$value$plusargs("UVM_TESTNAME=%s", test_name))
+      test_name = "dc_test";
+
+    run_test(test_name);
   end
 
 endmodule
