@@ -279,16 +279,34 @@ class dc_scb extends uvm_scoreboard;
                             )
                         )
 
-                    if (ev.data !== model.pending.expected_data)
-                        `uvm_error(
-                            "DC_SCB",
-                            $sformatf(
-                                "Load mismatch at %h: got %h expected %h",
-                                ev.addr,
-                                ev.data,
-                                model.pending.expected_data
+                    case (model.pending.op)
+                        DC_OP_LOAD: begin
+                            if (ev.data !== model.pending.expected_data)
+                                `uvm_error(
+                                    "DC_SCB",
+                                    $sformatf(
+                                        "Load mismatch at %h: got %h expected %h",
+                                        ev.addr,
+                                        ev.data,
+                                        model.pending.expected_data
+                                    )
+                                )
+                        end
+
+                        DC_OP_STORE: begin
+                            // STORE completion has no CPU read-data comparison.
+                        end
+
+                        default: begin
+                            `uvm_error(
+                                "DC_SCB",
+                                $sformatf(
+                                    "Unsupported pending CPU op at completion: op=%0d",
+                                    model.pending.op
+                                )
                             )
-                        )
+                        end
+                    endcase
 
                     finish_ok = model.finish_op(ev.op_id);
                     if (!finish_ok)

@@ -140,4 +140,42 @@ interface dc_if(input logic clk);
     WriteData = '0;
   endtask
 
+  task automatic cpu_store(
+      input dc_addr_t addr,
+      input dc_word_t data,
+      input dc_mask_t mask
+  );
+    int unsigned wait_cycles;
+
+    @(negedge clk);
+    CacheRW  = 2'b00;
+    NextSet  = addr[11:0];
+
+    @(negedge clk);
+    PAdr      = addr;
+    CacheRW   = 2'b01;
+    WriteData = data;
+    ByteMask  = mask;
+
+    tb_op                = DC_OP_STORE;
+    tb_op_begin_toggle   = ~tb_op_begin_toggle;
+
+    wait_cycles = 0;
+
+    do begin
+      @(negedge clk);
+      wait_cycles++;
+      if (wait_cycles > LOAD_TIMEOUT_CYCLES)
+        $fatal(1, "CPU store timeout at address %h", addr);
+    end while (CacheStall || Stall);
+
+    tb_op_done_toggle = ~tb_op_done_toggle;
+
+    CacheRW   = 2'b00;
+    PAdr      = '0;
+    NextSet   = '0;
+    ByteMask  = '0;
+    WriteData = '0;
+  endtask
+
 endinterface

@@ -29,6 +29,8 @@ class dc_model;
     bit              hit;
     int unsigned     way;
     dc_word_t        expected_data;
+    dc_word_t        wdata;
+    dc_mask_t        mask;
   } pending_t;
 
   shadow_line_t shadow[NUMSETS][NUMWAYS];
@@ -82,7 +84,8 @@ class dc_model;
     if (bus_plan.size() != 0)
       return 0;
 
-    if (ev.op != DC_OP_LOAD)
+    if ((ev.op != DC_OP_LOAD) &&
+        (ev.op != DC_OP_STORE))
       return 0;
 
     set_idx = set_index(ev.addr);
@@ -96,6 +99,8 @@ class dc_model;
     next_pending.addr    = ev.addr;
     next_pending.set_idx = set_idx;
     next_pending.tag     = tag;
+    next_pending.wdata   = ev.wdata;
+    next_pending.mask    = ev.mask;
 
     if (hit_way >= 0) begin
       next_pending.hit           = 1;
@@ -108,6 +113,10 @@ class dc_model;
     end
 
     else begin
+      // Step 1 supports only a STORE hit.  Store miss allocation is 1B-03.
+      if (ev.op == DC_OP_STORE)
+        return 0;
+
       invalid_way = find_invalid_way(set_idx);
 
       if (invalid_way < 0)
@@ -176,6 +185,8 @@ class dc_model;
   endfunction
 
   function bit finish_op(input longint unsigned op_id);
+    int unsigned word_index;
+
     finish_op = 1'b0;
 
     if (!pending.valid)
@@ -189,6 +200,31 @@ class dc_model;
 
     if (bus_plan.size() != 0)
       return 0;
+
+    case (pending.op)
+      DC_OP_LOAD: begin
+        // A LOAD does not change the shadow line at completion.
+      end
+
+      DC_OP_STORE: begin
+        if (!pending.hit || (pending.way >= NUMWAYS))
+          return 0;
+
+        word_index = pending.addr[OFFSET_BITS-1:WORD_OFFSET_BITS];
+        for (int b = 0; b < WORDLEN/8; b++) begin
+          if (pending.mask[b]) begin
+            shadow[pending.set_idx][pending.way].data[
+              word_index*WORDLEN + 8*b +: 8
+            ] = pending.wdata[8*b +: 8];
+          end
+        end
+
+        shadow[pending.set_idx][pending.way].dirty = 1'b1;
+      end
+
+      default:
+        return 0;
+    endcase
 
     pending = '0;
     finish_op = 1'b1;

@@ -39,6 +39,10 @@ class dc_driver extends uvm_driver #(dc_item);
                     vif.cpu_load(req.addr, returned_data);
                 end
 
+                DC_OP_STORE: begin
+                    vif.cpu_store(req.addr, req.wdata, req.mask);
+                end
+
                 default: begin
                     `uvm_fatal(
                         "DC_DRV",
