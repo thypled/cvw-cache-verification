@@ -14,10 +14,13 @@ class dc_s1b02_test extends dc_test;
   function void end_of_elaboration_phase(uvm_phase phase);
     super.end_of_elaboration_phase(phase);
 
-    env.scb.expected_cpu_req_count  = 3;
-    env.scb.expected_cpu_done_count = 3;
+    env.scb.expected_cpu_req_count  = 25;
+    env.scb.expected_cpu_done_count = 25;
     env.scb.expected_fetch_count    = 1;
     env.scb.expected_ack_count      = 1;
+    env.scb.expected_store_count    = 12;
+
+    env.cov.require_s1b02_bins      = 1'b1;
   endfunction
 
   task run_phase(uvm_phase phase);

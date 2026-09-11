@@ -251,6 +251,10 @@ class dc_model;
     return result;
   endfunction
 
+  function automatic dc_word_t read_mem_word(input dc_addr_t addr);
+    return expected_word(addr, read_mem_line(addr));
+  endfunction
+
   function automatic int find_hit_way(input dc_addr_t addr);
     dc_set_t set_idx;
     dc_tag_t tag;
@@ -267,6 +271,16 @@ class dc_model;
         break;
       end
     end
+  endfunction
+
+  function automatic bit shadow_dirty(input dc_addr_t addr);
+    int way;
+
+    way = find_hit_way(addr);
+    if (way < 0)
+      return 1'b0;
+
+    return shadow[set_index(addr)][way].dirty;
   endfunction
 
   function automatic int find_invalid_way(input dc_set_t set_idx);

@@ -16,11 +16,14 @@ class dc_scb extends uvm_scoreboard;
     int unsigned expected_cpu_done_count;
     int unsigned expected_fetch_count;
     int unsigned expected_ack_count;
+    int unsigned expected_store_count;
 
     int unsigned cpu_req_count;
     int unsigned cpu_done_count;
     int unsigned fetch_count;
     int unsigned ack_count;
+    int unsigned store_req_count;
+    int unsigned store_done_count;
 
     bit scenario_done;
 
@@ -49,11 +52,14 @@ class dc_scb extends uvm_scoreboard;
         expected_cpu_done_count = 2;
         expected_fetch_count    = 1;
         expected_ack_count      = 1;
+        expected_store_count    = 0;
 
         cpu_req_count  = 0;
         cpu_done_count = 0;
         fetch_count    = 0;
         ack_count      = 0;
+        store_req_count  = 0;
+        store_done_count = 0;
         scenario_done  = 1'b0;
     endfunction
 
@@ -64,6 +70,9 @@ class dc_scb extends uvm_scoreboard;
 
             DC_EV_CPU_REQUEST: begin
                 cpu_req_count++;
+
+                if (ev.op == DC_OP_STORE)
+                    store_req_count++;
 
                 if (!model.begin_op(ev))
                     `uvm_error(
@@ -215,9 +224,18 @@ class dc_scb extends uvm_scoreboard;
 
             DC_EV_CPU_COMPLETE: begin
                 bit finish_ok;
+                bit completing_store;
+                dc_addr_t store_addr;
+                dc_word_t external_before;
 
                 cpu_done_count++;
+                if (ev.op == DC_OP_STORE)
+                    store_done_count++;
+
                 finish_ok = 1'b0;
+                completing_store = 1'b0;
+                store_addr = '0;
+                external_before = '0;
 
                 if (!model.pending.valid) begin
                     `uvm_error(
@@ -277,6 +295,12 @@ class dc_scb extends uvm_scoreboard;
                             )
                         )
 
+                    completing_store = (model.pending.op == DC_OP_STORE);
+                    if (completing_store) begin
+                        store_addr      = model.pending.addr;
+                        external_before = model.read_mem_word(store_addr);
+                    end
+
                     case (model.pending.op)
                         DC_OP_LOAD: begin
                             if (ev.data !== model.pending.expected_data)
@@ -315,6 +339,28 @@ class dc_scb extends uvm_scoreboard;
                                 ev.op_id
                             )
                         )
+
+                    if (finish_ok && completing_store) begin
+                        if (!model.shadow_dirty(store_addr))
+                            `uvm_error(
+                                "DC_SCB",
+                                $sformatf(
+                                    "STORE completed but shadow line is not dirty: addr=%h",
+                                    store_addr
+                                )
+                            )
+
+                        if (model.read_mem_word(store_addr) !== external_before)
+                            `uvm_error(
+                                "DC_SCB",
+                                $sformatf(
+                                    "STORE hit modified expected external memory: addr=%h before=%h after=%h",
+                                    store_addr,
+                                    external_before,
+                                    model.read_mem_word(store_addr)
+                                )
+                            )
+                    end
 
                     if (finish_ok &&
                         (cpu_done_count == expected_cpu_done_count) &&
@@ -407,6 +453,26 @@ class dc_scb extends uvm_scoreboard;
                     "Expected %0d ACKs, got %0d",
                     expected_ack_count,
                     ack_count
+                )
+            )
+
+        if (store_req_count != expected_store_count)
+            `uvm_error(
+                "DC_SCB",
+                $sformatf(
+                    "Expected %0d STORE requests, got %0d",
+                    expected_store_count,
+                    store_req_count
+                )
+            )
+
+        if (store_done_count != expected_store_count)
+            `uvm_error(
+                "DC_SCB",
+                $sformatf(
+                    "Expected %0d STORE completions, got %0d",
+                    expected_store_count,
+                    store_done_count
                 )
             )
 
