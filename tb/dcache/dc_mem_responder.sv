@@ -83,11 +83,11 @@ class dc_mem_responder extends uvm_component;
         // ACK is a pulse.
         vif.CacheBusAck = 1'b0;
 
-        // 1B-01 remains load/refill-only.
+        // Step 1 remains load/refill-only at the memory responder.
         if (vif.CacheBusRW[0]) begin
           `uvm_fatal(
             "DC_MEM",
-            "Unexpected bus write during 1B-01 LOAD-only stage"
+            "Unexpected bus write during 1B-02 STORE-hit-only step"
           )
         end
 

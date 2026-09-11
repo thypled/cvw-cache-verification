@@ -23,7 +23,6 @@ class dc_scb extends uvm_scoreboard;
     int unsigned ack_count;
 
     bit scenario_done;
-    bit sv01_done;
 
 
     function new(string name = "dc_scb",
@@ -56,7 +55,6 @@ class dc_scb extends uvm_scoreboard;
         fetch_count    = 0;
         ack_count      = 0;
         scenario_done  = 1'b0;
-        sv01_done      = 1'b0;
     endfunction
 
 
@@ -327,8 +325,6 @@ class dc_scb extends uvm_scoreboard;
                     end
                 end
 
-                if (cpu_done_count == 2)
-                    sv01_done = 1'b1;
             end
 
 
@@ -337,7 +333,7 @@ class dc_scb extends uvm_scoreboard;
                 `uvm_error(
                     "DC_SCB",
                     $sformatf(
-                        "Unexpected event in 1B-01 LOAD-only checker: kind=%0d op_id=%0d bus_id=%0d",
+                        "Unexpected bus write event in 1B-02 STORE-hit-only checker: kind=%0d op_id=%0d bus_id=%0d",
                         ev.kind,
                         ev.op_id,
                         ev.bus_id

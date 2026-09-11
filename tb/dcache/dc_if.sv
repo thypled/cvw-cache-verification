@@ -165,7 +165,7 @@ interface dc_if(input logic clk);
     do begin
       @(negedge clk);
       wait_cycles++;
-      if (wait_cycles > LOAD_TIMEOUT_CYCLES)
+      if (wait_cycles > STORE_TIMEOUT_CYCLES)
         $fatal(1, "CPU store timeout at address %h", addr);
     end while (CacheStall || Stall);
 

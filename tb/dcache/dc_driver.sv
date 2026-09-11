@@ -47,7 +47,7 @@ class dc_driver extends uvm_driver #(dc_item);
                     `uvm_fatal(
                         "DC_DRV",
                         $sformatf(
-                            "Unsupported operation in S1A: op=%0d",
+                            "Unsupported operation in current dcache driver: op=%0d",
                             req.op
                         )
                     )
