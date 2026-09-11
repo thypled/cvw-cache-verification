@@ -12,6 +12,13 @@ https://github.com/thypled/cvw-cache-verification.git
 
 默认分支：`main`
 
+## 最高优先级：仿真器版本约束
+
+- 本项目的编译、展开、仿真、覆盖率和调试只允许使用 VCS/Verdi `O-2018.09-SP2`（VCS18）。
+- 绝对禁止使用 VCS `V-2023.12-SP2` 或任何其他 VCS 2023 工具处理本项目，即使 VCS 2023 已出现在客户机的默认 `PATH` 或 `~/.bashrc` 中。
+- 自动化必须使用 VCS18 的绝对安装路径 `/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2`，并在运行前通过 `vlogan -ID`、`vcs -ID` 的版本门禁确认实际版本；版本不是 `O-2018.09-SP2` 时立即停止。
+- VCS18 的 `vlogan`、`vcs`、`simv` 和 `urg` 运行环境必须设置 `VCS_USE_MALLOC=1`，清除 `VCS_ARCH_OVERRIDE`，并遵循 VCS18 所需的 `synopsys_sim.setup`、UVM DPI 和 compile/elaboration 分阶段适配。
+
 ## Git 默认行为
 
 - 完成用户要求的代码修改后，默认创建清晰的 commit，并 push 到上述仓库的 `main`。
