@@ -36,4 +36,5 @@ tb/dcache/dc_uvm_pkg.sv
 tb/dcache/dc_env.sv
 tb/dcache/dc_test.sv
 tb/dcache/dc_s1b_test.sv
+tb/dcache/dc_s1b02_test.sv
 tb/dcache/dc_top.sv
