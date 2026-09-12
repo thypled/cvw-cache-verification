@@ -34,6 +34,7 @@ interface dc_if(input logic clk);
   logic   tb_op_begin_toggle;
   logic   tb_op_done_toggle;
   dc_op_e tb_op;
+  dc_word_t tb_op_done_data;
 
   clocking cpu_cb @(negedge clk);
     default input #1step output #0;
@@ -51,7 +52,7 @@ interface dc_if(input logic clk);
     input CacheCommitted, CacheStall, ReadDataWord, CacheMiss, CacheAccess;
     input CacheBusAck, SelBusBeat, BeatCount, FetchBuffer;
     input CacheBusRW, CacheBusAdr;
-    input tb_op_begin_toggle, tb_op_done_toggle, tb_op;
+    input tb_op_begin_toggle, tb_op_done_toggle, tb_op, tb_op_done_data;
   endclocking
 
   clocking bus_cb @(negedge clk);
@@ -77,6 +78,7 @@ interface dc_if(input logic clk);
     tb_op_begin_toggle   = 1'b0;
     tb_op_done_toggle    = 1'b0;
     tb_op                = DC_OP_LOAD;
+    tb_op_done_data      = '0;
   endtask
 
   // Moved from the standalone SV01 reset BFM without changing its protocol.
@@ -98,6 +100,7 @@ interface dc_if(input logic clk);
     tb_op_begin_toggle   = 1'b0;
     tb_op_done_toggle    = 1'b0;
     tb_op                = DC_OP_LOAD;
+    tb_op_done_data      = '0;
     repeat (3) @(posedge clk);
     @(negedge clk);
     reset = 1'b0;
@@ -131,6 +134,7 @@ interface dc_if(input logic clk);
     end while (CacheStall || Stall);
 
     data = ReadDataWord;
+    tb_op_done_data = data;
     tb_op_done_toggle = ~tb_op_done_toggle;
 
     CacheRW   = 2'b00;
@@ -169,6 +173,7 @@ interface dc_if(input logic clk);
         $fatal(1, "CPU store timeout at address %h", addr);
     end while (CacheStall || Stall);
 
+    tb_op_done_data   = '0;
     tb_op_done_toggle = ~tb_op_done_toggle;
 
     CacheRW   = 2'b00;

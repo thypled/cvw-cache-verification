@@ -146,7 +146,7 @@ class dc_monitor extends uvm_monitor;
                 ev.op_id = active_op_id;
                 ev.op    = active_cpu_op;
                 ev.addr  = active_cpu_addr;
-                ev.data  = vif.mon_cb.ReadDataWord;
+                ev.data  = vif.mon_cb.tb_op_done_data;
                 ev.cycle = cycle;
                 ap.write(ev);
 

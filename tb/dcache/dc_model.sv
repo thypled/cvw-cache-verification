@@ -50,11 +50,24 @@ class dc_model;
       plru[set_idx] = '0;
 
       for (int way = 0; way < NUMWAYS; way++) begin
-        shadow[set_idx][way] = '0;
+        shadow[set_idx][way].valid = 1'b0;
+        shadow[set_idx][way].dirty = 1'b0;
+        shadow[set_idx][way].tag   = '0;
+        shadow[set_idx][way].data  = '0;
       end
     end
 
-    pending = '0;
+    pending.valid         = 1'b0;
+    pending.op_id         = '0;
+    pending.op            = DC_OP_LOAD;
+    pending.addr          = '0;
+    pending.set_idx       = '0;
+    pending.tag           = '0;
+    pending.hit           = 1'b0;
+    pending.way           = '0;
+    pending.expected_data = '0;
+    pending.wdata         = '0;
+    pending.mask          = '0;
     bus_plan.delete();
   endfunction
 
@@ -92,7 +105,17 @@ class dc_model;
     tag     = tag_of(ev.addr);
     hit_way = find_hit_way(ev.addr);
 
-    next_pending = '0;
+    next_pending.valid         = 1'b0;
+    next_pending.op_id         = '0;
+    next_pending.op            = DC_OP_LOAD;
+    next_pending.addr          = '0;
+    next_pending.set_idx       = '0;
+    next_pending.tag           = '0;
+    next_pending.hit           = 1'b0;
+    next_pending.way           = '0;
+    next_pending.expected_data = '0;
+    next_pending.wdata         = '0;
+    next_pending.mask          = '0;
     next_pending.valid   = 1;
     next_pending.op_id   = ev.op_id;
     next_pending.op      = ev.op;
@@ -226,7 +249,17 @@ class dc_model;
         return 0;
     endcase
 
-    pending = '0;
+    pending.valid         = 1'b0;
+    pending.op_id         = '0;
+    pending.op            = DC_OP_LOAD;
+    pending.addr          = '0;
+    pending.set_idx       = '0;
+    pending.tag           = '0;
+    pending.hit           = 1'b0;
+    pending.way           = '0;
+    pending.expected_data = '0;
+    pending.wdata         = '0;
+    pending.mask          = '0;
     finish_op = 1'b1;
     return finish_op;
   endfunction
