@@ -19,6 +19,12 @@ class dc_model;
     dc_line_t       line;
   } bus_expect_t;
 
+  /*
+    The pending struct records the information that we need
+    to remember every time a CPU_REQUEST comes. That's to say,
+    we store the context of every CPU_REQUEST into a pending
+    struct.
+  */
   typedef struct {
     bit              valid;
     longint unsigned op_id;
@@ -71,6 +77,32 @@ class dc_model;
     bus_plan.delete();
   endfunction
 
+  /*
+
+    A review of the four conditions:
+
+    1. Load hit.
+      a. begin_op: Find the hit way and calculate the expected load data.
+      b. complete_bus: Does not occur because no external memory access is needed.
+      c. finish_op: Finish the operation and clear the pending request without modifying the shadow cache.
+
+    2. Load miss.
+      a. begin_op: Find an invalid way and create a FETCH bus plan for the requested cache line.
+      b. complete_bus: Install the fetched cache line into the selected shadow way.
+      c. finish_op: Finish the operation and clear the pending request without further modifying the shadow cache.
+
+    3. Store hit.
+      a. begin_op: Find the hit way and save the store data and byte mask in the pending request.
+      b. complete_bus: Does not occur because no external memory access is needed.
+      c. finish_op: Merge the store data into the hit cache line according to the byte mask and set the dirty bit.
+
+    4. Store miss.
+      a. begin_op: Find an invalid way, create a FETCH bus plan, and save the store data and byte mask.
+      b. complete_bus: Install the fetched memory line into the selected shadow way.
+      c. finish_op: Merge the store data into the fetched line according to the byte mask and set the dirty bit.
+
+  */
+
   function bit begin_op(input dc_event ev);
 
     int          hit_way;
@@ -84,6 +116,19 @@ class dc_model;
 
     begin_op   = 1'b0;
     need_fetch = 1'b0;
+
+    /*
+      In the function begin_op we check if it is the time to go on to
+      a new operation and if it is, we primarily construct a pending
+      struct for the new operation.
+
+      Before moving on to a new operation, we should first check:
+      1. Is this a req-kind event?
+      2. Does it have a valid id?
+      3. Is the operation that's still in flight valid?
+         Don't depart a valid operation.
+      4. Is it a supported kind of operation?
+    */
 
     if (ev.kind != DC_EV_CPU_REQUEST)
       return 0;
@@ -100,10 +145,19 @@ class dc_model;
     if ((ev.op != DC_OP_LOAD) &&
         (ev.op != DC_OP_STORE))
       return 0;
-
+    /*
+      Find the set index, tag, and if there's a hit first.
+      Then set the next pending struct.
+    */
     set_idx = set_index(ev.addr);
     tag     = tag_of(ev.addr);
     hit_way = find_hit_way(ev.addr);
+
+    /*
+      Well, since we have confirmed a newly-arriving request is
+      here and it is righteous to accept it. Let's construct a new
+      struct for it.
+    */
 
     next_pending.valid         = 1'b0;
     next_pending.op_id         = '0;
@@ -125,6 +179,17 @@ class dc_model;
     next_pending.wdata   = ev.wdata;
     next_pending.mask    = ev.mask;
 
+    /*
+      Time to use the result we got from the previous three function calls.
+      1. Is there a hit way?
+      2. Yes? Mark the new operation as a hit and assign the way hit to it.
+      3. No? Then is there a invalid way?
+      4. Yes? Hooray! Not a hit though, we don't have to evict a line.
+         We can make a fetch plan and let the new operation remember it is the
+         invalid way it should operate on afterwards.
+         And we should also push the fetch plan into the plan queue.
+      5. No? Well, stay waiting for a second since we haven't supported that.
+    */
     if (hit_way >= 0) begin
       next_pending.hit           = 1;
       next_pending.way           = hit_way;
@@ -136,10 +201,6 @@ class dc_model;
     end
 
     else begin
-      // Step 1 supports only a STORE hit.  Store miss allocation is 1B-03.
-      if (ev.op == DC_OP_STORE)
-        return 0;
-
       invalid_way = find_invalid_way(set_idx);
 
       if (invalid_way < 0)
@@ -181,7 +242,8 @@ class dc_model;
     if (bus_plan.size() == 0)
       return 0;
 
-    if (pending.op != DC_OP_LOAD)
+    if ((pending.op != DC_OP_LOAD) &&
+        (pending.op != DC_OP_STORE))
       return 0;
 
     if (pending.way >= NUMWAYS)
@@ -212,6 +274,15 @@ class dc_model;
 
     finish_op = 1'b0;
 
+    /*
+      Before we mark the operation in flight as finished, we should
+      first check:
+      1. Is it the same one as we started in begin_op?
+      2. Is there any unfinished bus transactions?
+         Like: if there's a transaction in the bus plan queue, it is
+         a miss-fetch yet to be acknowledged, we cannot interrupt it.
+    */
+
     if (!pending.valid)
       return 0;
 
@@ -224,13 +295,31 @@ class dc_model;
     if (bus_plan.size() != 0)
       return 0;
 
+    /*
+      What happens then if the checks are passed?
+      1. It is a load. Well, nothing happens. If it is a hit, the data lies already
+      in the cache; If it is a miss, we've done fetching it in the bus_complete stage.
+      2. It is a store? And yes?
+      3. We should check the followings first:
+         a. Is the way that we recorded before a valid one (in terms of index)?
+         -- It is a valid way.
+         b. Given that we marked the corresponding way as valid, we should ensure that.
+         -- There is a valid line inside.
+         c. Is this valid line really the one we wanted as recorded in pending?
+    */
     case (pending.op)
       DC_OP_LOAD: begin
         // A LOAD does not change the shadow line at completion.
       end
 
       DC_OP_STORE: begin
-        if (!pending.hit || (pending.way >= NUMWAYS))
+        if (pending.way >= NUMWAYS)
+          return 0;
+
+        if (!shadow[pending.set_idx][pending.way].valid)
+          return 0;
+
+        if (shadow[pending.set_idx][pending.way].tag != pending.tag)
           return 0;
 
         word_index = pending.addr[OFFSET_BITS-1:WORD_OFFSET_BITS];
