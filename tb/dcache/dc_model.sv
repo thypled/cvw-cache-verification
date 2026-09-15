@@ -107,6 +107,7 @@ class dc_model;
 
     int          hit_way;
     int          invalid_way;
+    int          victim_way;
     dc_set_t     set_idx;
     dc_tag_t     tag;
     dc_line_t    fetch_line;
@@ -149,6 +150,7 @@ class dc_model;
       Find the set index, tag, and if there's a hit first.
       Then set the next pending struct.
     */
+
     set_idx = set_index(ev.addr);
     tag     = tag_of(ev.addr);
     hit_way = find_hit_way(ev.addr);
@@ -203,8 +205,19 @@ class dc_model;
     else begin
       invalid_way = find_invalid_way(set_idx);
 
-      if (invalid_way < 0)
-        return 0;
+      if (invalid_way < 0) begin
+        victim_way = plru_victim(set_idx);
+
+        if ((victim_way < 0) ||
+            (victim_way >= NUMWAYS))
+          return 0;
+
+        if (!shadow[set_idx][victim_way].valid ||
+            shadow[set_idx][victim_way].dirty)
+          return 0;
+
+        invalid_way = victim_way;
+      end
 
       fetch_line = read_mem_line(ev.addr);
 
@@ -262,6 +275,7 @@ class dc_model;
     shadow[pending.set_idx][pending.way].dirty = 1'b0;
     shadow[pending.set_idx][pending.way].tag   = pending.tag;
     shadow[pending.set_idx][pending.way].data  = expected_bus.line;
+    plru_touch(pending.set_idx, pending.way);
 
     bus_plan.pop_front();
     complete_bus = 1'b1;
@@ -310,6 +324,8 @@ class dc_model;
     case (pending.op)
       DC_OP_LOAD: begin
         // A LOAD does not change the shadow line at completion.
+        if (pending.hit)
+          plru_touch(pending.set_idx, pending.way);
       end
 
       DC_OP_STORE: begin
@@ -332,6 +348,9 @@ class dc_model;
         end
 
         shadow[pending.set_idx][pending.way].dirty = 1'b1;
+
+        if (pending.hit)
+          plru_touch(pending.set_idx, pending.way);
       end
 
       default:
@@ -414,6 +433,52 @@ class dc_model;
         break;
       end
     end
+  endfunction
+
+  function automatic int plru_victim(input dc_set_t set_idx);
+    if (plru[set_idx].root == 1'b0) begin
+      if (plru[set_idx].left == 1'b0) begin
+        return 0;
+      end
+      else begin
+        return 1;
+      end
+    end
+    else begin
+      if (plru[set_idx].right == 1'b0) begin
+        return 2;
+      end
+      else begin
+        return 3;
+      end
+    end
+  endfunction
+
+  function void plru_touch(
+      input dc_set_t set_idx,
+      input int unsigned way
+  );
+    case (way)
+      0: begin
+        plru[set_idx].root = 1'b1;
+        plru[set_idx].left = 1'b1;
+      end
+
+      1: begin
+        plru[set_idx].root = 1'b1;
+        plru[set_idx].left = 1'b0;
+      end
+
+      2: begin
+        plru[set_idx].root  = 1'b0;
+        plru[set_idx].right = 1'b1;
+      end
+
+      3: begin
+        plru[set_idx].root  = 1'b0;
+        plru[set_idx].right = 1'b0;
+      end
+    endcase
   endfunction
 
 endclass

@@ -10,6 +10,7 @@ package dc_uvm_pkg;
   `include "dc_s1b_sequence.sv"
   `include "dc_s1b02_sequence.sv"
   `include "dc_s1b03_sequence.sv"
+  `include "dc_s1b04a_sequence.sv"
   `include "dc_driver.sv"
   `include "dc_event.sv"
   `include "dc_model.sv"
