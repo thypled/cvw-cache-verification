@@ -19,6 +19,8 @@ class dc_s1b04b_test extends dc_test;
     env.scb.expected_fetch_count    = 5;
     env.scb.expected_ack_count      = 6;
     env.scb.expected_store_count    = 1;
+    env.scb.expected_writeback_count = 1;
+    env.scb.expected_wb_beat_count   = 8;
   endfunction
 
   task run_phase(uvm_phase phase);

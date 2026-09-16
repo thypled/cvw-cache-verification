@@ -11,13 +11,19 @@ class dc_scb extends uvm_scoreboard;
     longint unsigned   actual_bus_op_id;
     dc_event_kind_e    actual_bus_kind;
     dc_addr_t          actual_bus_addr;
+    int unsigned actual_wb_next_beat;
+    dc_line_t    actual_wb_line;
 
     int unsigned expected_cpu_req_count;
     int unsigned expected_cpu_done_count;
     int unsigned expected_fetch_count;
     int unsigned expected_ack_count;
     int unsigned expected_store_count;
+    int unsigned expected_writeback_count;
+    int unsigned expected_wb_beat_count;
 
+    int unsigned writeback_count;
+    int unsigned wb_beat_count;
     int unsigned cpu_req_count;
     int unsigned cpu_done_count;
     int unsigned fetch_count;
@@ -47,12 +53,16 @@ class dc_scb extends uvm_scoreboard;
         actual_bus_op_id        = 0;
         actual_bus_kind         = DC_EV_BUS_FETCH;
         actual_bus_addr         = '0;
+        actual_wb_next_beat = 0;
+        actual_wb_line      = '0;
 
         expected_cpu_req_count  = 2;
         expected_cpu_done_count = 2;
         expected_fetch_count    = 1;
         expected_ack_count      = 1;
         expected_store_count    = 0;
+        expected_writeback_count = 0;
+        expected_wb_beat_count   = 0;
 
         cpu_req_count  = 0;
         cpu_done_count = 0;
@@ -61,6 +71,8 @@ class dc_scb extends uvm_scoreboard;
         store_req_count  = 0;
         store_done_count = 0;
         scenario_done  = 1'b0;
+        writeback_count = 0;
+        wb_beat_count   = 0;
     endfunction
 
 
@@ -173,6 +185,185 @@ class dc_scb extends uvm_scoreboard;
             end
 
 
+            DC_EV_BUS_WRITEBACK: begin
+                writeback_count++;
+
+                if (actual_bus_pending) begin
+                    `uvm_error(
+                        "DC_SCB",
+                        $sformatf(
+                            "New bus request observed while bus #%0d is pending",
+                            actual_bus_id
+                        )
+                    )
+                end
+                else begin
+                    actual_bus_pending      = 1'b1;
+                    actual_bus_matches_plan = 1'b0;
+                    actual_bus_id           = ev.bus_id;
+                    actual_bus_op_id        = ev.op_id;
+                    actual_bus_kind         = ev.kind;
+                    actual_bus_addr         = ev.addr;
+                    actual_wb_next_beat     = 0;
+                    actual_wb_line          = '0;
+
+                    if (ev.bus_id == 0)
+                        `uvm_error(
+                            "DC_SCB",
+                            "BUS_WRITEBACK has invalid bus_id=0"
+                        )
+
+                    if (ev.op_id == 0)
+                        `uvm_error(
+                            "DC_SCB",
+                            "BUS_WRITEBACK has invalid op_id=0"
+                        )
+
+                    if (!model.pending.valid)
+                        `uvm_error(
+                            "DC_SCB",
+                            "BUS_WRITEBACK observed without a pending CPU operation"
+                        )
+                    else if (model.bus_plan.size() == 0)
+                        `uvm_error(
+                            "DC_SCB",
+                            $sformatf(
+                                "Unexpected BUS_WRITEBACK for empty bus plan op_id=%0d",
+                                model.pending.op_id
+                            )
+                        )
+                    else begin
+                        if (ev.op_id != model.pending.op_id)
+                            `uvm_error(
+                                "DC_SCB",
+                                $sformatf(
+                                    "BUS_WRITEBACK op ownership mismatch: got op_id=%0d expected %0d",
+                                    ev.op_id,
+                                    model.pending.op_id
+                                )
+                            )
+
+                        if (ev.kind != model.bus_plan[0].kind)
+                            `uvm_error(
+                                "DC_SCB",
+                                $sformatf(
+                                    "BUS_WRITEBACK kind mismatch: got %0d expected %0d",
+                                    ev.kind,
+                                    model.bus_plan[0].kind
+                                )
+                            )
+
+                        if (ev.addr != model.bus_plan[0].addr)
+                            `uvm_error(
+                                "DC_SCB",
+                                $sformatf(
+                                    "BUS_WRITEBACK address mismatch: got %h expected %h",
+                                    ev.addr,
+                                    model.bus_plan[0].addr
+                                )
+                            )
+
+                        if ((ev.op_id == model.pending.op_id) &&
+                            (ev.kind  == model.bus_plan[0].kind) &&
+                            (ev.addr  == model.bus_plan[0].addr)) begin
+                            actual_bus_matches_plan = 1'b1;
+                        end
+                    end
+                end
+            end
+
+
+            DC_EV_BUS_BEAT: begin
+                dc_word_t expected_beat;
+
+                wb_beat_count++;
+
+                if (!actual_bus_pending) begin
+                    `uvm_error(
+                        "DC_SCB",
+                        "BUS_BEAT observed without a pending actual bus transaction"
+                    )
+                end
+                else if (actual_bus_kind != DC_EV_BUS_WRITEBACK) begin
+                    `uvm_error(
+                        "DC_SCB",
+                        "BUS_BEAT observed for a non-writeback bus transaction"
+                    )
+                end
+                else begin
+                    if (ev.bus_id != actual_bus_id)
+                        `uvm_error(
+                            "DC_SCB",
+                            $sformatf(
+                                "BUS_BEAT bus ownership mismatch: got bus_id=%0d expected %0d",
+                                ev.bus_id,
+                                actual_bus_id
+                            )
+                        )
+
+                    if (ev.op_id != actual_bus_op_id)
+                        `uvm_error(
+                            "DC_SCB",
+                            $sformatf(
+                                "BUS_BEAT op ownership mismatch: got op_id=%0d expected %0d",
+                                ev.op_id,
+                                actual_bus_op_id
+                            )
+                        )
+
+                    if (ev.addr != actual_bus_addr)
+                        `uvm_error(
+                            "DC_SCB",
+                            $sformatf(
+                                "BUS_BEAT address mismatch: got %h expected %h",
+                                ev.addr,
+                                actual_bus_addr
+                            )
+                        )
+
+                    if (ev.beat_index != actual_wb_next_beat)
+                        `uvm_error(
+                            "DC_SCB",
+                            $sformatf(
+                                "BUS_BEAT order mismatch: got beat=%0d expected %0d",
+                                ev.beat_index,
+                                actual_wb_next_beat
+                            )
+                        )
+
+                    if ((model.bus_plan.size() == 0) ||
+                        (model.bus_plan[0].kind != DC_EV_BUS_WRITEBACK)) begin
+                        `uvm_error(
+                            "DC_SCB",
+                            "BUS_BEAT observed without a WRITEBACK plan"
+                        )
+                    end
+                    else begin
+                        expected_beat = model.bus_plan[0].line[
+                            ev.beat_index*WORDLEN +: WORDLEN
+                        ];
+
+                        if (ev.data !== expected_beat)
+                            `uvm_error(
+                                "DC_SCB",
+                                $sformatf(
+                                    "WRITEBACK beat mismatch: bus=%0d beat=%0d got=%h expected=%h",
+                                    ev.bus_id,
+                                    ev.beat_index,
+                                    ev.data,
+                                    expected_beat
+                                )
+                            )
+                    end
+
+                    actual_wb_line[
+                        ev.beat_index*WORDLEN +: WORDLEN
+                    ] = ev.data;
+                    actual_wb_next_beat++;
+                end
+            end
+
+
             DC_EV_BUS_ACK: begin
                 ack_count++;
 
@@ -199,6 +390,30 @@ class dc_scb extends uvm_scoreboard;
                     )
                 end
                 else begin
+                    if (actual_bus_kind == DC_EV_BUS_WRITEBACK) begin
+                        if (actual_wb_next_beat != NUM_BEATS)
+                            `uvm_error(
+                                "DC_SCB",
+                                $sformatf(
+                                    "WRITEBACK ACK after %0d beats, expected %0d",
+                                    actual_wb_next_beat,
+                                    NUM_BEATS
+                                )
+                            )
+
+                        if ((model.bus_plan.size() != 0) &&
+                            (model.bus_plan[0].kind == DC_EV_BUS_WRITEBACK) &&
+                            (actual_wb_line !== model.bus_plan[0].line))
+                            `uvm_error(
+                                "DC_SCB",
+                                $sformatf(
+                                    "WRITEBACK line mismatch at ACK: bus=%0d addr=%h",
+                                    actual_bus_id,
+                                    actual_bus_addr
+                                )
+                            )
+                    end
+
                     if (!actual_bus_matches_plan)
                         `uvm_error(
                             "DC_SCB",
@@ -218,6 +433,8 @@ class dc_scb extends uvm_scoreboard;
 
                     actual_bus_pending      = 1'b0;
                     actual_bus_matches_plan = 1'b0;
+                    actual_wb_next_beat     = 0;
+                    actual_wb_line          = '0;
                 end
             end
 
@@ -374,20 +591,6 @@ class dc_scb extends uvm_scoreboard;
             end
 
 
-            DC_EV_BUS_WRITEBACK,
-            DC_EV_BUS_BEAT: begin
-                `uvm_error(
-                    "DC_SCB",
-                    $sformatf(
-                        "Unexpected bus write event in 1B-02 STORE-hit-only checker: kind=%0d op_id=%0d bus_id=%0d",
-                        ev.kind,
-                        ev.op_id,
-                        ev.bus_id
-                    )
-                )
-            end
-
-
             DC_EV_RESET: begin
                 model.reset_state();
                 actual_bus_pending      = 1'b0;
@@ -395,6 +598,8 @@ class dc_scb extends uvm_scoreboard;
                 actual_bus_id           = 0;
                 actual_bus_op_id        = 0;
                 actual_bus_addr         = '0;
+                actual_wb_next_beat     = 0;
+                actual_wb_line          = '0;
                 scenario_done           = 1'b0;
             end
 
@@ -453,6 +658,26 @@ class dc_scb extends uvm_scoreboard;
                     "Expected %0d ACKs, got %0d",
                     expected_ack_count,
                     ack_count
+                )
+            )
+
+        if (writeback_count != expected_writeback_count)
+            `uvm_error(
+                "DC_SCB",
+                $sformatf(
+                    "Expected %0d writebacks, got %0d",
+                    expected_writeback_count,
+                    writeback_count
+                )
+            )
+
+        if (wb_beat_count != expected_wb_beat_count)
+            `uvm_error(
+                "DC_SCB",
+                $sformatf(
+                    "Expected %0d writeback beats, got %0d",
+                    expected_wb_beat_count,
+                    wb_beat_count
                 )
             )
 

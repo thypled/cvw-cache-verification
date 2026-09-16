@@ -114,9 +114,12 @@ class dc_model;
     bus_expect_t fetch_plan;
     pending_t    next_pending;
     bit          need_fetch;
+    bit          need_writeback;
+    bus_expect_t wb_plan;
 
     begin_op   = 1'b0;
     need_fetch = 1'b0;
+    need_writeback = 1'b0;
 
     /*
       In the function begin_op we check if it is the time to go on to
@@ -190,7 +193,10 @@ class dc_model;
          We can make a fetch plan and let the new operation remember it is the
          invalid way it should operate on afterwards.
          And we should also push the fetch plan into the plan queue.
-      5. No? Well, stay waiting for a second since we haven't supported that.
+      5. No? We should use the function plru_victim to find out the victim to
+        evict. If we can find a clean victim, then it is nice since we don't have
+        consider the writeback. If the victim found is a dirty one, well, let's
+        wait and support that afterwards.
     */
     if (hit_way >= 0) begin
       next_pending.hit           = 1;
@@ -212,9 +218,18 @@ class dc_model;
             (victim_way >= NUMWAYS))
           return 0;
 
-        if (!shadow[set_idx][victim_way].valid ||
-            shadow[set_idx][victim_way].dirty)
+        if (!shadow[set_idx][victim_way].valid)
           return 0;
+
+        if (shadow[set_idx][victim_way].dirty) begin
+          need_writeback = 1'b1;
+          wb_plan.kind = DC_EV_BUS_WRITEBACK;
+          wb_plan.addr = shadow_line_addr(
+            set_idx,
+            shadow[set_idx][victim_way].tag
+          );
+          wb_plan.line = shadow[set_idx][victim_way].data;
+        end
 
         invalid_way = victim_way;
       end
@@ -236,6 +251,8 @@ class dc_model;
     pending = next_pending;
     bus_plan.delete();
 
+    if (need_writeback)
+      bus_plan.push_back(wb_plan);
     if (need_fetch)
       bus_plan.push_back(fetch_plan);
 
@@ -264,18 +281,25 @@ class dc_model;
 
     expected_bus = bus_plan[0];
 
-    if (expected_bus.kind != DC_EV_BUS_FETCH)
-      return 0;
+    case (expected_bus.kind)
+      DC_EV_BUS_FETCH: begin
+        if (expected_bus.addr != line_addr(pending.addr))
+          return 0;
 
-    if (expected_bus.addr != line_addr(pending.addr))
-      return 0;
-
-    // Commit the completed FETCH into the selected shadow line.
-    shadow[pending.set_idx][pending.way].valid = 1'b1;
-    shadow[pending.set_idx][pending.way].dirty = 1'b0;
-    shadow[pending.set_idx][pending.way].tag   = pending.tag;
-    shadow[pending.set_idx][pending.way].data  = expected_bus.line;
-    plru_touch(pending.set_idx, pending.way);
+        // Commit the completed FETCH into the selected shadow line.
+        shadow[pending.set_idx][pending.way].valid = 1'b1;
+        shadow[pending.set_idx][pending.way].dirty = 1'b0;
+        shadow[pending.set_idx][pending.way].tag   = pending.tag;
+        shadow[pending.set_idx][pending.way].data  = expected_bus.line;
+        plru_touch(pending.set_idx, pending.way);
+      end
+      DC_EV_BUS_WRITEBACK: begin
+        write_mem_line(expected_bus.addr, expected_bus.line);
+      end
+      default: begin
+        return 0;
+      end
+    endcase
 
     bus_plan.pop_front();
     complete_bus = 1'b1;
@@ -396,6 +420,18 @@ class dc_model;
     return expected_word(addr, read_mem_line(addr));
   endfunction
 
+  function automatic void write_mem_line(
+      input dc_addr_t addr,
+      input dc_line_t line
+  );
+    dc_addr_t base;
+
+    base = line_addr(addr);
+    for (int b = 0; b < LINELEN/8; b++) begin
+      expected_mem[base + b] = line[8*b +: 8];
+    end
+  endfunction
+
   function automatic int find_hit_way(input dc_addr_t addr);
     dc_set_t set_idx;
     dc_tag_t tag;
@@ -480,5 +516,14 @@ class dc_model;
       end
     endcase
   endfunction
+
+  function automatic dc_addr_t shadow_line_addr(
+    input dc_set_t set_idx,
+    input dc_tag_t tag
+  );
+    return {tag, set_idx, {OFFSET_BITS{1'b0}}};
+  endfunction
+
+
 
 endclass
