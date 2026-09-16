@@ -4,6 +4,7 @@ package dc_uvm_pkg;
 
   import dc_cfg_pkg::*;
 
+  // Transaction types and sequence definitions.
   `include "dc_item.sv"
   `include "dc_base_sequence.sv"
   `include "dc_sv01_sequence.sv"
@@ -13,6 +14,8 @@ package dc_uvm_pkg;
   `include "dc_s1b04a_sequence.sv"
   `include "dc_s1b04b_sequence.sv"
   `include "dc_s1b04c_sequence.sv"
+
+  // Agents, reference model, checking, coverage, and responder.
   `include "dc_driver.sv"
   `include "dc_event.sv"
   `include "dc_model.sv"

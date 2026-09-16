@@ -415,29 +415,43 @@ ap_kill_no_write: assert property (
 
 ## 8. 文件结构与代码规模估计
 
-当前 `tb/dcache` 已存在 17 个 `.sv` 文件和 `files.f`，以下按实际命名标明新增项；不为匹配旧目录示意把类文件批量改为 `.svh`。代码仅依赖 `src/` RTL、该目录内的验证代码与既有 VCS/UVM 库；回归入口沿用现有工作方式，需要归档到本目录时在 S2 整理。
+当前 `tb/dcache` 已按职责分为 `infrastructure/`、`sequences/` 和 `tests/` 三个子目录，共 30 个 `.sv` 文件，另有根目录 `files.f`。不为匹配旧目录示意把类文件批量改为 `.svh`。代码仅依赖 `src/` RTL、该目录内的验证代码与既有 VCS/UVM 库；回归入口沿用现有工作方式，需要归档到本目录时在 S2 整理。
 
 ```text
 tb/dcache/
-  dc_cfg_pkg.sv          # 参数、typedef、地址辅助函数
-  dc_if.sv               # 已有 clocking 和 CPU BFM，S1B 扩展操作
-  dc_model.sv            # S1B 新增：纯 SV 行为模型
-  dc_sva.sv              # 已有 4 条基础断言
-  dc_uvm_pkg.sv          # 已有类 include 入口，新增依赖按顺序加入
-  dc_item.sv
-  dc_event.sv
-  dc_driver.sv
-  dc_monitor.sv
-  dc_cpu_agent.sv
-  dc_mem_responder.sv
-  dc_scb.sv
-  dc_cov.sv              # 已有订阅器占位，S1B 实现 covergroup
-  dc_env.sv
-  dc_base_sequence.sv
-  dc_sv01_sequence.sv
-  dc_s1b_sequence.sv     # S1B 建议新增：集中存放基础配方
-  dc_test.sv
-  dc_top.sv
+  infrastructure/
+    dc_cfg_pkg.sv        # 参数、typedef、地址辅助函数
+    dc_if.sv             # clocking、CPU BFM 和 TB sideband
+    dc_uvm_pkg.sv        # UVM 类 include 入口
+    dc_item.sv
+    dc_event.sv
+    dc_driver.sv
+    dc_monitor.sv
+    dc_cpu_agent.sv
+    dc_mem_responder.sv
+    dc_model.sv
+    dc_scb.sv
+    dc_cov.sv
+    dc_env.sv
+    dc_sva.sv
+    dc_top.sv
+  sequences/
+    dc_base_sequence.sv
+    dc_sv01_sequence.sv
+    dc_s1b_sequence.sv
+    dc_s1b02_sequence.sv
+    dc_s1b03_sequence.sv
+    dc_s1b04a_sequence.sv
+    dc_s1b04b_sequence.sv
+    dc_s1b04c_sequence.sv
+  tests/
+    dc_test.sv
+    dc_s1b_test.sv
+    dc_s1b02_test.sv
+    dc_s1b03_test.sv
+    dc_s1b04a_test.sv
+    dc_s1b04b_test.sv
+    dc_s1b04c_test.sv
   files.f
   Makefile               # 本目录尚无；按需要在 S2 归档既有 VCS 入口
 ```

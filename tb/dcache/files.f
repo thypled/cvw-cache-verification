@@ -1,5 +1,8 @@
 +incdir+src/config
 +incdir+tb/dcache
++incdir+tb/dcache/infrastructure
++incdir+tb/dcache/sequences
++incdir+tb/dcache/tests
 
 // CORE-V-Wally configuration package.  BranchPredictorType.vh is included by cvw.sv.
 src/cvw.sv
@@ -28,17 +31,19 @@ src/cache/cachefsm.sv
 src/cache/cacheway.sv
 src/cache/cache.sv
 
-// Testbench package/interface and UVM startup framework.
-tb/dcache/dc_cfg_pkg.sv
-tb/dcache/dc_if.sv
-tb/dcache/dc_sva.sv
-tb/dcache/dc_uvm_pkg.sv
-tb/dcache/dc_env.sv
-tb/dcache/dc_test.sv
-tb/dcache/dc_s1b_test.sv
-tb/dcache/dc_s1b02_test.sv
-tb/dcache/dc_s1b03_test.sv
-tb/dcache/dc_s1b04a_test.sv
-tb/dcache/dc_s1b04b_test.sv
-tb/dcache/dc_s1b04c_test.sv
-tb/dcache/dc_top.sv
+// Testbench infrastructure: package, interface, DUT harness, and components.
+tb/dcache/infrastructure/dc_cfg_pkg.sv
+tb/dcache/infrastructure/dc_if.sv
+tb/dcache/infrastructure/dc_sva.sv
+tb/dcache/infrastructure/dc_uvm_pkg.sv
+tb/dcache/infrastructure/dc_env.sv
+tb/dcache/infrastructure/dc_top.sv
+
+// Tests and test-specific phase configurations.
+tb/dcache/tests/dc_test.sv
+tb/dcache/tests/dc_s1b_test.sv
+tb/dcache/tests/dc_s1b02_test.sv
+tb/dcache/tests/dc_s1b03_test.sv
+tb/dcache/tests/dc_s1b04a_test.sv
+tb/dcache/tests/dc_s1b04b_test.sv
+tb/dcache/tests/dc_s1b04c_test.sv

@@ -36,9 +36,9 @@
 | `dc_sv01_sequence.sv`、`dc_base_sequence.sv` | 两次同址 LOAD 及基础类 | 保留 SV01；基础类添加简短操作 helper，新配方集中存放 |
 | `dc_top.sv`、`dc_cpu_agent.sv`、`dc_uvm_pkg.sv`、`files.f` | DUT/SVA 实例、标准 sequencer、agent 连线与编译入口 | 按依赖加入新增模型和 sequence，复用既有组织 |
 
-当前共 **17 个 `.sv` 文件、1048 物理行**，包含注释与空行，不含 DUT、UVM 库、构建脚本和历史教学 TB。操作枚举预留不等于操作实现，COV 类存在不等于已有功能覆盖；这两点用于准确安排新增工作。
+当前共 **30 个 `.sv` 文件**，包含注释与空行，不含 DUT、UVM 库、构建脚本和历史教学 TB。操作枚举预留不等于操作实现，COV 类存在不等于已有功能覆盖；这两点用于准确安排新增工作。
 
-建议新增两个主要文件：`tb/dcache/dc_model.sv` 和 `tb/dcache/dc_s1b_sequence.sv`。其他能力优先扩展原文件，保留当前 `.sv` 命名方式。
+建议新增两个主要文件：`tb/dcache/infrastructure/dc_model.sv` 和 `tb/dcache/sequences/dc_s1b_sequence.sv`。其他能力优先扩展原文件，保留当前 `.sv` 命名方式。
 
 ## 3. 实施顺序与每一步的交付
 
@@ -231,11 +231,11 @@ B05 至少包含空/全 clean 集合，以及跨多个 set 的 dirty 集合；�
 
 ## 11. 本轮进度依据
 
-本轮逐项读取了 `tb/dcache` 的 17 个 SV 文件及 `files.f`，并读取本地 cache 的数据合并、PLRU 与 flush 相关实现以确定新增场景语义。关键入口如下：
+本轮逐项读取了 `tb/dcache` 的 30 个 SV 文件及 `files.f`，并读取本地 cache 的数据合并、PLRU 与 flush 相关实现以确定新增场景语义。关键入口如下：
 
-- [现有请求与配置](D:/验证项目/cvw/cache_extracted/tb/dcache/dc_cfg_pkg.sv)、[LOAD BFM](D:/验证项目/cvw/cache_extracted/tb/dcache/dc_if.sv)、[driver](D:/验证项目/cvw/cache_extracted/tb/dcache/dc_driver.sv)。
-- [monitor](D:/验证项目/cvw/cache_extracted/tb/dcache/dc_monitor.sv)、[读 responder](D:/验证项目/cvw/cache_extracted/tb/dcache/dc_mem_responder.sv)、[SV01 SCB](D:/验证项目/cvw/cache_extracted/tb/dcache/dc_scb.sv)。
-- [COV 占位](D:/验证项目/cvw/cache_extracted/tb/dcache/dc_cov.sv)、[基础 SVA](D:/验证项目/cvw/cache_extracted/tb/dcache/dc_sva.sv)、[SV01 配方](D:/验证项目/cvw/cache_extracted/tb/dcache/dc_sv01_sequence.sv)。
+- [现有请求与配置](D:/验证项目/cvw/cache_extracted/tb/dcache/infrastructure/dc_cfg_pkg.sv)、[LOAD BFM](D:/验证项目/cvw/cache_extracted/tb/dcache/infrastructure/dc_if.sv)、[driver](D:/验证项目/cvw/cache_extracted/tb/dcache/infrastructure/dc_driver.sv)。
+- [monitor](D:/验证项目/cvw/cache_extracted/tb/dcache/infrastructure/dc_monitor.sv)、[读 responder](D:/验证项目/cvw/cache_extracted/tb/dcache/infrastructure/dc_mem_responder.sv)、[SV01 SCB](D:/验证项目/cvw/cache_extracted/tb/dcache/infrastructure/dc_scb.sv)。
+- [COV 占位](D:/验证项目/cvw/cache_extracted/tb/dcache/infrastructure/dc_cov.sv)、[基础 SVA](D:/验证项目/cvw/cache_extracted/tb/dcache/infrastructure/dc_sva.sv)、[SV01 配方](D:/验证项目/cvw/cache_extracted/tb/dcache/sequences/dc_sv01_sequence.sv)。
 - [PLRU](D:/验证项目/cvw/cache_extracted/src/cache/cacheLRU.sv)、[数据通路与 flush 扫描](D:/验证项目/cvw/cache_extracted/src/cache/cache.sv)、[操作状态与写回控制](D:/验证项目/cvw/cache_extracted/src/cache/cachefsm.sv)。
 
 本文不新增仿真 PASS 或功能覆盖命中声明。既有实现和已获确认的环境继续作为基线，后续结果按 1B 增量交付记录。

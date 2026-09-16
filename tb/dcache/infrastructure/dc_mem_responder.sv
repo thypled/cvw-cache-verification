@@ -131,7 +131,7 @@ class dc_mem_responder extends uvm_component;
 
               pending_bus = 1'b1;
               latched_bus_addr = line_addr(vif.CacheBusAdr);
-              responer_beat = '0;
+              responder_beat = '0;
               writeback_line = '0;
               vif.SelBusBeat = 1;
               vif.BeatCount = '0;
