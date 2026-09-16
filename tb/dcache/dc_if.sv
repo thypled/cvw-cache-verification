@@ -35,6 +35,9 @@ interface dc_if(input logic clk);
   logic   tb_op_done_toggle;
   dc_op_e tb_op;
   dc_word_t tb_op_done_data;
+  logic      tb_bus_beat_valid;
+  logic [LOGBWPL-1:0] tb_bus_beat_index;
+  dc_word_t  tb_bus_beat_data;
 
   clocking cpu_cb @(negedge clk);
     default input #1step output #0;
@@ -53,6 +56,7 @@ interface dc_if(input logic clk);
     input CacheBusAck, SelBusBeat, BeatCount, FetchBuffer;
     input CacheBusRW, CacheBusAdr;
     input tb_op_begin_toggle, tb_op_done_toggle, tb_op, tb_op_done_data;
+    input tb_bus_beat_valid, tb_bus_beat_index, tb_bus_beat_data;
   endclocking
 
   clocking bus_cb @(negedge clk);
@@ -79,6 +83,9 @@ interface dc_if(input logic clk);
     tb_op_done_toggle    = 1'b0;
     tb_op                = DC_OP_LOAD;
     tb_op_done_data      = '0;
+    tb_bus_beat_valid    = 1'b0;
+    tb_bus_beat_index    = '0;
+    tb_bus_beat_data     = '0;
   endtask
 
   // Moved from the standalone SV01 reset BFM without changing its protocol.
@@ -101,6 +108,9 @@ interface dc_if(input logic clk);
     tb_op_done_toggle    = 1'b0;
     tb_op                = DC_OP_LOAD;
     tb_op_done_data      = '0;
+    tb_bus_beat_valid    = 1'b0;
+    tb_bus_beat_index    = '0;
+    tb_bus_beat_data     = '0;
     repeat (3) @(posedge clk);
     @(negedge clk);
     reset = 1'b0;

@@ -126,6 +126,33 @@ class dc_monitor extends uvm_monitor;
                 end
             end
 
+            // A responder pulse represents one actually captured writeback word.
+            if (vif.mon_cb.tb_bus_beat_valid) begin
+                if (!bus_pending) begin
+                    `uvm_error(
+                        "DC_MON",
+                        "BUS_BEAT observed without pending bus transaction"
+                    )
+                end
+                else if (active_bus_kind != DC_EV_BUS_WRITEBACK) begin
+                    `uvm_error(
+                        "DC_MON",
+                        "BUS_BEAT observed for a non-writeback bus transaction"
+                    )
+                end
+                else begin
+                    ev = dc_event::type_id::create("bus_beat");
+                    ev.kind       = DC_EV_BUS_BEAT;
+                    ev.bus_id     = active_bus_id;
+                    ev.op_id      = active_bus_op_id;
+                    ev.addr       = active_bus_addr;
+                    ev.beat_index = vif.mon_cb.tb_bus_beat_index;
+                    ev.data       = vif.mon_cb.tb_bus_beat_data;
+                    ev.cycle      = cycle;
+                    ap.write(ev);
+                end
+            end
+
             // Whole-line transaction ACK
             if (bus_pending && vif.mon_cb.CacheBusAck) begin
                 ev = dc_event::type_id::create("bus_ack");

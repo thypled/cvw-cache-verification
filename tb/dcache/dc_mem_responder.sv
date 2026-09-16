@@ -6,7 +6,8 @@ class dc_mem_responder extends uvm_component;
   typedef enum logic [1:0] {
     BUS_IDLE,
     BUS_FILL,
-    BUS_ACK
+    BUS_ACK,
+    BUS_WB
   } bus_state_t;
 
   bus_state_t state;
@@ -16,6 +17,7 @@ class dc_mem_responder extends uvm_component;
   logic                  pending_bus;
   dc_addr_t              latched_bus_addr;
   logic [LOGBWPL-1:0]    responder_beat;
+  dc_line_t              writeback_line;
 
   function new(string name = "dc_mem_responder",
                uvm_component parent = null);
@@ -44,6 +46,19 @@ class dc_mem_responder extends uvm_component;
     return result;
   endfunction
 
+  function automatic void write_backing_line(
+      input dc_addr_t addr,
+      input dc_line_t line
+  );
+    dc_addr_t base;
+
+    base = line_addr(addr);
+
+    for (int b = 0; b < LINELEN/8; b++) begin
+      backing_mem[base + b] = line[8*b +: 8];
+    end
+  endfunction
+
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
 
@@ -62,11 +77,15 @@ class dc_mem_responder extends uvm_component;
     pending_bus      = 1'b0;
     latched_bus_addr = '0;
     responder_beat   = '0;
+    writeback_line   = '0;
 
     vif.CacheBusAck = 1'b0;
     vif.SelBusBeat  = 1'b0;
     vif.BeatCount   = '0;
     vif.FetchBuffer = '0;
+    vif.tb_bus_beat_valid = 1'b0;
+    vif.tb_bus_beat_index = '0;
+    vif.tb_bus_beat_data  = '0;
   endtask
 
   task run_phase(uvm_phase phase);
@@ -82,14 +101,7 @@ class dc_mem_responder extends uvm_component;
       else begin
         // ACK is a pulse.
         vif.CacheBusAck = 1'b0;
-
-        // Step 1 remains load/refill-only at the memory responder.
-        if (vif.CacheBusRW[0]) begin
-          `uvm_fatal(
-            "DC_MEM",
-            "Unexpected bus write during 1B-02 STORE-hit-only step"
-          )
-        end
+        vif.tb_bus_beat_valid = 1'b0;
 
         case (state)
 
@@ -113,6 +125,18 @@ class dc_mem_responder extends uvm_component;
               responder_beat   = '0;
 
               state = BUS_FILL;
+            end
+
+            if (vif.CacheBusRW == 2'b01) begin
+
+              pending_bus = 1'b1;
+              latched_bus_addr = line_addr(vif.CacheBusAdr);
+              responer_beat = '0;
+              writeback_line = '0;
+              vif.SelBusBeat = 1;
+              vif.BeatCount = '0;
+
+              state = BUS_WB;
             end
           end
 
@@ -144,6 +168,33 @@ class dc_mem_responder extends uvm_component;
             state       = BUS_IDLE;
           end
 
+          BUS_WB: begin
+
+            writeback_line[
+              responder_beat*WORDLEN +: WORDLEN
+            ] = vif.ReadDataWord;
+            vif.tb_bus_beat_valid = 1'b1;
+            vif.tb_bus_beat_index = responder_beat;
+            vif.tb_bus_beat_data  = vif.ReadDataWord;
+
+            if (responder_beat == LAST_BEAT) begin
+
+              write_backing_line(
+                latched_bus_addr,
+                writeback_line
+              );
+
+              vif.CacheBusAck = 1'b1;
+              vif.SelBusBeat  = 1'b0;
+
+              state = BUS_ACK;
+            end
+            else begin
+              responder_beat++;
+              vif.BeatCount = responder_beat;
+            end
+
+          end
         endcase
       end
     end
