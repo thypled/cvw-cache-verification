@@ -19,6 +19,13 @@ class dc_model;
     dc_line_t       line;
   } bus_expect_t;
 
+  typedef struct {
+    dc_addr_t    addr;
+    dc_set_t     set_idx;
+    dc_line_t    line;
+    int unsigned way;
+  } flush_expect_t;
+
   /*
     The pending struct records the information that we need
     to remember every time a CPU_REQUEST comes. That's to say,
@@ -44,8 +51,9 @@ class dc_model;
 
   byte unsigned expected_mem[dc_addr_t];
 
-  pending_t     pending;
-  bus_expect_t  bus_plan[$];
+  pending_t      pending;
+  bus_expect_t   bus_plan[$];
+  flush_expect_t flush_plan[$];
 
   function new();
     reset_state();
@@ -75,6 +83,7 @@ class dc_model;
     pending.wdata         = '0;
     pending.mask          = '0;
     bus_plan.delete();
+    flush_plan.delete();
   endfunction
 
   /*
@@ -143,12 +152,47 @@ class dc_model;
     if (pending.valid)
       return 0;
 
-    if (bus_plan.size() != 0)
+    if ((bus_plan.size() != 0) || (flush_plan.size() != 0))
       return 0;
 
     if ((ev.op != DC_OP_LOAD) &&
-        (ev.op != DC_OP_STORE))
+        (ev.op != DC_OP_STORE) &&
+        (ev.op != DC_OP_FLUSH_ALL))
       return 0;
+
+    // Explicit fields avoid unpacked-struct scalar assignment on VCS18.
+    next_pending.valid         = 1'b1;
+    next_pending.op_id         = ev.op_id;
+    next_pending.op            = ev.op;
+    next_pending.addr          = ev.addr;
+    next_pending.set_idx       = '0;
+    next_pending.tag           = '0;
+    next_pending.hit           = 1'b0;
+    next_pending.way           = '0;
+    next_pending.expected_data = '0;
+    next_pending.wdata         = '0;
+    next_pending.mask          = '0;
+
+    if (ev.op == DC_OP_FLUSH_ALL) begin
+      // Snapshot a set of dirty lines; actual writeback order is unrestricted.
+      foreach (shadow[i, j]) begin
+        if (shadow[i][j].dirty && shadow[i][j].valid) begin
+          flush_expect_t new_plan;
+          new_plan.addr = shadow_line_addr(
+            dc_set_t'(i), shadow[i][j].tag
+          );
+          new_plan.set_idx = dc_set_t'(i);
+          new_plan.line = shadow[i][j].data;
+          new_plan.way = j;
+          flush_plan.push_back(new_plan);
+        end
+      end
+
+      pending = next_pending;
+      begin_op = 1'b1;
+      return 1'b1;
+    end
+
     /*
       Find the set index, tag, and if there's a hit first.
       Then set the next pending struct.
@@ -158,27 +202,6 @@ class dc_model;
     tag     = tag_of(ev.addr);
     hit_way = find_hit_way(ev.addr);
 
-    /*
-      Well, since we have confirmed a newly-arriving request is
-      here and it is righteous to accept it. Let's construct a new
-      struct for it.
-    */
-
-    next_pending.valid         = 1'b0;
-    next_pending.op_id         = '0;
-    next_pending.op            = DC_OP_LOAD;
-    next_pending.addr          = '0;
-    next_pending.set_idx       = '0;
-    next_pending.tag           = '0;
-    next_pending.hit           = 1'b0;
-    next_pending.way           = '0;
-    next_pending.expected_data = '0;
-    next_pending.wdata         = '0;
-    next_pending.mask          = '0;
-    next_pending.valid   = 1;
-    next_pending.op_id   = ev.op_id;
-    next_pending.op      = ev.op;
-    next_pending.addr    = ev.addr;
     next_pending.set_idx = set_idx;
     next_pending.tag     = tag;
     next_pending.wdata   = ev.wdata;
@@ -307,6 +330,45 @@ class dc_model;
     return complete_bus;
   endfunction
 
+  // Commit only after the SCB has checked the writeback transaction and ACK.
+  function bit complete_flush_bus(
+    input dc_addr_t addr
+  );
+    int matched_index;
+    matched_index = -1;
+    complete_flush_bus = 1'b0;
+
+    if (!pending.valid) begin
+      return 0;
+    end
+    if (pending.op != DC_OP_FLUSH_ALL) begin
+      return 0;
+    end
+
+    foreach (flush_plan[i]) begin
+      if (flush_plan[i].addr == addr) begin
+        matched_index = i;
+        break;
+      end
+    end
+
+    if (matched_index < 0) begin
+      return 0;
+    end
+
+    write_mem_line(
+      flush_plan[matched_index].addr,
+      flush_plan[matched_index].line
+    );
+    // Retain valid/tag/data and PLRU; flush is not an eviction.
+    shadow[flush_plan[matched_index].set_idx][flush_plan[matched_index].way].dirty = 1'b0;
+
+    flush_plan.delete(matched_index);
+    complete_flush_bus = 1'b1;
+
+    return complete_flush_bus;
+  endfunction
+
   function bit finish_op(input longint unsigned op_id);
     int unsigned word_index;
 
@@ -375,6 +437,12 @@ class dc_model;
 
         if (pending.hit)
           plru_touch(pending.set_idx, pending.way);
+      end
+
+      DC_OP_FLUSH_ALL: begin
+        if (flush_plan.size() != 0) begin
+          return 0;
+        end
       end
 
       default:
@@ -523,7 +591,4 @@ class dc_model;
   );
     return {tag, set_idx, {OFFSET_BITS{1'b0}}};
   endfunction
-
-
-
 endclass
