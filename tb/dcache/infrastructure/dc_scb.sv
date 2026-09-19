@@ -13,12 +13,14 @@ class dc_scb extends uvm_scoreboard;
     dc_addr_t          actual_bus_addr;
     int unsigned actual_wb_next_beat;
     dc_line_t    actual_wb_line;
+    dc_line_t    actual_wb_expected_line;
 
     int unsigned expected_cpu_req_count;
     int unsigned expected_cpu_done_count;
     int unsigned expected_fetch_count;
     int unsigned expected_ack_count;
     int unsigned expected_store_count;
+    int unsigned expected_flush_count;
     int unsigned expected_writeback_count;
     int unsigned expected_wb_beat_count;
 
@@ -30,8 +32,21 @@ class dc_scb extends uvm_scoreboard;
     int unsigned ack_count;
     int unsigned store_req_count;
     int unsigned store_done_count;
+    int unsigned flush_req_count;
+    int unsigned flush_done_count;
 
     bit scenario_done;
+
+    /*
+        The structure of this scoreboard:
+        1. uvm_analysis_imp #(dc_event, dc_scb) analysis_export;
+        2. parameters
+        3. new function
+        4. build_phase. This part contains the initializations of the
+        parameters defined.
+        5. write function.
+        6. check_phase. This part contains really massive if-else checks.
+    */
 
 
     function new(string name = "dc_scb",
@@ -55,12 +70,14 @@ class dc_scb extends uvm_scoreboard;
         actual_bus_addr         = '0;
         actual_wb_next_beat = 0;
         actual_wb_line      = '0;
+        actual_wb_expected_line = '0;
 
         expected_cpu_req_count  = 2;
         expected_cpu_done_count = 2;
         expected_fetch_count    = 1;
         expected_ack_count      = 1;
         expected_store_count    = 0;
+        expected_flush_count    = 0;
         expected_writeback_count = 0;
         expected_wb_beat_count   = 0;
 
@@ -70,6 +87,8 @@ class dc_scb extends uvm_scoreboard;
         ack_count      = 0;
         store_req_count  = 0;
         store_done_count = 0;
+        flush_req_count  = 0;
+        flush_done_count = 0;
         scenario_done  = 1'b0;
         writeback_count = 0;
         wb_beat_count   = 0;
@@ -85,6 +104,8 @@ class dc_scb extends uvm_scoreboard;
 
                 if (ev.op == DC_OP_STORE)
                     store_req_count++;
+                if (ev.op == DC_OP_FLUSH_ALL)
+                    flush_req_count++;
 
                 if (!model.begin_op(ev))
                     `uvm_error(
@@ -140,7 +161,7 @@ class dc_scb extends uvm_scoreboard;
                         `uvm_error(
                             "DC_SCB",
                             $sformatf(
-                                "Unexpected BUS_FETCH for hit operation op_id=%0d",
+                                "Unexpected BUS_FETCH for empty bus plan op_id=%0d",
                                 model.pending.op_id
                             )
                         )
@@ -186,6 +207,8 @@ class dc_scb extends uvm_scoreboard;
 
 
             DC_EV_BUS_WRITEBACK: begin
+                int matched_index;
+
                 writeback_count++;
 
                 if (actual_bus_pending) begin
@@ -206,6 +229,7 @@ class dc_scb extends uvm_scoreboard;
                     actual_bus_addr         = ev.addr;
                     actual_wb_next_beat     = 0;
                     actual_wb_line          = '0;
+                    actual_wb_expected_line = '0;
 
                     if (ev.bus_id == 0)
                         `uvm_error(
@@ -224,6 +248,38 @@ class dc_scb extends uvm_scoreboard;
                             "DC_SCB",
                             "BUS_WRITEBACK observed without a pending CPU operation"
                         )
+                    else if (model.pending.op == DC_OP_FLUSH_ALL) begin
+                        matched_index = -1;
+                        foreach (model.flush_plan[i]) begin
+                            if (model.flush_plan[i].addr == ev.addr) begin
+                                matched_index = i;
+                                break;
+                            end
+                        end
+
+                        if (ev.op_id != model.pending.op_id)
+                            `uvm_error(
+                                "DC_SCB",
+                                $sformatf(
+                                    "Flush WRITEBACK ownership mismatch: got op_id=%0d expected %0d",
+                                    ev.op_id, model.pending.op_id
+                                )
+                            )
+
+                        if (matched_index < 0)
+                            `uvm_error(
+                                "DC_SCB",
+                                $sformatf(
+                                    "Extra or duplicate flush WRITEBACK: op_id=%0d addr=%h",
+                                    ev.op_id, ev.addr
+                                )
+                            )
+                        else if ((ev.bus_id != 0) &&
+                                 (ev.op_id == model.pending.op_id)) begin
+                            actual_wb_expected_line = model.flush_plan[matched_index].line;
+                            actual_bus_matches_plan = 1'b1;
+                        end
+                    end
                     else if (model.bus_plan.size() == 0)
                         `uvm_error(
                             "DC_SCB",
@@ -266,6 +322,7 @@ class dc_scb extends uvm_scoreboard;
                         if ((ev.op_id == model.pending.op_id) &&
                             (ev.kind  == model.bus_plan[0].kind) &&
                             (ev.addr  == model.bus_plan[0].addr)) begin
+                            actual_wb_expected_line = model.bus_plan[0].line;
                             actual_bus_matches_plan = 1'b1;
                         end
                     end
@@ -331,15 +388,14 @@ class dc_scb extends uvm_scoreboard;
                             )
                         )
 
-                    if ((model.bus_plan.size() == 0) ||
-                        (model.bus_plan[0].kind != DC_EV_BUS_WRITEBACK)) begin
+                    if (!actual_bus_matches_plan) begin
                         `uvm_error(
                             "DC_SCB",
-                            "BUS_BEAT observed without a WRITEBACK plan"
+                            "BUS_BEAT observed without a matched WRITEBACK plan"
                         )
                     end
                     else begin
-                        expected_beat = model.bus_plan[0].line[
+                        expected_beat = actual_wb_expected_line[
                             ev.beat_index*WORDLEN +: WORDLEN
                         ];
 
@@ -365,6 +421,8 @@ class dc_scb extends uvm_scoreboard;
 
 
             DC_EV_BUS_ACK: begin
+                bit commit_ok;
+
                 ack_count++;
 
                 if (!actual_bus_pending) begin
@@ -401,9 +459,8 @@ class dc_scb extends uvm_scoreboard;
                                 )
                             )
 
-                        if ((model.bus_plan.size() != 0) &&
-                            (model.bus_plan[0].kind == DC_EV_BUS_WRITEBACK) &&
-                            (actual_wb_line !== model.bus_plan[0].line))
+                        if (actual_bus_matches_plan &&
+                            (actual_wb_line !== actual_wb_expected_line))
                             `uvm_error(
                                 "DC_SCB",
                                 $sformatf(
@@ -422,19 +479,28 @@ class dc_scb extends uvm_scoreboard;
                                 actual_bus_id
                             )
                         )
-                    else if (!model.complete_bus())
-                        `uvm_error(
-                            "DC_SCB",
-                            $sformatf(
-                                "Model failed to complete bus #%0d",
-                                actual_bus_id
+                    else begin
+                        if ((actual_bus_kind == DC_EV_BUS_WRITEBACK) &&
+                            (model.pending.op == DC_OP_FLUSH_ALL))
+                            commit_ok = model.complete_flush_bus(actual_bus_addr);
+                        else
+                            commit_ok = model.complete_bus();
+
+                        if (!commit_ok)
+                            `uvm_error(
+                                "DC_SCB",
+                                $sformatf(
+                                    "Model failed to complete bus #%0d",
+                                    actual_bus_id
+                                )
                             )
-                        )
+                    end
 
                     actual_bus_pending      = 1'b0;
                     actual_bus_matches_plan = 1'b0;
                     actual_wb_next_beat     = 0;
                     actual_wb_line          = '0;
+                    actual_wb_expected_line = '0;
                 end
             end
 
@@ -448,6 +514,8 @@ class dc_scb extends uvm_scoreboard;
                 cpu_done_count++;
                 if (ev.op == DC_OP_STORE)
                     store_done_count++;
+                if (ev.op == DC_OP_FLUSH_ALL)
+                    flush_done_count++;
 
                 finish_ok = 1'b0;
                 completing_store = 1'b0;
@@ -512,6 +580,15 @@ class dc_scb extends uvm_scoreboard;
                             )
                         )
 
+                    if (model.flush_plan.size() != 0)
+                        `uvm_error(
+                            "DC_SCB",
+                            $sformatf(
+                                "CPU_COMPLETE arrived with %0d flush entries remaining",
+                                model.flush_plan.size()
+                            )
+                        )
+
                     completing_store = (model.pending.op == DC_OP_STORE);
                     if (completing_store) begin
                         store_addr      = model.pending.addr;
@@ -534,6 +611,10 @@ class dc_scb extends uvm_scoreboard;
 
                         DC_OP_STORE: begin
                             // STORE completion has no CPU read-data comparison.
+                        end
+
+                        DC_OP_FLUSH_ALL: begin
+                            // Completion requires every planned writeback to be ACKed.
                         end
 
                         default: begin
@@ -583,6 +664,7 @@ class dc_scb extends uvm_scoreboard;
                         (cpu_done_count == expected_cpu_done_count) &&
                         !model.pending.valid &&
                         (model.bus_plan.size() == 0) &&
+                        (model.flush_plan.size() == 0) &&
                         !actual_bus_pending) begin
                         scenario_done = 1'b1;
                     end
@@ -600,6 +682,7 @@ class dc_scb extends uvm_scoreboard;
                 actual_bus_addr         = '0;
                 actual_wb_next_beat     = 0;
                 actual_wb_line          = '0;
+                actual_wb_expected_line = '0;
                 scenario_done           = 1'b0;
             end
 
@@ -701,6 +784,24 @@ class dc_scb extends uvm_scoreboard;
                 )
             )
 
+        if (flush_req_count != expected_flush_count)
+            `uvm_error(
+                "DC_SCB",
+                $sformatf(
+                    "Expected %0d FLUSH_ALL requests, got %0d",
+                    expected_flush_count, flush_req_count
+                )
+            )
+
+        if (flush_done_count != expected_flush_count)
+            `uvm_error(
+                "DC_SCB",
+                $sformatf(
+                    "Expected %0d FLUSH_ALL completions, got %0d",
+                    expected_flush_count, flush_done_count
+                )
+            )
+
         if (model.pending.valid)
             `uvm_error(
                 "DC_SCB",
@@ -713,6 +814,15 @@ class dc_scb extends uvm_scoreboard;
                 $sformatf(
                     "Model still has %0d bus plan entries at end of test",
                     model.bus_plan.size()
+                )
+            )
+
+        if (model.flush_plan.size() != 0)
+            `uvm_error(
+                "DC_SCB",
+                $sformatf(
+                    "Model still has %0d flush entries at end of test",
+                    model.flush_plan.size()
                 )
             )
 
