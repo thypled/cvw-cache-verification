@@ -47,3 +47,4 @@ tb/dcache/tests/dc_s1b03_test.sv
 tb/dcache/tests/dc_s1b04a_test.sv
 tb/dcache/tests/dc_s1b04b_test.sv
 tb/dcache/tests/dc_s1b04c_test.sv
+tb/dcache/tests/dc_s1b05_test.sv
