@@ -193,4 +193,35 @@ interface dc_if(input logic clk);
     WriteData = '0;
   endtask
 
+  task automatic cpu_flush_all();
+    int unsigned wait_cycles;
+
+    @(negedge clk);
+    CacheRW    = 2'b00;
+    FlushCache = 1'b0;
+    PAdr       = '0;
+    NextSet    = '0;
+    ByteMask   = '0;
+    WriteData  = '0;
+
+    @(negedge clk);
+    FlushCache = 1'b1;
+
+    tb_op = DC_OP_FLUSH_ALL;
+    tb_op_begin_toggle = ~tb_op_begin_toggle;
+    wait_cycles = 0;
+
+    do begin
+      @(negedge clk);
+      wait_cycles++;
+      if (wait_cycles > FLUSH_TIMEOUT_CYCLES)
+        $fatal(1, "CPU flush timeout");
+    end while (CacheStall || Stall);
+
+    tb_op_done_data = '0;
+    tb_op_done_toggle = ~tb_op_done_toggle;
+
+    FlushCache = 1'b0;
+  endtask
+
 endinterface

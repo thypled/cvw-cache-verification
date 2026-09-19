@@ -33,6 +33,7 @@ package dc_cfg_pkg;
   localparam logic [PA_BITS-1:0] SECOND_LOAD_ADDR = 56'h0000_0000_0000_10C8;
   localparam int unsigned LOAD_TIMEOUT_CYCLES = 64;
   localparam int unsigned STORE_TIMEOUT_CYCLES = 64;
+  localparam int unsigned FLUSH_TIMEOUT_CYCLES = 4096;
 
   localparam int SET_BITS = $clog2(NUMSETS);
   localparam int TAG_BITS = PA_BITS - SET_BITS - OFFSET_BITS;

@@ -3,6 +3,18 @@ class dc_driver extends uvm_driver #(dc_item);
 
     virtual dc_if vif;
 
+    /*
+        The structure of this driver:
+        1. vif
+        2. constructor
+        3. build_phase -- mainly to get the vif
+        4. run_phase, the things inside are:
+            a. everything except some declaration happens in a forever loop
+            b. seq_item_port.get_next_item(req)
+            c. do something according to the type of the request
+            d. seq_item_port.item_done()
+    */
+
     function new(string name = "dc_driver",
                  uvm_component parent = null);
         super.new(name, parent);
@@ -41,6 +53,10 @@ class dc_driver extends uvm_driver #(dc_item);
 
                 DC_OP_STORE: begin
                     vif.cpu_store(req.addr, req.wdata, req.mask);
+                end
+
+                DC_OP_FLUSH_ALL: begin
+                    vif.cpu_flush_all();
                 end
 
                 default: begin
