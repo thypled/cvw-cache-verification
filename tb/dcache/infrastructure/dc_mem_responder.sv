@@ -3,11 +3,18 @@ class dc_mem_responder extends uvm_component;
 
   virtual dc_if vif;
 
-  typedef enum logic [1:0] {
+  // Extra wait cycles; configure before run_phase. Zero preserves SV01 timing.
+  int unsigned first_delay;
+  int unsigned beat_gap;
+  int unsigned last_delay;
+
+  typedef enum logic [2:0] {
     BUS_IDLE,
-    BUS_FILL,
-    BUS_ACK,
-    BUS_WB
+    BUS_FIRST_WAIT,
+    BUS_SERVICE_BEAT,
+    BUS_GAP_WAIT,
+    BUS_LAST_WAIT,
+    BUS_ACK
   } bus_state_t;
 
   bus_state_t state;
@@ -18,6 +25,8 @@ class dc_mem_responder extends uvm_component;
   dc_addr_t              latched_bus_addr;
   logic [LOGBWPL-1:0]    responder_beat;
   dc_line_t              writeback_line;
+  bit                    is_writeback;
+  int unsigned           wait_remaining;
 
   function new(string name = "dc_mem_responder",
                uvm_component parent = null);
@@ -62,6 +71,10 @@ class dc_mem_responder extends uvm_component;
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
 
+    first_delay = 0;
+    beat_gap    = 0;
+    last_delay  = 0;
+
     if (!uvm_config_db #(virtual dc_if)::get(
             this, "", "vif", vif)) begin
       `uvm_fatal("DC_MEM", "Failed to get virtual dc_if")
@@ -78,6 +91,8 @@ class dc_mem_responder extends uvm_component;
     latched_bus_addr = '0;
     responder_beat   = '0;
     writeback_line   = '0;
+    is_writeback     = 1'b0;
+    wait_remaining   = 0;
 
     vif.CacheBusAck = 1'b0;
     vif.SelBusBeat  = 1'b0;
@@ -86,6 +101,16 @@ class dc_mem_responder extends uvm_component;
     vif.tb_bus_beat_valid = 1'b0;
     vif.tb_bus_beat_index = '0;
     vif.tb_bus_beat_data  = '0;
+  endtask
+
+  // Called either with the last serviced beat (zero delay), or after LAST_WAIT.
+  task acknowledge_bus();
+    if (is_writeback)
+      write_backing_line(latched_bus_addr, writeback_line);
+
+    vif.CacheBusAck = 1'b1;
+    vif.SelBusBeat  = 1'b0;
+    state = BUS_ACK;
   endtask
 
   task run_phase(uvm_phase phase);
@@ -109,8 +134,10 @@ class dc_mem_responder extends uvm_component;
             vif.SelBusBeat = 1'b0;
             vif.BeatCount  = '0;
 
-            if (vif.CacheBusRW == 2'b10) begin
-              if (vif.CacheBusAdr[OFFSET_BITS-1:0] != '0) begin
+            if ((vif.CacheBusRW == 2'b10) ||
+                (vif.CacheBusRW == 2'b01)) begin
+              if ((vif.CacheBusRW == 2'b10) &&
+                  (vif.CacheBusAdr[OFFSET_BITS-1:0] != '0)) begin
                 `uvm_fatal(
                   "DC_MEM",
                   $sformatf(
@@ -123,77 +150,84 @@ class dc_mem_responder extends uvm_component;
               pending_bus      = 1'b1;
               latched_bus_addr = line_addr(vif.CacheBusAdr);
               responder_beat   = '0;
+              is_writeback     = (vif.CacheBusRW == 2'b01);
 
-              state = BUS_FILL;
-            end
+              if (is_writeback) begin
+                writeback_line = '0;
+                // Select word 0 now so it is stable before the first capture.
+                vif.SelBusBeat = 1'b1;
+              end
 
-            if (vif.CacheBusRW == 2'b01) begin
-
-              pending_bus = 1'b1;
-              latched_bus_addr = line_addr(vif.CacheBusAdr);
-              responder_beat = '0;
-              writeback_line = '0;
-              vif.SelBusBeat = 1;
-              vif.BeatCount = '0;
-
-              state = BUS_WB;
+              wait_remaining = first_delay;
+              state = (first_delay == 0) ? BUS_SERVICE_BEAT : BUS_FIRST_WAIT;
             end
           end
 
-          BUS_FILL: begin
-            vif.SelBusBeat = 1'b0;
-            vif.BeatCount  = responder_beat;
+          BUS_FIRST_WAIT, BUS_GAP_WAIT: begin
+            // No service and no beat pulse on these edges.
+            if (wait_remaining == 1) begin
+              wait_remaining = 0;
+              state = BUS_SERVICE_BEAT;
+            end
+            else
+              wait_remaining--;
+          end
 
-            vif.FetchBuffer[
-              responder_beat*WORDLEN +: WORDLEN
-            ] = read_backing_word(
-                  latched_bus_addr + responder_beat * (WORDLEN / 8)
-                );
+          BUS_SERVICE_BEAT: begin
+            if (is_writeback) begin
+              writeback_line[
+                responder_beat*WORDLEN +: WORDLEN
+              ] = vif.ReadDataWord;
+              vif.tb_bus_beat_valid = 1'b1;
+              vif.tb_bus_beat_index = responder_beat;
+              vif.tb_bus_beat_data  = vif.ReadDataWord;
+            end
+            else begin
+              vif.SelBusBeat = 1'b0;
+              vif.BeatCount = responder_beat;
+              vif.FetchBuffer[
+                responder_beat*WORDLEN +: WORDLEN
+              ] = read_backing_word(
+                    latched_bus_addr + responder_beat * (WORDLEN / 8)
+                  );
+            end
 
             if (responder_beat == LAST_BEAT) begin
-              vif.CacheBusAck = 1'b1;
-              state = BUS_ACK;
+              if (last_delay == 0)
+                acknowledge_bus();
+              else begin
+                wait_remaining = last_delay;
+                state = BUS_LAST_WAIT;
+              end
             end
             else begin
               responder_beat++;
+              // WB selects the next word ahead of capture, as in the baseline.
+              if (is_writeback)
+                vif.BeatCount = responder_beat;
+
+              wait_remaining = beat_gap;
+              state = (beat_gap == 0) ? BUS_SERVICE_BEAT : BUS_GAP_WAIT;
             end
+          end
+
+          BUS_LAST_WAIT: begin
+            // Baseline ACK shares the last beat edge: delay N moves it N edges.
+            if (wait_remaining == 1) begin
+              wait_remaining = 0;
+              acknowledge_bus();
+            end
+            else
+              wait_remaining--;
           end
 
           BUS_ACK: begin
             vif.CacheBusAck = 1'b0;
             vif.SelBusBeat  = 1'b0;
-            vif.BeatCount   = '0;
+            vif.BeatCount  = '0;
 
             pending_bus = 1'b0;
             state       = BUS_IDLE;
-          end
-
-          BUS_WB: begin
-
-            writeback_line[
-              responder_beat*WORDLEN +: WORDLEN
-            ] = vif.ReadDataWord;
-            vif.tb_bus_beat_valid = 1'b1;
-            vif.tb_bus_beat_index = responder_beat;
-            vif.tb_bus_beat_data  = vif.ReadDataWord;
-
-            if (responder_beat == LAST_BEAT) begin
-
-              write_backing_line(
-                latched_bus_addr,
-                writeback_line
-              );
-
-              vif.CacheBusAck = 1'b1;
-              vif.SelBusBeat  = 1'b0;
-
-              state = BUS_ACK;
-            end
-            else begin
-              responder_beat++;
-              vif.BeatCount = responder_beat;
-            end
-
           end
         endcase
       end
