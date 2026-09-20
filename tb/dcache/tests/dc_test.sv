@@ -24,6 +24,44 @@ class dc_test extends uvm_test;
     end
   endfunction
 
+  function void end_of_elaboration_phase(uvm_phase phase);
+    super.end_of_elaboration_phase(phase);
+
+    // Reuse existing scenarios with fixed wait scripts; no config object needed.
+    void'($value$plusargs("DC_FIRST_DELAY=%d", env.mem_responder.first_delay));
+    void'($value$plusargs("DC_BEAT_GAP=%d", env.mem_responder.beat_gap));
+    void'($value$plusargs("DC_LAST_DELAY=%d", env.mem_responder.last_delay));
+
+    `uvm_info(
+      "DC_TEST",
+      $sformatf("Memory extra waits: first=%0d gap=%0d last=%0d",
+                env.mem_responder.first_delay,
+                env.mem_responder.beat_gap,
+                env.mem_responder.last_delay),
+      UVM_LOW
+    )
+  endfunction
+
+  task wait_for_drain();
+    // CPU operations already have watchdogs. Bound the remaining monitor/SCB
+    // completion and responder cleanup after the sequence returns as well.
+    for (int unsigned cycles = 0;
+         cycles < dc_cfg_pkg::DRAIN_TIMEOUT_CYCLES; cycles++) begin
+      // Responder state is settled here, after its negedge update.
+      @(posedge vif.clk);
+      if (env.scb.scenario_done && env.mem_responder.is_idle())
+        return;
+    end
+
+    `uvm_fatal(
+      "DC_DRAIN",
+      $sformatf("Drain timeout: scenario_done=%0b responder_state=%0d pending_bus=%0b",
+                env.scb.scenario_done,
+                env.mem_responder.state,
+                env.mem_responder.pending_bus)
+    )
+  endtask
+
   task run_phase(uvm_phase phase);
     dc_sv01_sequence seq;
 
@@ -33,7 +71,7 @@ class dc_test extends uvm_test;
 
     seq = dc_sv01_sequence::type_id::create("seq");
     seq.start(env.cpu_agent.sequencer);
-    wait (env.scb.scenario_done);
+    wait_for_drain();
 
     phase.drop_objection(this);
   endtask

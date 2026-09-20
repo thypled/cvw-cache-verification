@@ -85,6 +85,10 @@ class dc_mem_responder extends uvm_component;
     backing_mem.delete();
   endfunction
 
+  function bit is_idle();
+    return (state == BUS_IDLE) && !pending_bus;
+  endfunction
+
   task reset_responder();
     state            = BUS_IDLE;
     pending_bus      = 1'b0;

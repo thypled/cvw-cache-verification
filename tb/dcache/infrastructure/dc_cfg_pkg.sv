@@ -31,9 +31,13 @@ package dc_cfg_pkg;
   localparam logic [PA_BITS-1:0] TEST_LINE_ADDR = 56'h0000_0000_0000_0040;
   localparam logic [PA_BITS-1:0] TEST_LOAD_ADDR = 56'h0000_0000_0000_0048;
   localparam logic [PA_BITS-1:0] SECOND_LOAD_ADDR = 56'h0000_0000_0000_10C8;
+  // Combined waits (2,1,2): 8 + 2 + 7*1 + 2 = 19 cycles per bus line.
+  // Two lines plus CPU/RTL turnaround fit the existing 64-cycle access budget.
   localparam int unsigned LOAD_TIMEOUT_CYCLES = 64;
   localparam int unsigned STORE_TIMEOUT_CYCLES = 64;
-  localparam int unsigned FLUSH_TIMEOUT_CYCLES = 4096;
+  // Also allow all 256 entries to be dirty under the combined wait profile.
+  localparam int unsigned FLUSH_TIMEOUT_CYCLES = 8192;
+  localparam int unsigned DRAIN_TIMEOUT_CYCLES = 64;
 
   localparam int SET_BITS = $clog2(NUMSETS);
   localparam int TAG_BITS = PA_BITS - SET_BITS - OFFSET_BITS;

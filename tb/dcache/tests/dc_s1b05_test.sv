@@ -33,7 +33,7 @@ class dc_s1b05_test extends dc_test;
 
     seq = dc_s1b05_sequence::type_id::create("seq");
     seq.start(env.cpu_agent.sequencer);
-    wait (env.scb.scenario_done);
+    wait_for_drain();
 
     phase.drop_objection(this);
   endtask
