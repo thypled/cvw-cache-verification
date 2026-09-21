@@ -32,6 +32,7 @@ class dc_cov extends uvm_subscriber #(dc_event);
 
   int unsigned active_flush_wb_count;
   int unsigned sample_flush_wb_count;
+  dc_set_t sample_set;
 
   bit [7:0] single_lane_seen;
   bit       zero_seen;
@@ -114,6 +115,17 @@ class dc_cov extends uvm_subscriber #(dc_event);
     }
   endgroup
 
+  covergroup set_cg;
+    option.per_instance = 1;
+
+    cp_set : coverpoint sample_set {
+      bins first  = {0};
+      bins middle = {NUMSETS/2};
+      bins last   = {NUMSETS-1};
+      bins other  = default;
+    }
+  endgroup
+
   function new(string name = "dc_cov",
                uvm_component parent = null);
     super.new(name, parent);
@@ -122,6 +134,7 @@ class dc_cov extends uvm_subscriber #(dc_event);
     wb_cg = new();
     wb_beat_cg = new();
     flush_cg = new();
+    set_cg = new();
     active_flush_wb_count = 0;
     active_wb_valid  = 1'b0;
     active_wb_bus_id = 0;
@@ -185,6 +198,11 @@ class dc_cov extends uvm_subscriber #(dc_event);
         active_saw_fetch = 1'b0;
         active_saw_wb    = 1'b0;
         active_wb_valid  = 1'b0;
+        // FLUSH_ALL carries a dummy address; it must not count toward set 0.
+        if ((ev.op == DC_OP_LOAD) || (ev.op == DC_OP_STORE)) begin
+          sample_set = set_index(ev.addr);
+          set_cg.sample();
+        end
       end
 
       DC_EV_BUS_FETCH: begin
