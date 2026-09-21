@@ -4,6 +4,21 @@ class dc_cov extends uvm_subscriber #(dc_event);
   dc_mask_t sample_mask;
   dc_beat_t sample_word;
 
+  typedef enum {
+    DC_PATH_CACHE_ONLY,
+    DC_PATH_FETCH_ONLY,
+    DC_PATH_WB_FETCH,
+    DC_PATH_OTHER
+  } dc_path_e;
+
+  bit active_valid;
+  longint unsigned active_op_id;
+  dc_op_e active_op;
+  bit active_saw_fetch;
+  bit active_saw_wb;
+  dc_op_e sample_op;
+  dc_path_e sample_path;
+
   bit [7:0] single_lane_seen;
   bit       zero_seen;
   bit       full_seen;
@@ -37,10 +52,32 @@ class dc_cov extends uvm_subscriber #(dc_event);
     }
   endgroup
 
+  covergroup path_cg;
+    option.per_instance = 1;
+
+    cp_op : coverpoint sample_op {
+      bins load  = {DC_OP_LOAD};
+      bins store = {DC_OP_STORE};
+    }
+    cp_path : coverpoint sample_path {
+      bins cache_only = {DC_PATH_CACHE_ONLY};
+      bins fetch_only = {DC_PATH_FETCH_ONLY};
+      bins wb_fetch   = {DC_PATH_WB_FETCH};
+      bins other      = {DC_PATH_OTHER};
+    }
+    op_x_path : cross cp_op, cp_path;
+  endgroup
+
   function new(string name = "dc_cov",
                uvm_component parent = null);
     super.new(name, parent);
     store_cg = new();
+    path_cg = new();
+    active_valid     = 1'b0;
+    active_op_id     = 0;
+    active_op        = DC_OP_LOAD;
+    active_saw_fetch = 1'b0;
+    active_saw_wb    = 1'b0;
     single_lane_seen = '0;
     zero_seen        = 1'b0;
     full_seen        = 1'b0;
@@ -84,6 +121,55 @@ class dc_cov extends uvm_subscriber #(dc_event);
         end
       endcase
     end
+
+    // Observe operation history only; transaction correctness belongs to SCB.
+    case (ev.kind)
+      DC_EV_CPU_REQUEST: begin
+        active_valid     = (ev.op_id != 0);
+        active_op_id     = ev.op_id;
+        active_op        = ev.op;
+        active_saw_fetch = 1'b0;
+        active_saw_wb    = 1'b0;
+      end
+
+      DC_EV_BUS_FETCH: begin
+        if (active_valid && (ev.op_id == active_op_id))
+          active_saw_fetch = 1'b1;
+      end
+
+      DC_EV_BUS_WRITEBACK: begin
+        if (active_valid && (ev.op_id == active_op_id))
+          active_saw_wb = 1'b1;
+      end
+
+      DC_EV_CPU_COMPLETE: begin
+        if (active_valid && (ev.op_id == active_op_id)) begin
+          if ((ev.op == active_op) &&
+              ((active_op == DC_OP_LOAD) || (active_op == DC_OP_STORE))) begin
+            sample_op = active_op;
+            case ({active_saw_wb, active_saw_fetch})
+              2'b00: sample_path = DC_PATH_CACHE_ONLY;
+              2'b01: sample_path = DC_PATH_FETCH_ONLY;
+              2'b11: sample_path = DC_PATH_WB_FETCH;
+              default: sample_path = DC_PATH_OTHER;
+            endcase
+            // WB_FETCH records both kinds; it does not validate their order.
+            path_cg.sample();
+          end
+          active_valid = 1'b0;
+        end
+      end
+
+      DC_EV_RESET: begin
+        active_valid     = 1'b0;
+        active_op_id     = 0;
+        active_saw_fetch = 1'b0;
+        active_saw_wb    = 1'b0;
+      end
+
+      default: begin
+      end
+    endcase
   endfunction
 
   function void check_phase(uvm_phase phase);
