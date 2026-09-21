@@ -25,16 +25,31 @@ class dc_test extends uvm_test;
   endfunction
 
   function void end_of_elaboration_phase(uvm_phase phase);
+    string checker_fault;
+
     super.end_of_elaboration_phase(phase);
 
     // Reuse existing scenarios with fixed wait scripts; no config object needed.
     void'($value$plusargs("DC_FIRST_DELAY=%d", env.mem_responder.first_delay));
     void'($value$plusargs("DC_BEAT_GAP=%d", env.mem_responder.beat_gap));
     void'($value$plusargs("DC_LAST_DELAY=%d", env.mem_responder.last_delay));
+
+    // Separate expected-fail runs; absent plusarg leaves both faults disabled.
+    if ($value$plusargs("DC_CHECKER_FAULT=%s", checker_fault)) begin
+      case (checker_fault)
+        "expected_byte": env.scb.inject_expected_byte = 1'b1;
+        "drop_wb_beat":  env.scb.inject_drop_wb_beat = 1'b1;
+        default:
+          `uvm_fatal("DC_INJECT", $sformatf("Unknown checker fault: %s", checker_fault))
+      endcase
+    end
   endfunction
 
   function void start_of_simulation_phase(uvm_phase phase);
     super.start_of_simulation_phase(phase);
+
+    if (env.scb.inject_expected_byte && env.scb.inject_drop_wb_beat)
+      `uvm_fatal("DC_INJECT", "Select only one checker fault per expected-fail run")
 
     // Derived tests may override fields after super.end_of_elaboration_phase().
     // Sample once, after all end-of-elaboration configuration has finished.

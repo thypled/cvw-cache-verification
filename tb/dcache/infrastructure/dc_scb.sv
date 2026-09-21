@@ -37,6 +37,11 @@ class dc_scb extends uvm_scoreboard;
     int unsigned cpu_compare_count;
     int unsigned wb_line_compare_count;
 
+    // Opt-in 06E faults affect this subscriber only; never mutate published events.
+    bit inject_expected_byte;
+    bit inject_drop_wb_beat;
+    bit fault_injected;
+
     bit scenario_done;
 
     /*
@@ -98,10 +103,22 @@ class dc_scb extends uvm_scoreboard;
         wb_beat_count   = 0;
         cpu_compare_count = 0;
         wb_line_compare_count = 0;
+        inject_expected_byte = 1'b0;
+        inject_drop_wb_beat = 1'b0;
+        fault_injected = 1'b0;
     endfunction
 
 
     function void write(dc_event ev);
+
+        if (inject_drop_wb_beat && !fault_injected &&
+            (ev.kind == DC_EV_BUS_BEAT) && (ev.beat_index == 3)) begin
+            fault_injected = 1'b1;
+            `uvm_info("DC_INJECT", $sformatf(
+                "Dropping one SCB WB beat: op=%0d bus=%0d beat=%0d",
+                ev.op_id, ev.bus_id, ev.beat_index), UVM_LOW)
+            return;
+        end
 
         case (ev.kind)
 
@@ -542,6 +559,7 @@ class dc_scb extends uvm_scoreboard;
                 bit completing_store;
                 dc_addr_t store_addr;
                 dc_word_t external_before;
+                dc_word_t expected_data;
 
                 cpu_done_count++;
                 if (ev.op == DC_OP_STORE)
@@ -630,14 +648,23 @@ class dc_scb extends uvm_scoreboard;
                     case (model.pending.op)
                         DC_OP_LOAD: begin
                             cpu_compare_count++;
-                            if (ev.data !== model.pending.expected_data)
+                            expected_data = model.pending.expected_data;
+                            if (inject_expected_byte && !fault_injected) begin
+                                // Corrupt a local comparison copy, not Model memory or cache state.
+                                expected_data[7:0] = expected_data[7:0] ^ 8'h01;
+                                fault_injected = 1'b1;
+                                `uvm_info("DC_INJECT", $sformatf(
+                                    "Corrupting one expected byte: op=%0d addr=%h",
+                                    ev.op_id, ev.addr), UVM_LOW)
+                            end
+                            if (ev.data !== expected_data)
                                 `uvm_error(
                                     "DC_SCB",
                                     $sformatf(
                                         "Load mismatch at %h: got %h expected %h",
                                         ev.addr,
                                         ev.data,
-                                        model.pending.expected_data
+                                        expected_data
                                     )
                                 )
                         end
@@ -736,6 +763,9 @@ class dc_scb extends uvm_scoreboard;
 
     function void check_phase(uvm_phase phase);
         super.check_phase(phase);
+
+        if ((inject_expected_byte || inject_drop_wb_beat) && !fault_injected)
+            `uvm_error("DC_INJECT", "Selected checker fault was never injected; use a matching scenario")
 
         if (cpu_compare_count !=
             (expected_cpu_done_count - expected_store_count - expected_flush_count))
