@@ -48,11 +48,11 @@ https://github.com/thypled/cvw-cache-verification.git
 
 ## 当前阶段提示
 
-1B-01 已完成语言层和 monitor ownership 基础：
+当前已确认的 LOAD/STORE、dirty eviction/refetch、FLUSH_ALL 以及 06A～06E 已有实现。
+当前版本尚未完成 EDA 动态验收，不能沿用历史构建的 PASS 宣称 1B 完成。
 
-- `dc_cfg_pkg.sv`：地址类型、地址 helper、BUS_WRITEBACK/BUS_BEAT event kind。
-- `dc_item.sv`：`wdata`、`mask`、`gap_cycles`。
-- `dc_event.sv`：`wdata`、`mask`、`op_id`、`bus_id`、`beat_index`、`line`。
-- `dc_monitor.sv`：CPU/bus context、事务 ID、FETCH/WRITEBACK 分类、锁存式 ACK 归属。
-
-后续实现 STORE、writeback beat、bus responder 或 Model 时，继续遵循上述分层和 ownership 规则，并在每个小步骤后保持可回溯的独立提交。
+- 活动入口、计数期望、剩余差异与交接要求见 [tb/dcache/README.md](tb/dcache/README.md)。
+- 固定等待和 drain 见 [1B06_AB.md](tb/dcache/1B06_AB.md)，功能覆盖见 [1B06_D.md](tb/dcache/1B06_D.md)。
+- `gap_cycles` 默认 0；已有场景保持串行安全调度。相邻 E/M、Stall 和 CMO 不在当前范围。
+- 06E 经用户确认补齐两个默认关闭的最小注入入口，本轮仅静态审阅，检出结果仍待 EDA 验收。
+- 后续修改继续遵循上述分层、ownership 和 VCS18 规则，并保持独立提交。

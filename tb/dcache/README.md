@@ -1,0 +1,143 @@
+# D-cache 1B 交接与验收清单
+
+更新：2026-09-21。源码盘点基准：`59d84b0`。
+
+**状态：当前已确认的功能路径及 06A～06E 已实现并做静态复核，尚未完成当前版本的 EDA 验收。**
+本轮没有编译、展开、仿真、覆盖率合并或波形 debug；不能据此宣称 1B PASS。
+06E 经用户单独确认，仅补两个默认关闭的最小故障注入入口，未运行它们。
+
+## 入口与范围
+
+- 唯一活动 UVM 源清单：[files.f](files.f)，顶层 `dc_top`。
+- 未指定 `+UVM_TESTNAME` 时运行 `dc_test`（SV01）。
+- LOAD、STORE、FLUSH_ALL 已接通；CBO 枚举仍只是预留。
+- Model 的 `expected_mem` 与 responder 的 `backing_mem` 独立维护。
+- monitor 只发布 raw event；SCB 检查事务和数据，COV 记录出现过的路径。
+- 当前仅支持单 CPU operation、单 bus transaction 在途，以及测试开始时 reset。
+- `scripts/run_cache_tb.ps1` 是历史教学 TB 入口，不是本 UVM/VCS18 流程。
+
+## 本轮补齐的收尾项
+
+1. Driver 消费 `gap_cycles`，在本次操作结束后插入额外 idle cycles。item 的 soft 默认值为 0，
+   保持包括未显式约束该字段的 SV01/B01 在内的原有时序。后续请求仍走原 BFM 的安全准备周期。
+2. SCB 分别记录实际执行的 LOAD 数据比较、WB 整行比较次数，结束时与场景期望核对。
+3. `DC_SUMMARY` 输出 CPU、STORE、FLUSH、FETCH、WB、beat、ACK、比较次数及 pending/plan 状态。
+   比较次数包含失败的比较，摘要不是 PASS 标志；必须同时检查 UVM/SVA 的错误结果。
+4. env 在 check phase 再检查 responder idle，并逐字节核对两份外部内存的已访问地址并集；
+   未初始化地址按 `initial_byte()` 解释，不把 actual 数据写回 Model。
+5. SVA 补 CPU stall 期间请求字段保持、有限服务下 64 周期内 ACK，以及关键前件的 cover property。
+   CPU 完成 toggle 允许 BFM 正常撤销请求；bus ACK 周期允许地址切到下一笔事务。
+6. 在已有 B01 中增加只相差 bit55 的高 tag LOAD 和低 tag survivor 复读，不增加 test 类。
+7. SCB 保留最近 16 个 raw event 的值快照，在有 UVM 错误的 report phase 输出 `DC_HISTORY`。
+   记录 cycle、kind、op_id/bus_id、地址及 set/tag/word、beat/data；提前 fatal 可能到不了 report phase。
+
+没有修改 DUT 或缓存预测语义。仅 B01 增加上述两次 LOAD，SV01 及其他场景配方/计数保持不变。
+
+## 正常场景及期望计数
+
+以下全部是源码推导的期望值，**不是本轮仿真结果**。CPU 列同时适用于 request/complete。
+
+| 阶段 | UVM_TESTNAME | CPU | STORE | FLUSH | FETCH | WB | WB beat | ACK | LOAD 比较 | WB 整行比较 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| SV01 | `dc_test` | 2 | 0 | 0 | 1 | 0 | 0 | 1 | 2 | 0 |
+| B01 | `dc_s1b_test` | 5 | 0 | 0 | 3 | 0 | 0 | 3 | 5 | 0 |
+| B02 | `dc_s1b02_test` | 25 | 12 | 0 | 1 | 0 | 0 | 1 | 13 | 0 |
+| B03 | `dc_s1b03_test` | 11 | 2 | 0 | 2 | 0 | 0 | 2 | 9 | 0 |
+| B04A | `dc_s1b04a_test` | 11 | 0 | 0 | 6 | 0 | 0 | 6 | 11 | 0 |
+| B04B | `dc_s1b04b_test` | 8 | 1 | 0 | 5 | 1 | 8 | 6 | 7 | 1 |
+| B04C | `dc_s1b04c_test` | 11 | 2 | 0 | 6 | 1 | 8 | 7 | 9 | 1 |
+| B05 | `dc_s1b05_test` | 15 | 3 | 2 | 6 | 3 | 24 | 9 | 10 | 3 |
+
+B06 复用 B03、B04B、B04C，不增加新的功能 sequence。
+所有正常测试已通过基类 `wait_for_drain()` 等待 SCB 完成及 responder idle，再 drop objection。
+LOAD/STORE watchdog 为 64 周期，FLUSH 为 8192，序列结束后的 drain 为 64。
+
+## 等待参数与覆盖验收
+
+基准为 `(0,0,0)`。另外四组为 `(2,0,0)`、`(0,1,0)`、`(0,0,2)`、`(2,1,2)`，
+顺序均为 first/gap/last；通过 `+DC_FIRST_DELAY`、`+DC_BEAT_GAP`、`+DC_LAST_DELAY` 设置。
+详细时序和参数见 [1B06_AB.md](1B06_AB.md)。64 周期的总线有界完成断言覆盖这些固定配置；
+增大自定义延迟前须一并评估断言和 operation watchdog 的预算。
+
+最小 EDA 矩阵：8 个基准场景，加 B03/B04B/B04C 各自的 4 个非零等待变体，共 20 个场景配置。
+seed 由 EDA 运行记录明确填写；本轮没有为这些配置生成执行结果。
+
+功能覆盖见 [1B06_D.md](1B06_D.md)：原 STORE mask/word、CPU path、WB source×beat、
+FLUSH zero/one/multi、代表 set、delay profile。delay 在 start-of-simulation 采样最终 responder 配置。
+跨 run 合并 delay bins；不要求单次 run 全覆盖，也不要求补齐 STORE×WB_FETCH 或 one-WB FLUSH。
+
+SVA 的 `cover_bus_request`、`cover_cpu_stall`、`cover_wb_service`、
+`cover_ack_with_wb_beat`、`cover_bus_ack` 记录关键检查是否被触发。
+尾延迟 run 的最后 beat 不必和 ACK 同拍；该 cover 可由 baseline 覆盖。
+
+## 待 EDA 完成的验收
+
+仅允许 VCS/Verdi `O-2018.09-SP2`，VCS 根目录固定为：
+
+```text
+/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2
+```
+
+由既有 EDA 流程使用该目录下的绝对工具路径，运行前检查 `vlogan -ID`、`vcs -ID`。
+`vlogan/vcs/simv/urg` 均设置 `VCS_USE_MALLOC=1`，清除 `VCS_ARCH_OVERRIDE`；
+沿用 VCS18 的私有 work library、`synopsys_sim.setup`、UVM DPI 及分阶段编译/展开适配。
+
+- 当前完整 source revision 的 compile/elaboration 成功。
+- 上述正常矩阵 UVM_ERROR/UVM_FATAL 均为 0、无 SVA `$fatal`，进程正常结束。
+- 计数及实际比较次数符合表格；pending/plan 为空，responder idle，外部内存核对无错误。
+- B05 的 set63/way3 尾部、flush 后 hit 和第二次零 WB 有实际结果。
+- B01 中 `TEST_LOAD_ADDR` 与仅 bit55 不同的地址不发生 tag/内存别名，低 tag 复读仍命中。
+- 延迟 run 中 WB beat7→ACK→FETCH 不丢失、不重复，ACK metadata 归属正确。
+- 功能 coverage、assertion/cover property 报告已导出，并按 source revision 合并。
+
+每个运行至少记录：`test, source_revision, seed, first_delay, beat_gap, last_delay,
+process_rc, UVM_ERROR, UVM_FATAL, assertion_failures, DC_SUMMARY, log_path, coverage_path`。
+历史 [DEBUG_LOG.md](DEBUG_LOG.md) 的 PASS 只适用于其对应历史构建，不能替代本轮验证；
+本轮不新增任何运行 PASS 声明，也不合并工作区中尚未提交的历史日志修改。
+
+## 06E：两个独立的 expected-fail 入口
+
+不新增 testcase 类，直接复用既有场景。普通回归不传 `DC_CHECKER_FAULT`，两个开关默认均为 0。
+每次运行只选择一种故障，且只注入一次：
+
+| 既有场景 | 额外 plusarg | 注入位置 | 必须观察到的 checker 结果 |
+|---|---|---|---|
+| `+UVM_TESTNAME=dc_test` | `+DC_CHECKER_FAULT=expected_byte` | 第一次 LOAD 比较的局部 expected 副本 byte0 翻转一位 | `DC_SCB` 的 `Load mismatch` |
+| `+UVM_TESTNAME=dc_s1b04b_test` | `+DC_CHECKER_FAULT=drop_wb_beat` | SCB 忽略第一笔 WB 的 beat3 | `DC_SCB` 的 beat order/count 或 WB 整行 mismatch |
+
+第一个入口不修改 Model/cache/memory；第二个入口在 SCB 内丢弃一次输入处理，不修改 monitor
+发布的对象，COV 仍收到完整 raw events，responder 仍采集并写回完整行。没有 DUT 故障注入。
+
+`DC_INJECT` 仅记录注入发生，本身不是 checker 成功检出的证据。选错场景导致未注入会报错，
+未知参数或同时开启两种故障会 fatal；这些配置错误不能算 expected-fail 验收通过。
+应核对预定 `DC_SCB` 错误文本、op/bus 归属和注入日志，不依赖进程返回码单独判断
+（UVM_ERROR 不保证进程非零退出）。记录 `injected_fault/expected_checker/observed_checker`。
+负例的错误日志及 coverage 与正常回归分开存放，不纳入正常零错误结果或覆盖率合并。
+以上两项均只完成实现和静态推导，尚无稳定检出证据。
+
+## 与早期建议的差异和仍未完成的项目
+
+本清单以随后逐步确认的 04/05/06A～D spec 为准，避免把 2026-09-07 建议中的全部扩展
+误写为已经实现：
+
+- 06E 两个最小故障注入入口已实现，仍缺各自独立运行的预期失败检出证据。
+- COV 按后续 06D 明确采用 raw event history，没有增加 Model 结果端口、way 覆盖或大 cross。
+- 没有为每个 STORE 场景追加清理 flush；保留已确认的配方和计数。结束核对针对外部 memory，
+  不要求所有 resident dirty line 清零；B05 独立检查实际 flush 语义。
+- 未引入早期建议中的显式 E/M 双槽记录；按后续阶段边界保留串行地址准备/额外 gap 入口，
+  不把它们表述为相邻 E/M 发射已实现。
+- S2 的统一 runner/结果组织，以及 S3/S4 的相邻 E/M、外部 Stall、CMO 和在途取消不在本轮扩展。
+
+因此“收尾实现已提交”不等于“原始建议逐项全部完成”，更不等于“1B 动态验收通过”。
+
+## 活动源码盘点
+
+`59d84b0` 的 `tb/dcache` 下共有 32 个 `.sv`，均由 `files.f` 直接或经 package include 引入。
+共 3974 物理行（包含注释/空行，末行无换行也计一行），不含 DUT、UVM 库、历史教学 TB；
+未纳入并行编辑中的未提交文件内容。此统计用于盘点，不作为功能完成率或行数配额。
+
+| 目录 | 文件与物理行数 |
+|---|---|
+| infrastructure | `dc_cfg_pkg` 128；`dc_cov` 352；`dc_cpu_agent` 32；`dc_driver` 81；`dc_env` 58；`dc_event` 24；`dc_if` 227；`dc_item` 24；`dc_mem_responder` 241；`dc_model` 594；`dc_monitor` 186；`dc_scb` 951；`dc_sva` 113；`dc_top` 66；`dc_uvm_pkg` 30 |
+| sequences | `dc_base_sequence` 10；`dc_s1b02_sequence` 63；`dc_s1b03_sequence` 69；`dc_s1b04a_sequence` 51；`dc_s1b04b_sequence` 63；`dc_s1b04c_sequence` 73；`dc_s1b05_sequence` 76；`dc_s1b_sequence` 48；`dc_sv01_sequence` 34 |
+| tests | `dc_s1b02_test` 40；`dc_s1b03_test` 38；`dc_s1b04a_test` 38；`dc_s1b04b_test` 40；`dc_s1b04c_test` 40；`dc_s1b05_test` 41；`dc_s1b_test` 37；`dc_test` 106 |
