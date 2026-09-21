@@ -32,4 +32,27 @@ class dc_env extends uvm_env;
     cpu_agent.monitor.ap.connect(cov.analysis_export);
   endfunction
 
+  function void check_phase(uvm_phase phase);
+    super.check_phase(phase);
+
+    if (!mem_responder.is_idle())
+      `uvm_error("DC_DRAIN", "Responder is not idle at end of test")
+
+    // Compare external memory only. Dirty resident lines need not be written back.
+    // Each side retains its own storage; absent bytes have the shared initial value.
+    foreach (scb.model.expected_mem[addr]) begin
+      if (mem_responder.read_backing_byte(addr) !== scb.model.expected_mem[addr])
+        `uvm_error("DC_MEMORY", $sformatf(
+          "External byte mismatch at %h: actual=%h expected=%h",
+          addr, mem_responder.backing_mem[addr], scb.model.expected_mem[addr]))
+    end
+    foreach (mem_responder.backing_mem[addr]) begin
+      if (!scb.model.expected_mem.exists(addr) &&
+          (mem_responder.backing_mem[addr] !== dc_cfg_pkg::initial_byte(addr)))
+        `uvm_error("DC_MEMORY", $sformatf(
+          "Unexpected external byte change at %h: actual=%h initial=%h",
+          addr, mem_responder.backing_mem[addr], dc_cfg_pkg::initial_byte(addr)))
+    end
+  endfunction
+
 endclass

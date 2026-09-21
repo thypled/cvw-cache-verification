@@ -34,6 +34,8 @@ class dc_scb extends uvm_scoreboard;
     int unsigned store_done_count;
     int unsigned flush_req_count;
     int unsigned flush_done_count;
+    int unsigned cpu_compare_count;
+    int unsigned wb_line_compare_count;
 
     bit scenario_done;
 
@@ -94,6 +96,8 @@ class dc_scb extends uvm_scoreboard;
         scenario_done  = 1'b0;
         writeback_count = 0;
         wb_beat_count   = 0;
+        cpu_compare_count = 0;
+        wb_line_compare_count = 0;
     endfunction
 
 
@@ -485,16 +489,18 @@ class dc_scb extends uvm_scoreboard;
                                 )
                             )
 
-                        if (actual_bus_matches_plan &&
-                            (actual_wb_line !== actual_wb_expected_line))
-                            `uvm_error(
-                                "DC_SCB",
-                                $sformatf(
-                                    "WRITEBACK line mismatch at ACK: bus=%0d addr=%h",
-                                    actual_bus_id,
-                                    actual_bus_addr
+                        if (actual_bus_matches_plan) begin
+                            wb_line_compare_count++;
+                            if (actual_wb_line !== actual_wb_expected_line)
+                                `uvm_error(
+                                    "DC_SCB",
+                                    $sformatf(
+                                        "WRITEBACK line mismatch at ACK: bus=%0d addr=%h",
+                                        actual_bus_id,
+                                        actual_bus_addr
+                                    )
                                 )
-                            )
+                        end
                     end
 
                     if (!actual_bus_matches_plan)
@@ -623,6 +629,7 @@ class dc_scb extends uvm_scoreboard;
 
                     case (model.pending.op)
                         DC_OP_LOAD: begin
+                            cpu_compare_count++;
                             if (ev.data !== model.pending.expected_data)
                                 `uvm_error(
                                     "DC_SCB",
@@ -729,6 +736,13 @@ class dc_scb extends uvm_scoreboard;
 
     function void check_phase(uvm_phase phase);
         super.check_phase(phase);
+
+        if (cpu_compare_count !=
+            (expected_cpu_done_count - expected_store_count - expected_flush_count))
+            `uvm_error("DC_SCB", "CPU read-data comparison count does not match expected LOAD count")
+
+        if (wb_line_compare_count != expected_writeback_count)
+            `uvm_error("DC_SCB", "WRITEBACK line comparison count does not match expected WB count")
 
         if (cpu_req_count != expected_cpu_req_count)
             `uvm_error(
@@ -867,6 +881,24 @@ class dc_scb extends uvm_scoreboard;
                 "Scenario did not reach normal completion"
             )
 
+    endfunction
+
+    function void report_phase(uvm_phase phase);
+        super.report_phase(phase);
+        // Comparison counts record checks executed, including failed comparisons.
+        `uvm_info(
+            "DC_SUMMARY",
+            $sformatf({"cpu_req=%0d cpu_done=%0d stores=%0d flushes=%0d ",
+                       "fetch=%0d wb=%0d beats=%0d ack=%0d ",
+                       "cpu_compares=%0d wb_line_compares=%0d ",
+                       "cpu_pending=%0b bus_plan=%0d flush_plan=%0d bus_pending=%0b"},
+                      cpu_req_count, cpu_done_count, store_done_count, flush_done_count,
+                      fetch_count, writeback_count, wb_beat_count, ack_count,
+                      cpu_compare_count, wb_line_compare_count,
+                      model.pending.valid, model.bus_plan.size(), model.flush_plan.size(),
+                      actual_bus_pending),
+            UVM_LOW
+        )
     endfunction
 
 endclass

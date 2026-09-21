@@ -6,6 +6,9 @@ class dc_item extends uvm_sequence_item;
   rand dc_mask_t mask;
   rand int unsigned gap_cycles;
 
+  // Existing sequences retain zero extra idle cycles unless explicitly overridden.
+  constraint default_gap_c { soft gap_cycles == 0; }
+
   `uvm_object_utils_begin(dc_item)
     `uvm_field_enum(dc_op_e, op, UVM_DEFAULT)
     `uvm_field_int(addr,       UVM_HEX)

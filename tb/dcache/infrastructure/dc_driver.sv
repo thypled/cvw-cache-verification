@@ -71,6 +71,8 @@ class dc_driver extends uvm_driver #(dc_item);
 
             endcase
 
+            // Extra idle cycles after retirement; the BFM's safe setup is retained.
+            repeat (req.gap_cycles) @(negedge vif.clk);
             seq_item_port.item_done();
 
         end
