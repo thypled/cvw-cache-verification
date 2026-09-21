@@ -31,6 +31,18 @@ class dc_test extends uvm_test;
     void'($value$plusargs("DC_FIRST_DELAY=%d", env.mem_responder.first_delay));
     void'($value$plusargs("DC_BEAT_GAP=%d", env.mem_responder.beat_gap));
     void'($value$plusargs("DC_LAST_DELAY=%d", env.mem_responder.last_delay));
+  endfunction
+
+  function void start_of_simulation_phase(uvm_phase phase);
+    super.start_of_simulation_phase(phase);
+
+    // Derived tests may override fields after super.end_of_elaboration_phase().
+    // Sample once, after all end-of-elaboration configuration has finished.
+    env.cov.sample_delay_config(
+      env.mem_responder.first_delay,
+      env.mem_responder.beat_gap,
+      env.mem_responder.last_delay
+    );
 
     `uvm_info(
       "DC_TEST",

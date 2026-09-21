@@ -34,6 +34,17 @@ class dc_cov extends uvm_subscriber #(dc_event);
   int unsigned sample_flush_wb_count;
   dc_set_t sample_set;
 
+  typedef enum {
+    DC_DELAY_NONE,
+    DC_DELAY_FIRST_ONLY,
+    DC_DELAY_GAP_ONLY,
+    DC_DELAY_LAST_ONLY,
+    DC_DELAY_COMBINED,
+    DC_DELAY_OTHER
+  } dc_delay_profile_e;
+
+  dc_delay_profile_e sample_delay_profile;
+
   bit [7:0] single_lane_seen;
   bit       zero_seen;
   bit       full_seen;
@@ -126,6 +137,19 @@ class dc_cov extends uvm_subscriber #(dc_event);
     }
   endgroup
 
+  covergroup delay_cg;
+    option.per_instance = 1;
+
+    cp_delay_profile : coverpoint sample_delay_profile {
+      bins none       = {DC_DELAY_NONE};
+      bins first_only = {DC_DELAY_FIRST_ONLY};
+      bins gap_only   = {DC_DELAY_GAP_ONLY};
+      bins last_only  = {DC_DELAY_LAST_ONLY};
+      bins combined   = {DC_DELAY_COMBINED};
+      bins other      = {DC_DELAY_OTHER};
+    }
+  endgroup
+
   function new(string name = "dc_cov",
                uvm_component parent = null);
     super.new(name, parent);
@@ -135,6 +159,7 @@ class dc_cov extends uvm_subscriber #(dc_event);
     wb_beat_cg = new();
     flush_cg = new();
     set_cg = new();
+    delay_cg = new();
     active_flush_wb_count = 0;
     active_wb_valid  = 1'b0;
     active_wb_bus_id = 0;
@@ -153,6 +178,24 @@ class dc_cov extends uvm_subscriber #(dc_event);
     word3_seen       = 1'b0;
     word7_seen       = 1'b0;
     require_s1b02_bins = 1'b0;
+  endfunction
+
+  // Called once per run with final responder fields, not independently read plusargs.
+  function void sample_delay_config(
+      input int unsigned first_delay,
+      input int unsigned beat_gap,
+      input int unsigned last_delay
+  );
+    case ({(first_delay > 0), (beat_gap > 0), (last_delay > 0)})
+      3'b000: sample_delay_profile = DC_DELAY_NONE;
+      3'b100: sample_delay_profile = DC_DELAY_FIRST_ONLY;
+      3'b010: sample_delay_profile = DC_DELAY_GAP_ONLY;
+      3'b001: sample_delay_profile = DC_DELAY_LAST_ONLY;
+      3'b111: sample_delay_profile = DC_DELAY_COMBINED;
+      default: sample_delay_profile = DC_DELAY_OTHER;
+    endcase
+    // Configuration coverage makes no claim about observed service timing.
+    delay_cg.sample();
   endfunction
 
   function void write(dc_event ev);
