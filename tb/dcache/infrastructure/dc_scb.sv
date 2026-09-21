@@ -46,6 +46,8 @@ class dc_scb extends uvm_scoreboard;
         parameters defined.
         5. write function.
         6. check_phase. This part contains really massive if-else checks.
+
+        It is a real scoreboard, isn't it? It cares about counters.
     */
 
 
@@ -118,6 +120,14 @@ class dc_scb extends uvm_scoreboard;
                         )
                     )
             end
+
+            /*
+                For a CPU req, we need to check the operation type:
+                1. If it is a store operation, increase the counter.
+                2. If it is a flush operation, do the same.
+
+                Then we should dispatch the begin_op method of the model.
+            */
 
 
             DC_EV_BUS_FETCH: begin
@@ -204,6 +214,22 @@ class dc_scb extends uvm_scoreboard;
                     end
                 end
             end
+
+            /*
+                If it is a fetch operation:
+                1. Since this is an operation directly related to the bus, we
+                should first check if there is a pending operation, and we
+                should not, apparently, allow it when a new fetch operation
+                occurs while an unfinished operation is still there.
+                2. Then we set the actual_bus_pending to high, and do the
+                routine assignments.
+                3. An interesting check is about whether the CPU is pending the
+                bus with this operation. Think: should the model be at pending
+                state when a fetch operation happens? Yes! Why should we fetch
+                if the CPU never requests?
+                4. After that, we check whether the current event matches the
+                one in the bus_plan.
+            */
 
 
             DC_EV_BUS_WRITEBACK: begin
