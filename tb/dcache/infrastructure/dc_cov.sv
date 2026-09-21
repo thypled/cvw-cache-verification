@@ -19,6 +19,17 @@ class dc_cov extends uvm_subscriber #(dc_event);
   dc_op_e sample_op;
   dc_path_e sample_path;
 
+  typedef enum {
+    DC_WB_EVICTION,
+    DC_WB_FLUSH
+  } dc_wb_source_e;
+
+  bit active_wb_valid;
+  longint unsigned active_wb_bus_id;
+  dc_wb_source_e active_wb_source;
+  dc_wb_source_e sample_wb_source;
+  dc_beat_t sample_beat;
+
   bit [7:0] single_lane_seen;
   bit       zero_seen;
   bit       full_seen;
@@ -68,11 +79,38 @@ class dc_cov extends uvm_subscriber #(dc_event);
     op_x_path : cross cp_op, cp_path;
   endgroup
 
+  covergroup wb_cg;
+    option.per_instance = 1;
+
+    cp_wb_source : coverpoint sample_wb_source {
+      bins eviction = {DC_WB_EVICTION};
+      bins flush    = {DC_WB_FLUSH};
+    }
+  endgroup
+
+  covergroup wb_beat_cg;
+    option.per_instance = 1;
+
+    cp_wb_source : coverpoint sample_wb_source {
+      bins eviction = {DC_WB_EVICTION};
+      bins flush    = {DC_WB_FLUSH};
+    }
+    cp_beat : coverpoint sample_beat {
+      bins beat[] = {[0:NUM_BEATS-1]};
+    }
+    source_x_beat : cross cp_wb_source, cp_beat;
+  endgroup
+
   function new(string name = "dc_cov",
                uvm_component parent = null);
     super.new(name, parent);
     store_cg = new();
     path_cg = new();
+    wb_cg = new();
+    wb_beat_cg = new();
+    active_wb_valid  = 1'b0;
+    active_wb_bus_id = 0;
+    active_wb_source = DC_WB_EVICTION;
     active_valid     = 1'b0;
     active_op_id     = 0;
     active_op        = DC_OP_LOAD;
@@ -130,6 +168,7 @@ class dc_cov extends uvm_subscriber #(dc_event);
         active_op        = ev.op;
         active_saw_fetch = 1'b0;
         active_saw_wb    = 1'b0;
+        active_wb_valid  = 1'b0;
       end
 
       DC_EV_BUS_FETCH: begin
@@ -138,8 +177,43 @@ class dc_cov extends uvm_subscriber #(dc_event);
       end
 
       DC_EV_BUS_WRITEBACK: begin
-        if (active_valid && (ev.op_id == active_op_id))
+        if (active_valid && (ev.op_id == active_op_id)) begin
           active_saw_wb = 1'b1;
+          active_wb_valid = 1'b0;
+          case (active_op)
+            DC_OP_LOAD, DC_OP_STORE: begin
+              active_wb_source = DC_WB_EVICTION;
+              active_wb_valid = (ev.bus_id != 0);
+            end
+            DC_OP_FLUSH_ALL: begin
+              active_wb_source = DC_WB_FLUSH;
+              active_wb_valid = (ev.bus_id != 0);
+            end
+            default: begin
+            end
+          endcase
+          if (active_wb_valid) begin
+            active_wb_bus_id = ev.bus_id;
+            sample_wb_source = active_wb_source;
+            wb_cg.sample();
+          end
+        end
+      end
+
+      DC_EV_BUS_BEAT: begin
+        // Associate raw beat pulses with their observed WB, not a prediction.
+        if (active_valid && active_wb_valid &&
+            (ev.op_id == active_op_id) && (ev.bus_id == active_wb_bus_id)) begin
+          sample_wb_source = active_wb_source;
+          sample_beat = ev.beat_index;
+          wb_beat_cg.sample();
+        end
+      end
+
+      DC_EV_BUS_ACK: begin
+        if (active_wb_valid && (ev.op_id == active_op_id) &&
+            (ev.bus_id == active_wb_bus_id))
+          active_wb_valid = 1'b0;
       end
 
       DC_EV_CPU_COMPLETE: begin
@@ -157,6 +231,7 @@ class dc_cov extends uvm_subscriber #(dc_event);
             path_cg.sample();
           end
           active_valid = 1'b0;
+          active_wb_valid = 1'b0;
         end
       end
 
@@ -165,6 +240,8 @@ class dc_cov extends uvm_subscriber #(dc_event);
         active_op_id     = 0;
         active_saw_fetch = 1'b0;
         active_saw_wb    = 1'b0;
+        active_wb_valid  = 1'b0;
+        active_wb_bus_id = 0;
       end
 
       default: begin
