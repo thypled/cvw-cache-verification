@@ -41,6 +41,7 @@ class dc_scb extends uvm_scoreboard;
     bit inject_expected_byte;
     bit inject_drop_wb_beat;
     bit fault_injected;
+    string recent_events[$];
 
     bit scenario_done;
 
@@ -110,6 +111,14 @@ class dc_scb extends uvm_scoreboard;
 
 
     function void write(dc_event ev);
+
+        // Keep value snapshots, never mutable event handles, for failure diagnosis.
+        recent_events.push_back($sformatf(
+            "cycle=%0d kind=%0d op_id=%0d bus_id=%0d addr=%h set=%0d tag=%h word=%0d beat=%0d data=%h",
+            ev.cycle, ev.kind, ev.op_id, ev.bus_id, ev.addr, set_index(ev.addr),
+            tag_of(ev.addr), ev.addr[OFFSET_BITS-1:WORD_OFFSET_BITS], ev.beat_index, ev.data));
+        if (recent_events.size() > 16)
+            void'(recent_events.pop_front());
 
         if (inject_drop_wb_beat && !fault_injected &&
             (ev.kind == DC_EV_BUS_BEAT) && (ev.beat_index == 3)) begin
@@ -914,6 +923,8 @@ class dc_scb extends uvm_scoreboard;
     endfunction
 
     function void report_phase(uvm_phase phase);
+        uvm_report_server report_server;
+
         super.report_phase(phase);
         // Comparison counts record checks executed, including failed comparisons.
         `uvm_info(
@@ -929,6 +940,12 @@ class dc_scb extends uvm_scoreboard;
                       actual_bus_pending),
             UVM_LOW
         )
+        report_server = uvm_report_server::get_server();
+        if ((report_server.get_severity_count(UVM_ERROR) != 0) ||
+            (report_server.get_severity_count(UVM_FATAL) != 0)) begin
+            foreach (recent_events[i])
+                `uvm_info("DC_HISTORY", recent_events[i], UVM_LOW)
+        end
     endfunction
 
 endclass
