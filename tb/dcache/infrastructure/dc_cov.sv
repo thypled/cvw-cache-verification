@@ -30,6 +30,9 @@ class dc_cov extends uvm_subscriber #(dc_event);
   dc_wb_source_e sample_wb_source;
   dc_beat_t sample_beat;
 
+  int unsigned active_flush_wb_count;
+  int unsigned sample_flush_wb_count;
+
   bit [7:0] single_lane_seen;
   bit       zero_seen;
   bit       full_seen;
@@ -101,6 +104,16 @@ class dc_cov extends uvm_subscriber #(dc_event);
     source_x_beat : cross cp_wb_source, cp_beat;
   endgroup
 
+  covergroup flush_cg;
+    option.per_instance = 1;
+
+    cp_flush_wb_count : coverpoint sample_flush_wb_count {
+      bins zero  = {0};
+      bins one   = {1};
+      bins multi = {[2:$]};
+    }
+  endgroup
+
   function new(string name = "dc_cov",
                uvm_component parent = null);
     super.new(name, parent);
@@ -108,6 +121,8 @@ class dc_cov extends uvm_subscriber #(dc_event);
     path_cg = new();
     wb_cg = new();
     wb_beat_cg = new();
+    flush_cg = new();
+    active_flush_wb_count = 0;
     active_wb_valid  = 1'b0;
     active_wb_bus_id = 0;
     active_wb_source = DC_WB_EVICTION;
@@ -166,6 +181,7 @@ class dc_cov extends uvm_subscriber #(dc_event);
         active_valid     = (ev.op_id != 0);
         active_op_id     = ev.op_id;
         active_op        = ev.op;
+        active_flush_wb_count = 0;
         active_saw_fetch = 1'b0;
         active_saw_wb    = 1'b0;
         active_wb_valid  = 1'b0;
@@ -186,6 +202,7 @@ class dc_cov extends uvm_subscriber #(dc_event);
               active_wb_valid = (ev.bus_id != 0);
             end
             DC_OP_FLUSH_ALL: begin
+              active_flush_wb_count++;
               active_wb_source = DC_WB_FLUSH;
               active_wb_valid = (ev.bus_id != 0);
             end
@@ -230,12 +247,17 @@ class dc_cov extends uvm_subscriber #(dc_event);
             // WB_FETCH records both kinds; it does not validate their order.
             path_cg.sample();
           end
+          else if ((ev.op == active_op) && (active_op == DC_OP_FLUSH_ALL)) begin
+            sample_flush_wb_count = active_flush_wb_count;
+            flush_cg.sample();
+          end
           active_valid = 1'b0;
           active_wb_valid = 1'b0;
         end
       end
 
       DC_EV_RESET: begin
+        active_flush_wb_count = 0;
         active_valid     = 1'b0;
         active_op_id     = 0;
         active_saw_fetch = 1'b0;
