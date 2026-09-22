@@ -1,10 +1,13 @@
 # D-cache 1B 交接与验收清单
 
-更新：2026-09-21。源码盘点基准：`59d84b0`。
+更新：2026-09-22。**状态：S1B 已验收，待完成 S2 的统一入口、证据整理与复现签收。**
 
-**状态：当前已确认的功能路径及 06A～06E 已实现并做静态复核，尚未完成当前版本的 EDA 验收。**
-本轮没有编译、展开、仿真、覆盖率合并或波形 debug；不能据此宣称 1B PASS。
-06E 经用户单独确认，仅补两个默认关闭的最小故障注入入口，未运行它们。
+依据 [DEBUG_LOG.md](DEBUG_LOG.md) 的 `1B completion regression — 2026-09-22`：
+VCS18 新建工作库编译/展开成功；36 次正常运行全部 RC=0、UVM_ERROR/FATAL=0、assertion failures=0，
+事务/比较计数匹配且 pending/plan 清零；两个 06E 负例均由指定 checker 检出。
+正常覆盖合并 36 runs，ASSERT=100%、GROUP=89.88%，关键 cover property 5/5 命中。
+验收仅对应日志记录的源快照与 manifest（`19debf9` 基线加当时注释），不自动覆盖后续修改。
+本次只更新文档，没有新增 EDA 运行。S2 剩余 4 个工作包见 [验证计划](../../Dcache验证平台建议.md) 第 9 节。
 
 ## 入口与范围
 
@@ -35,7 +38,7 @@
 
 ## 正常场景及期望计数
 
-以下全部是源码推导的期望值，**不是本轮仿真结果**。CPU 列同时适用于 request/complete。
+以下为场景期望值，已由 2026-09-22 正常回归逐 run 核对匹配。CPU 列同时适用于 request/complete。
 
 | 阶段 | UVM_TESTNAME | CPU | STORE | FLUSH | FETCH | WB | WB beat | ACK | LOAD 比较 | WB 整行比较 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -60,7 +63,7 @@ LOAD/STORE watchdog 为 64 周期，FLUSH 为 8192，序列结束后的 drain �
 增大自定义延迟前须一并评估断言和 operation watchdog 的预算。
 
 最小 EDA 矩阵：8 个基准场景，加 B03/B04B/B04C 各自的 4 个非零等待变体，共 20 个场景配置。
-seed 由 EDA 运行记录明确填写；本轮没有为这些配置生成执行结果。
+已完成基准 seeds 1–3 共 24 runs，延迟变体 seed 1 共 12 runs，总计 36 runs；详见 DEBUG_LOG。
 
 功能覆盖见 [1B06_D.md](1B06_D.md)：原 STORE mask/word、CPU path、WB source×beat、
 FLUSH zero/one/multi、代表 set、delay profile。delay 在 start-of-simulation 采样最终 responder 配置。
@@ -70,7 +73,7 @@ SVA 的 `cover_bus_request`、`cover_cpu_stall`、`cover_wb_service`、
 `cover_ack_with_wb_beat`、`cover_bus_ack` 记录关键检查是否被触发。
 尾延迟 run 的最后 beat 不必和 ACK 同拍；该 cover 可由 baseline 覆盖。
 
-## 待 EDA 完成的验收
+## 已完成的 EDA 验收与后续复现门禁
 
 仅允许 VCS/Verdi `O-2018.09-SP2`，VCS 根目录固定为：
 
@@ -79,7 +82,7 @@ SVA 的 `cover_bus_request`、`cover_cpu_stall`、`cover_wb_service`、
 ```
 
 由既有 EDA 流程使用该目录下的绝对工具路径，运行前检查 `vlogan -ID`、`vcs -ID`。
-`vlogan/vcs/simv/urg` 均设置 `VCS_USE_MALLOC=1`，清除 `VCS_ARCH_OVERRIDE`；
+`vlogan/vcs/simv/urg` 均设置 `VCS_USE_MALLOC=1`，清除 `VCS_ARCH_OVERRIDE`，设置 `VCS_TARGET_ARCH=linux64`；
 沿用 VCS18 的私有 work library、`synopsys_sim.setup`、UVM DPI 及分阶段编译/展开适配。
 
 - 当前完整 source revision 的 compile/elaboration 成功。
@@ -92,8 +95,8 @@ SVA 的 `cover_bus_request`、`cover_cpu_stall`、`cover_wb_service`、
 
 每个运行至少记录：`test, source_revision, seed, first_delay, beat_gap, last_delay,
 process_rc, UVM_ERROR, UVM_FATAL, assertion_failures, DC_SUMMARY, log_path, coverage_path`。
-历史 [DEBUG_LOG.md](DEBUG_LOG.md) 的 PASS 只适用于其对应历史构建，不能替代本轮验证；
-本轮不新增任何运行 PASS 声明，也不合并工作区中尚未提交的历史日志修改。
+[DEBUG_LOG.md](DEBUG_LOG.md) 的 2026-09-22 记录提供本次 S1B 验收证据和 guest 产物路径。
+既有 PASS 只适用于对应源快照；S2 应固化 manifest、逐 run 结果与报告索引，不能仅按最新 HEAD 追认。
 
 ## 06E：两个独立的 expected-fail 入口
 
@@ -113,14 +116,14 @@ process_rc, UVM_ERROR, UVM_FATAL, assertion_failures, DC_SUMMARY, log_path, cove
 应核对预定 `DC_SCB` 错误文本、op/bus 归属和注入日志，不依赖进程返回码单独判断
 （UVM_ERROR 不保证进程非零退出）。记录 `injected_fault/expected_checker/observed_checker`。
 负例的错误日志及 coverage 与正常回归分开存放，不纳入正常零错误结果或覆盖率合并。
-以上两项均只完成实现和静态推导，尚无稳定检出证据。
+两项已于 2026-09-22 独立运行并检出：expected_byte 为 1 个 UVM_ERROR，drop_wb_beat 为 7 个 UVM_ERROR，均无 UVM_FATAL；二者 RC 均为 0，已按预定诊断验收。
 
 ## 与早期建议的差异和仍未完成的项目
 
 本清单以随后逐步确认的 04/05/06A～D spec 为准，避免把 2026-09-07 建议中的全部扩展
 误写为已经实现：
 
-- 06E 两个最小故障注入入口已实现，仍缺各自独立运行的预期失败检出证据。
+- 06E 两个最小故障注入入口已实现且检出通过，负例日志/VDB 与正常回归隔离。
 - COV 按后续 06D 明确采用 raw event history，没有增加 Model 结果端口、way 覆盖或大 cross。
 - 没有为每个 STORE 场景追加清理 flush；保留已确认的配方和计数。结束核对针对外部 memory，
   不要求所有 resident dirty line 清零；B05 独立检查实际 flush 语义。
@@ -128,7 +131,7 @@ process_rc, UVM_ERROR, UVM_FATAL, assertion_failures, DC_SUMMARY, log_path, cove
   不把它们表述为相邻 E/M 发射已实现。
 - S2 的统一 runner/结果组织，以及 S3/S4 的相邻 E/M、外部 Stall、CMO 和在途取消不在本轮扩展。
 
-因此“收尾实现已提交”不等于“原始建议逐项全部完成”，更不等于“1B 动态验收通过”。
+S1B 已按后续确认的范围完成动态验收；早期建议中的扩展不因此视为已实现。S2 尚需工程整理与统一入口复现，S3～S5 负责后续功能及覆盖扩展。
 
 ## 活动源码盘点
 

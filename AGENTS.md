@@ -98,10 +98,10 @@ https://github.com/thypled/cvw-cache-verification.git
 ## 当前阶段提示
 
 当前已确认的 LOAD/STORE、dirty eviction/refetch、FLUSH_ALL 以及 06A～06E 已有实现。
-当前版本尚未完成 EDA 动态验收，不能沿用历史构建的 PASS 宣称 1B 完成。
+S1B 已完成 2026-09-22 VCS18 动态验收：36 个正常 runs 通过、2 个 checker 负例按预期检出。证据与源快照 manifest 见 `tb/dcache/DEBUG_LOG.md`；不得将该 PASS 自动套用到后续修改。当前进入 S2 工程整理，剩余工作见 `Dcache验证平台建议.md` 第 9 节。
 
 - 活动入口、计数期望、剩余差异与交接要求见 [tb/dcache/README.md](tb/dcache/README.md)。
 - 固定等待和 drain 见 [1B06_AB.md](tb/dcache/1B06_AB.md)，功能覆盖见 [1B06_D.md](tb/dcache/1B06_D.md)。
 - `gap_cycles` 默认 0；已有场景保持串行安全调度。相邻 E/M、Stall 和 CMO 不在当前范围。
-- 06E 经用户确认补齐两个默认关闭的最小注入入口，本轮仅静态审阅，检出结果仍待 EDA 验收。
+- 06E 两个默认关闭的最小注入入口已分别检出通过；正常/负例的日志和 coverage 必须保持隔离。
 - 后续修改继续遵循上述分层、ownership 和 VCS18 规则，并保持独立提交。
