@@ -173,7 +173,7 @@ S1A 保留现有八拍 refill 检查；S1B 补齐 64×4 的 shadow cache、每 s
 2. 下一阶段再给出匹配的 `PAdr/CacheRW/ByteMask/WriteData`；维护一个 pending 请求及本地递增 ID。
 3. 在保持 M 阶段期间稳定当前请求。只在已经完成地址准备、未被 kill、允许流水前进且 cache 不再阻塞时产生一次 `op_done`。
 4. miss 结束时的读结果必须在合法完成采样点取得；不能一直等 `CacheCommitted=0` 后才任意取数，因为 ADDRESS_SETUP 仍选择 `FetchBuffer`。
-5. retire 后撤销请求。S1A 保留现有安全调度；S1B 补齐 E/M 两个槽及 `gap_cycles` 调度入口，基础用例将下一 E 槽置空并插入安全空拍，S3/S4 再启用相邻发射路径，不改引脚或 monitor 事件格式。
+5. retire 后撤销请求。已验收 S1B 保留串行安全调度与 `gap_cycles`，未实现显式 E/M 双槽；S3 按独立建议新增 E 预备/M 当前事务及相邻完成采样，保持 raw event 与预测分离。
 
 推荐统一使用 negedge 驱动、posedge 的 clocking input `#1step` 采样。明确采的是本边沿之前的输出，不把 NBA 后值与边沿前值混着使用；需要观察寄存器更新的 SVA 使用下一采样边沿关系。
 
@@ -565,6 +565,8 @@ S1B 输入条件已满足，直接复用完整 Model/PLRU、六类基础闭环�
 
 ### S3：增加设计历史缺陷触发场景
 
+独立实施建议见 [S3 阶段建议](Dcache验证平台S3阶段建议.md)，包括 E/M 调度与采样、H1/H2 配方、局部 checker、16 个建议正常配置、隔离 mutation 和阶段退出条件；目前为规划，尚未执行 S3。
+
 不增加配置、不更换 Model。复用 S1B 已完成的同 set 第 5 条冲突行、有效/无效 way 分配和基础替换检查；新增相邻操作、外部 Stall 和 E/M 地址错开的历史触发配方，扩展 dirty forwarding 与 PLRU 的 SVA/COV。
 
 优先落实后文 H1/H2：先数据正确，再替换与保持窗口正确。H1 的相邻 dirty 旁路用 SVA 直接检查，写回再做最终数据检查；不要为了让旧的一路配方立即逐出 A 而改回 1-way。不得把内部 VictimWay 读出来作为 Model 的选择结果。
@@ -607,7 +609,7 @@ H1～H5 为主线设计课题；H6/H7 为集成边界参考。本次不以“Git
 
 - 历史证据：[3137fd7db，2024-11-11](https://github.com/openhwgroup/cvw/commit/3137fd7db207472d09ff44bf455f43c831d10a61)。修复增加独立 LRU 地址选择，将 Stall 纳入选择条件。
 - 最小配方：4-way 填满 set S，建立确定的 PLRU 历史；M 阶段保持 S，E 阶段预备另一个 set T；施加合法 Stall 后释放，再向 S/T 分别制造替换。
-- 新增内容：两阶段地址错开的 Stall 配方与断言/覆盖；复用已有 E/M 控制和独立 tree-PLRU，不重做 driver。
+- 新增内容：两阶段地址错开的 Stall 配方与断言/覆盖；补齐当前缺少的 E 预备/M 调度，复用独立 tree-PLRU，保留 driver 的 legacy 行为。
 - 检查：受影响 set 的下一 victim 与独立预测一致，未访问 set 的历史不被污染；不要要求每个 Stall 周期整个 LRU 模块完全静止。
 - COV：Stall×E/M 同/异 set；替换 victim 的所有 way。
 - 本地状态：`AdrSelMuxSelLRU` 已包含 Stall。
@@ -769,3 +771,5 @@ seed 数是调试/回归起点，不是正确性证明；每个随机失败保�
 2026-09-22：依据 DEBUG_LOG 更新 S1B 已验收状态，将 S2 明确为 4 个收尾工作包；修正显式 E/M 双槽的阶段归属。本次仅更新文档，未重新运行 EDA。
 
 2026-09-22（S2 完成）：统一 runner、自动判定/索引、环境复核及新目录复现全部验收通过；补齐 SV01 双边轨迹，阶段转入 S3。详见 `tb/dcache/S2_ACCEPTANCE.md`。
+
+2026-09-22（S3 规划）：新增独立 `Dcache验证平台S3阶段建议.md`；核对 H1/H2 历史修复及本地实现，明确相邻采样、事件排序、定向矩阵和隔离突变验收。本次仅更新文档，未执行 S3。
