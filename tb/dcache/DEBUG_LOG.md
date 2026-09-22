@@ -92,3 +92,113 @@ Remote build and run logs are retained under:
 ```text
 /home/vcs/projects/cache_extracted_vcs18_codex/out/
 ```
+
+## 1B completion regression — 2026-09-22
+
+The completed 1B source was rebuilt from a fresh private work library and run
+in the `VCS-CentOS7` VMware guest. The repository base was
+`19debf9ffedb77723c38b91b542d0ab2f07fed77`; the simulated guest snapshot also
+included the then-current uncommitted testbench comments, and its combined
+`src/` plus `tb/dcache/` source-manifest SHA-256 (excluding this log) was
+`ccf2c27b4798312359e9064df6dce737d95dcce7f08a215c9406f752da32b487`.
+
+Both version gates reported `VCS O-2018.09-SP2_Full64`. `VCS_USE_MALLOC=1`
+and `VCS_TARGET_ARCH=linux64` were set, `VCS_ARCH_OVERRIDE` was unset, and the
+build used a private `synopsys_sim.setup`, work library, and the VCS18 UVM DPI.
+UVM compilation, design compilation, and elaboration all returned zero.
+
+Build and run directory:
+
+```text
+/home/vcs/projects/cache_extracted_vcs18_20260922/out/vcs18_1b_20260922_001
+```
+
+### Normal regression
+
+The final normal regression contains 36 runs: all eight tests at baseline for
+seeds 1, 2, and 3 (24 runs), plus the four fixed delay profiles for B03, B04B,
+and B04C at seed 1 (12 runs).
+
+| Scope | Tests / profiles | Seeds | Runs | Process RC | UVM_ERROR / UVM_FATAL | Assertion failures | Result |
+|---|---|---:|---:|---:|---:|---:|---|
+| Baseline | `dc_test`, `dc_s1b_test`, `dc_s1b02_test`, `dc_s1b03_test`, `dc_s1b04a_test`, `dc_s1b04b_test`, `dc_s1b04c_test`, `dc_s1b05_test` | 1–3 | 24 | all 0 | all 0 / 0 | 0 | Pass |
+| Delay | B03, B04B, B04C × `first2`, `gap1`, `last2`, `combined212` | 1 | 12 | all 0 | all 0 / 0 | 0 | Pass |
+
+An independent post-run checker parsed the real `DC_SUMMARY` line from every
+normal log. All observed CPU request/completion, STORE, FLUSH, FETCH, WB, beat,
+ACK, CPU comparison, and WB-line comparison counts matched the table in
+`tb/dcache/README.md`; `cpu_pending`, `bus_plan`, `flush_plan`, and
+`bus_pending` were zero in all 36 runs. Its final result was:
+
+```text
+VERIFY_PASS normal=36 negative=2 counts=matched pending=zero
+```
+
+The per-run details are retained in `regression.tsv`, with one normal log and
+one coverage database per run under `log/normal/` and `cov/normal/`.
+
+### 06E expected-fail evidence
+
+The two negative runs used separate logs and coverage databases and were not
+included in the normal pass count or normal coverage merge.
+
+| Test | Fault | RC | UVM_ERROR / UVM_FATAL | Required checker evidence | Result |
+|---|---|---:|---:|---|---|
+| `dc_test` | `expected_byte` | 0 | 1 / 0 | `DC_INJECT` followed by the intended `DC_SCB Load mismatch` at `0x48` | Detected as expected |
+| `dc_s1b04b_test` | `drop_wb_beat` | 0 | 7 / 0 | beat-3 injection followed by beat-order, 7-vs-8 count, and WB-line mismatch diagnostics | Detected as expected |
+
+The zero process return codes are expected UVM behavior and were not used to
+judge these negative tests; the exact injection and checker messages were
+verified instead.
+
+### Coverage result
+
+Coverage was enabled at elaboration and for every simulation. Each run wrote a
+separate test database. The final VCS18 URG merge combined the elaboration
+design database with all 36 normal test databases and completed with RC 0 and
+no URG error diagnostics. Negative databases remained separate.
+
+Final merged database and report:
+
+```text
+/home/vcs/projects/cache_extracted_vcs18_20260922/out/vcs18_1b_20260922_001/cov/merged_normal_final.vdb
+/home/vcs/projects/cache_extracted_vcs18_20260922/out/vcs18_1b_20260922_001/cov/report_normal_final
+```
+
+| Metric | Result |
+|---|---:|
+| Tests merged | 36 |
+| Total coverage score | 82.16% |
+| Line / condition / toggle / FSM / branch | 78.40% / 88.99% / 82.90% / 61.11% / 73.84% |
+| Assertion metric | 100.00% |
+| Functional group score | 89.88% |
+| Required cover properties | 5 / 5 matched |
+
+`store_cg`, `wb_cg`, `wb_beat_cg`, and `set_cg` reached 100%. `delay_cg`
+reached 83.33%, with only the deliberately out-of-matrix `other` profile
+uncovered. `flush_cg` reached 66.67% because the documented observational
+one-WB flush bin is not an acceptance gate. `path_cg` reached 79.17%; its
+uncovered operation/path cross combinations are likewise documented as
+observations rather than scenario requirements in `1B06_D.md`.
+
+### Debug incidents and bug outcome
+
+No RTL, UVM testbench, reference-model, scoreboard, sequence, assertion, or
+coverage-model defect was found, so this run made no SystemVerilog behavior
+change.
+
+Two flow/infrastructure incidents were resolved and are not classified as TB
+bugs:
+
+1. After the VM resumed, the first elaboration attempt could not contact the
+   local license server. The existing `lmgrd`/`snpslmd` service was started
+   from `/home/vcs/synopsys_apps/scl/2021.03/Synopsys.dat`, after which the same
+   fresh build elaborated successfully.
+2. The first URG command supplied only per-run test databases. VCS18 returned
+   RC 0 but logged `Design Not Loaded Yet`; that report was rejected. The valid
+   merge supplied `cov/elab.vdb` together with all normal run databases and
+   produced the 36-test report above with zero URG errors.
+
+VCS18 also warns that `-cm` is not a `vlogan` option; coverage instrumentation
+was correctly applied at `vcs` elaboration and `simv` runtime. This warning did
+not remove or invalidate the collected coverage.
