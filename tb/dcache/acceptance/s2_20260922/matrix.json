@@ -1,0 +1,458 @@
+[
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 1,
+    "test": "dc_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 2,
+    "test": "dc_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 3,
+    "test": "dc_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 1,
+    "test": "dc_s1b_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 2,
+    "test": "dc_s1b_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 3,
+    "test": "dc_s1b_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 1,
+    "test": "dc_s1b02_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 2,
+    "test": "dc_s1b02_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 3,
+    "test": "dc_s1b02_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 1,
+    "test": "dc_s1b03_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 2,
+    "test": "dc_s1b03_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 3,
+    "test": "dc_s1b03_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 1,
+    "test": "dc_s1b04a_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 2,
+    "test": "dc_s1b04a_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 3,
+    "test": "dc_s1b04a_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 1,
+    "test": "dc_s1b04b_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 2,
+    "test": "dc_s1b04b_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 3,
+    "test": "dc_s1b04b_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 1,
+    "test": "dc_s1b04c_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 2,
+    "test": "dc_s1b04c_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 3,
+    "test": "dc_s1b04c_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 1,
+    "test": "dc_s1b05_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 2,
+    "test": "dc_s1b05_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "baseline",
+    "seed": 3,
+    "test": "dc_s1b05_test"
+  },
+  {
+    "delays": [
+      2,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "first2",
+    "seed": 1,
+    "test": "dc_s1b03_test"
+  },
+  {
+    "delays": [
+      0,
+      1,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "gap1",
+    "seed": 1,
+    "test": "dc_s1b03_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      2
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "last2",
+    "seed": 1,
+    "test": "dc_s1b03_test"
+  },
+  {
+    "delays": [
+      2,
+      1,
+      2
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "combined212",
+    "seed": 1,
+    "test": "dc_s1b03_test"
+  },
+  {
+    "delays": [
+      2,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "first2",
+    "seed": 1,
+    "test": "dc_s1b04b_test"
+  },
+  {
+    "delays": [
+      0,
+      1,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "gap1",
+    "seed": 1,
+    "test": "dc_s1b04b_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      2
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "last2",
+    "seed": 1,
+    "test": "dc_s1b04b_test"
+  },
+  {
+    "delays": [
+      2,
+      1,
+      2
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "combined212",
+    "seed": 1,
+    "test": "dc_s1b04b_test"
+  },
+  {
+    "delays": [
+      2,
+      0,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "first2",
+    "seed": 1,
+    "test": "dc_s1b04c_test"
+  },
+  {
+    "delays": [
+      0,
+      1,
+      0
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "gap1",
+    "seed": 1,
+    "test": "dc_s1b04c_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      2
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "last2",
+    "seed": 1,
+    "test": "dc_s1b04c_test"
+  },
+  {
+    "delays": [
+      2,
+      1,
+      2
+    ],
+    "fault": null,
+    "kind": "normal",
+    "profile": "combined212",
+    "seed": 1,
+    "test": "dc_s1b04c_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": "expected_byte",
+    "kind": "negative",
+    "profile": "baseline",
+    "seed": 1,
+    "test": "dc_test"
+  },
+  {
+    "delays": [
+      0,
+      0,
+      0
+    ],
+    "fault": "drop_wb_beat",
+    "kind": "negative",
+    "profile": "baseline",
+    "seed": 1,
+    "test": "dc_s1b04b_test"
+  }
+]

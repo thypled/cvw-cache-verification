@@ -1,0 +1,73 @@
+Assertions
+
+
+Assertions by Category
+           ASSERT PROPERTIES SEQUENCES
+Total          13          5         0
+Category 0     13          5         0
+
+-------------------------------------------------------------------------------
+
+Assertions by Severity
+           ASSERT PROPERTIES SEQUENCES
+Total          13          5         0
+Severity 0     13          5         0
+
+-------------------------------------------------------------------------------
+
+Summary for Assertions
+                 NUMBER PERCENT
+Total Number         13  100.00
+Uncovered             2   15.38
+Success              11   84.62
+Failure               0    0.00
+Incomplete            0    0.00
+Without Attempts      2   15.38
+
+-------------------------------------------------------------------------------
+
+Summary for Cover Properties
+             NUMBER PERCENT
+Total Number      5  100.00
+Uncovered         0    0.00
+Matches           5  100.00
+
+-------------------------------------------------------------------------------
+
+Detail Report for Assertions
+
+Assertions Uncovered:
+                       ASSERTIONS                       CATEGORY SEVERITY ATTEMPTS REAL SUCCESSES FAILURES INCOMPLETE
+uvm_pkg.\uvm_reg_map::do_read .unnamed$$_0.unnamed$$_1         0        0        0              0        0          0
+uvm_pkg.\uvm_reg_map::do_write .unnamed$$_0.unnamed$$_1        0        0        0              0        0          0
+
+Assertions Success:
+                          ASSERTIONS                          CATEGORY SEVERITY ATTEMPTS REAL SUCCESSES FAILURES INCOMPLETE
+dc_top.sva.assert_ack_is_one_cycle                                   0        0     4803            165        0          0
+dc_top.sva.assert_ack_with_beat_only_on_last                         0        0     4803             19        0          0
+dc_top.sva.assert_bus_address_64b_aligned                            0        0     4803           1820        0          0
+dc_top.sva.assert_bus_address_known_and_aligned                      0        0     4803           1971        0          0
+dc_top.sva.assert_bus_eventually_ack                                 0        0     4803           1806        0          0
+dc_top.sva.assert_bus_request_stable_until_ack                       0        0     4803           1806        0          0
+dc_top.sva.assert_cache_bus_rw_no_x                                  0        0     4803           4695        0          0
+dc_top.sva.assert_cache_bus_rw_onehot0                               0        0     4803           4695        0          0
+dc_top.sva.assert_cpu_fields_held_while_stalled                      0        0     4803           2032        0          0
+dc_top.sva.assert_wb_beat_known                                      0        0     4803            184        0          0
+uvm_pkg.\uvm_component_name_check_visitor::visit .unnamed$$_0        0        0     1008           1008        0          0
+
+Assertions Without Attempts:
+                       ASSERTIONS                       CATEGORY SEVERITY ATTEMPTS REAL SUCCESSES FAILURES INCOMPLETE
+uvm_pkg.\uvm_reg_map::do_read .unnamed$$_0.unnamed$$_1         0        0        0              0        0          0
+uvm_pkg.\uvm_reg_map::do_write .unnamed$$_0.unnamed$$_1        0        0        0              0        0          0
+
+-------------------------------------------------------------------------------
+
+Detail Report for Cover Properties
+
+Cover Properties Matches:
+         COVER PROPERTIES         CATEGORY SEVERITY ATTEMPTS MATCHES INCOMPLETE
+dc_top.sva.cover_ack_with_wb_beat        0        0     4803      19          0
+dc_top.sva.cover_bus_ack                 0        0     4803     165          0
+dc_top.sva.cover_bus_request             0        0     4803    1806          0
+dc_top.sva.cover_cpu_stall               0        0     4803    2032          0
+dc_top.sva.cover_wb_service              0        0     4803     184          0

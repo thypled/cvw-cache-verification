@@ -1,0 +1,25 @@
+{
+  "covers": {
+    "cover_ack_with_wb_beat": 19,
+    "cover_bus_ack": 165,
+    "cover_bus_request": 1806,
+    "cover_cpu_stall": 2032,
+    "cover_wb_service": 184
+  },
+  "database": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/merged_normal.vdb",
+  "failures": [],
+  "metrics": {
+    "assert": 100.0,
+    "branch": 73.84,
+    "cond": 88.99,
+    "fsm": 61.11,
+    "group": 89.88,
+    "line": 78.4,
+    "score": 82.16,
+    "toggle": 82.9
+  },
+  "passed": true,
+  "process_rc": 0,
+  "report": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/report_normal",
+  "tests": 36
+}

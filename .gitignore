@@ -3,3 +3,7 @@
 tb/exercises/**/.verilator_build/
 tb/exercises/**/.verilator_lint/
 tb/exercises/**/.verilator/
+
+/out/
+/scripts/dcache/__pycache__/
+/scripts/dcache/*.pyc

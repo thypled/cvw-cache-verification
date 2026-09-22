@@ -1,0 +1,32 @@
+Dashboard
+
+Date: Tue Sep 22 21:06:08 2026
+
+User: vcs
+
+Version: O-2018.09-SP2
+Command line: urg -full64 -dir /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/elab.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_test_baseline_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_test_baseline_seed2.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_test_baseline_seed3.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b_test_baseline_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b_test_baseline_seed2.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b_test_baseline_seed3.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b02_test_baseline_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b02_test_baseline_seed2.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b02_test_baseline_seed3.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_baseline_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_baseline_seed2.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_baseline_seed3.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04a_test_baseline_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04a_test_baseline_seed2.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04a_test_baseline_seed3.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_baseline_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_baseline_seed2.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_baseline_seed3.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_baseline_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_baseline_seed2.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_baseline_seed3.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b05_test_baseline_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b05_test_baseline_seed2.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b05_test_baseline_seed3.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_first2_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_gap1_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_last2_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_combined212_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_first2_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_gap1_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_last2_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_combined212_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_first2_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_gap1_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_last2_seed1.vdb /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_combined212_seed1.vdb -dbname /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/merged_normal -report /home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/report_normal -format both
+Number of tests: 36
+
+-------------------------------------------------------------------------------
+Total Coverage Summary
+SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT GROUP
+ 82.16  78.40  88.99  82.90  61.11  73.84 100.00  89.88
+
+
+-------------------------------------------------------------------------------
+Hierarchical coverage data for top-level instances
+SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT NAME
+ 80.87  78.40  88.99  82.90  61.11  73.84 100.00 dc_top
+
+
+-------------------------------------------------------------------------------
+Total Module Definition Coverage Summary
+SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT
+ 84.08  87.00 100.00  87.71  61.11  79.75  88.89
+
+
+-------------------------------------------------------------------------------
+Total Groups Coverage Summary
+SCORE  INST SCORE WEIGHT
+ 89.88  89.88     1

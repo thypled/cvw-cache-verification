@@ -1,0 +1,42 @@
+{
+  "coverage": {
+    "covers": {
+      "cover_ack_with_wb_beat": 19,
+      "cover_bus_ack": 165,
+      "cover_bus_request": 1806,
+      "cover_cpu_stall": 2032,
+      "cover_wb_service": 184
+    },
+    "database": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/merged_normal.vdb",
+    "failures": [],
+    "metrics": {
+      "assert": 100.0,
+      "branch": 73.84,
+      "cond": 88.99,
+      "fsm": 61.11,
+      "group": 89.88,
+      "line": 78.4,
+      "score": 82.16,
+      "toggle": 82.9
+    },
+    "passed": true,
+    "process_rc": 0,
+    "report": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/report_normal",
+    "tests": 36
+  },
+  "equivalence": {
+    "passed": true,
+    "records": 6,
+    "scope": "SV01 only, two explicit loads at 0x48, fixed delays (0,0,0), cycle relative to first request",
+    "sv_trace": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/equivalence/sv.trace",
+    "uvm_trace": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/equivalence/uvm.trace"
+  },
+  "finished_utc": "2026-09-22T13:09:47Z",
+  "negative": 2,
+  "normal": 36,
+  "passed": true,
+  "source_commit": "1c655ae1aa9e25110d3e13e3dec1da641085a4bd",
+  "source_sha256": "496d0c0b4cee02b0b283a96585d805f67a583d0cd555847506b85d3dbfc36c43",
+  "started_utc": "2026-09-22T12:48:15Z",
+  "suite": "acceptance"
+}

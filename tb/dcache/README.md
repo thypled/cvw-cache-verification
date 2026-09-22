@@ -1,13 +1,14 @@
 # D-cache 1B 交接与验收清单
 
-更新：2026-09-22。**状态：S1B 已验收，待完成 S2 的统一入口、证据整理与复现签收。**
+更新：2026-09-22。**状态：S1B、S2 均已验收；下一阶段为 S3 bug 复现。**
 
 依据 [DEBUG_LOG.md](DEBUG_LOG.md) 的 `1B completion regression — 2026-09-22`：
 VCS18 新建工作库编译/展开成功；36 次正常运行全部 RC=0、UVM_ERROR/FATAL=0、assertion failures=0，
 事务/比较计数匹配且 pending/plan 清零；两个 06E 负例均由指定 checker 检出。
 正常覆盖合并 36 runs，ASSERT=100%、GROUP=89.88%，关键 cover property 5/5 命中。
 验收仅对应日志记录的源快照与 manifest（`19debf9` 基线加当时注释），不自动覆盖后续修改。
-本次只更新文档，没有新增 EDA 运行。S2 剩余 4 个工作包见 [验证计划](../../Dcache验证平台建议.md) 第 9 节。
+S2 已用入库统一入口复现 36 正例＋2 负例，并补齐 SV01 双边轨迹证据；
+结果与产物索引见 [S2 验收记录](S2_ACCEPTANCE.md)。S2 剩余工作为 0。
 
 ## 入口与范围
 
@@ -17,6 +18,8 @@ VCS18 新建工作库编译/展开成功；36 次正常运行全部 RC=0、UVM_E
 - Model 的 `expected_mem` 与 responder 的 `backing_mem` 独立维护。
 - monitor 只发布 raw event；SCB 检查事务和数据，COV 记录出现过的路径。
 - 当前仅支持单 CPU operation、单 bus transaction 在途，以及测试开始时 reset。
+- 活动 UVM/VCS18 统一入口：`python scripts/dcache/run.py --suite acceptance --out out/<新目录>`。
+  使用与复跑说明见 [runner 文档](../../scripts/dcache/README.md)，环境复核见 [S2 验收记录](S2_ACCEPTANCE.md)。
 - `scripts/run_cache_tb.ps1` 是历史教学 TB 入口，不是本 UVM/VCS18 流程。
 
 ## 本轮补齐的收尾项
@@ -129,11 +132,14 @@ process_rc, UVM_ERROR, UVM_FATAL, assertion_failures, DC_SUMMARY, log_path, cove
   不要求所有 resident dirty line 清零；B05 独立检查实际 flush 语义。
 - 未引入早期建议中的显式 E/M 双槽记录；按后续阶段边界保留串行地址准备/额外 gap 入口，
   不把它们表述为相邻 E/M 发射已实现。
-- S2 的统一 runner/结果组织，以及 S3/S4 的相邻 E/M、外部 Stall、CMO 和在途取消不在本轮扩展。
+- S2 的统一 runner/结果组织及复现验收已完成；相邻 E/M、外部 Stall、CMO 和在途取消仍归 S3/S4。
 
-S1B 已按后续确认的范围完成动态验收；早期建议中的扩展不因此视为已实现。S2 尚需工程整理与统一入口复现，S3～S5 负责后续功能及覆盖扩展。
+S1B 已按后续确认的范围完成动态验收；早期建议中的扩展不因此视为已实现。S2 已完成工程整理与统一入口复现，S3～S5 负责后续功能及覆盖扩展。
 
 ## 活动源码盘点
+
+S2 验收快照的最新逐文件统计见 [active_sources.tsv](acceptance/s2_20260922/active_sources.tsv)：
+32 个活动 SV 文件、4014 行。以下保留为 `59d84b0` 历史盘点。
 
 `59d84b0` 的 `tb/dcache` 下共有 32 个 `.sv`，均由 `files.f` 直接或经 package include 引入。
 共 3974 物理行（包含注释/空行，末行无换行也计一行），不含 DUT、UVM 库、历史教学 TB；

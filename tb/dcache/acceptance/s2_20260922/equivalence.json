@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "records": 6,
+  "scope": "SV01 only, two explicit loads at 0x48, fixed delays (0,0,0), cycle relative to first request",
+  "sv_trace": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/equivalence/sv.trace",
+  "uvm_trace": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/equivalence/uvm.trace"
+}

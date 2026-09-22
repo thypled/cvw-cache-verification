@@ -202,3 +202,69 @@ bugs:
 VCS18 also warns that `-cm` is not a `vlogan` option; coverage instrumentation
 was correctly applied at `vcs` elaboration and `simv` runtime. This warning did
 not remove or invalidate the collected coverage.
+
+
+## S2 reproducible-flow acceptance — 2026-09-22
+
+S2-01 through S2-04 are complete. The repository entry point is
+`python scripts/dcache/run.py --suite acceptance --out out/<new-directory>`.
+The runner pins the VCS18 absolute path, checks both version IDs, separates
+UVM/design compilation and elaboration, and retains commands, RCs, effective
+configuration, source hashes, per-run verdicts and coverage references.
+
+The accepted snapshot is based on `1c655ae1aa9e25110d3e13e3dec1da641085a4bd`
+plus the new runner/passive probe and the existing uncommitted monitor/coverage
+comments. Its source-and-runner manifest SHA-256 is:
+
+```text
+496d0c0b4cee02b0b283a96585d805f67a583d0cd555847506b85d3dbfc36c43
+```
+
+The manifest was unchanged before/after execution and matched the host source
+at archive time. It is a different manifest scope from the earlier S1B digest:
+this one also includes the runner and standalone SV01/probe sources.
+
+Fresh guest project/build directory:
+
+```text
+/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001
+```
+
+| Check | Result |
+|---|---|
+| VCS18 vlogan/vcs version gates | O-2018.09-SP2_Full64, RC 0 |
+| UVM/design compilation and elaboration | RC 0 |
+| Normal regression | 36/36 PASS; RC 0, UVM_ERROR/FATAL 0/0, assertion failures 0 |
+| DC_SUMMARY | All transaction/comparison counts matched; pending/plans zero |
+| expected_byte self-test | One injection, intended load mismatch, 1 error / 0 fatal, RC 0 |
+| drop_wb_beat self-test | Beat-3 injection, specified order/count/line errors, 7 errors / 0 fatal, RC 0 |
+| URG | RC 0, no error diagnostics, design DB + 36 normal test DBs; negatives excluded |
+| Coverage | SCORE 82.16%, ASSERT 100%, GROUP 89.88%, required covers 5/5 |
+| SV01 equivalence | Separate original-SV and UVM runs passed; six ordered event records match |
+| Source inventory | 32 normal-platform SV files, 4014 physical lines; passive probe separate |
+
+The SV01 comparison uses the same explicit two loads at 0x48, initial line,
+zero extra delays, and VCS18. A read-only bind probe records requests,
+completions/returned words, fetch address, ACK beat/line and cycles relative to
+the first request. Both sides match at cycles 0 (request/fetch), 9 (ACK),
+10 (first completion), and 13 (second request/completion). Existing testbench
+checks also pass. No DUT or existing SV01 protocol was modified; the probe is
+not compiled into normal coverage runs. This closes the previously unindexed
+S1A trace evidence without constructing SV copies of new S1B scenarios.
+
+Four adversarial parser test groups pass on host Python 3 and guest Python 2.7.
+Downloaded real run logs were rechecked offline with the same verdict code;
+all 38 results pass and both trace files match. The complete verdict, source
+manifest, command list, result rows and text coverage extracts are checked in
+under `tb/dcache/acceptance/s2_20260922/`; the human-readable index is
+`tb/dcache/S2_ACCEPTANCE.md`. Full logs/reports are also copied to the host's
+ignored `out/s2_acceptance_20260922/`; VDBs remain in the guest build directory.
+
+No RTL/TB behavior defect was found. One development build's elaboration failed
+with `Feature removed during lmreread` while the existing license vendor daemon
+restarted. That failed build remains under
+`/home/vcs/projects/cache_extracted_s2_dev01/out/equiv01`; it was not counted as
+PASS. After service recovery, independent new snapshots/builds passed. No
+license files or global tool configuration were changed.
+
+S2 has no remaining work. S3 H1/H2 bug reproduction is the next stage.

@@ -1,0 +1,1012 @@
+[
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan",
+      "-ID"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/vlogan_id.log",
+    "name": "vlogan_id",
+    "process_rc": 0,
+    "seconds": 0.205
+  },
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vcs",
+      "-ID"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/vcs_id.log",
+    "name": "vcs_id",
+    "process_rc": 0,
+    "seconds": 0.387
+  },
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan",
+      "-full64",
+      "-sverilog",
+      "-timescale=1ns/1ps",
+      "-ntb_opts",
+      "uvm-1.2"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/uvm/uvm_compile.log",
+    "name": "uvm/uvm_compile",
+    "process_rc": 0,
+    "seconds": 11.518
+  },
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan",
+      "-full64",
+      "-sverilog",
+      "-timescale=1ns/1ps",
+      "-ntb_opts",
+      "uvm-1.2",
+      "-f",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/files.f"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/uvm/design_compile.log",
+    "name": "uvm/design_compile",
+    "process_rc": 0,
+    "seconds": 10.663
+  },
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vcs",
+      "-full64",
+      "-sverilog",
+      "-debug_acc+all",
+      "-sim_res=1ps",
+      "-top",
+      "dc_top",
+      "-o",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "-CFLAGS",
+      "-DVCS",
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/etc/uvm-1.2/dpi/uvm_dpi.cc",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/elab.vdb"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/uvm/elab.log",
+    "name": "uvm/elab",
+    "process_rc": 0,
+    "seconds": 75.036
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_test_baseline_seed1.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_test_baseline_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_test_baseline_seed1.log",
+    "name": "normal/dc_test_baseline_seed1",
+    "process_rc": 0,
+    "seconds": 23.913
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_test",
+      "+ntb_random_seed=2",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_test_baseline_seed2.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_test_baseline_seed2",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_test_baseline_seed2.log",
+    "name": "normal/dc_test_baseline_seed2",
+    "process_rc": 0,
+    "seconds": 23.659
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_test",
+      "+ntb_random_seed=3",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_test_baseline_seed3.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_test_baseline_seed3",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_test_baseline_seed3.log",
+    "name": "normal/dc_test_baseline_seed3",
+    "process_rc": 0,
+    "seconds": 30.889
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b_test_baseline_seed1.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b_test_baseline_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b_test_baseline_seed1.log",
+    "name": "normal/dc_s1b_test_baseline_seed1",
+    "process_rc": 0,
+    "seconds": 23.785
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b_test",
+      "+ntb_random_seed=2",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b_test_baseline_seed2.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b_test_baseline_seed2",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b_test_baseline_seed2.log",
+    "name": "normal/dc_s1b_test_baseline_seed2",
+    "process_rc": 0,
+    "seconds": 23.924
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b_test",
+      "+ntb_random_seed=3",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b_test_baseline_seed3.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b_test_baseline_seed3",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b_test_baseline_seed3.log",
+    "name": "normal/dc_s1b_test_baseline_seed3",
+    "process_rc": 0,
+    "seconds": 23.62
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b02_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b02_test_baseline_seed1.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b02_test_baseline_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b02_test_baseline_seed1.log",
+    "name": "normal/dc_s1b02_test_baseline_seed1",
+    "process_rc": 0,
+    "seconds": 23.679
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b02_test",
+      "+ntb_random_seed=2",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b02_test_baseline_seed2.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b02_test_baseline_seed2",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b02_test_baseline_seed2.log",
+    "name": "normal/dc_s1b02_test_baseline_seed2",
+    "process_rc": 0,
+    "seconds": 23.817
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b02_test",
+      "+ntb_random_seed=3",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b02_test_baseline_seed3.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b02_test_baseline_seed3",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b02_test_baseline_seed3.log",
+    "name": "normal/dc_s1b02_test_baseline_seed3",
+    "process_rc": 0,
+    "seconds": 23.823
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b03_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_baseline_seed1.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b03_test_baseline_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b03_test_baseline_seed1.log",
+    "name": "normal/dc_s1b03_test_baseline_seed1",
+    "process_rc": 0,
+    "seconds": 28.767
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b03_test",
+      "+ntb_random_seed=2",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_baseline_seed2.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b03_test_baseline_seed2",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b03_test_baseline_seed2.log",
+    "name": "normal/dc_s1b03_test_baseline_seed2",
+    "process_rc": 0,
+    "seconds": 23.638
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b03_test",
+      "+ntb_random_seed=3",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_baseline_seed3.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b03_test_baseline_seed3",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b03_test_baseline_seed3.log",
+    "name": "normal/dc_s1b03_test_baseline_seed3",
+    "process_rc": 0,
+    "seconds": 23.747
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04a_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04a_test_baseline_seed1.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04a_test_baseline_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04a_test_baseline_seed1.log",
+    "name": "normal/dc_s1b04a_test_baseline_seed1",
+    "process_rc": 0,
+    "seconds": 23.748
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04a_test",
+      "+ntb_random_seed=2",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04a_test_baseline_seed2.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04a_test_baseline_seed2",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04a_test_baseline_seed2.log",
+    "name": "normal/dc_s1b04a_test_baseline_seed2",
+    "process_rc": 0,
+    "seconds": 23.738
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04a_test",
+      "+ntb_random_seed=3",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04a_test_baseline_seed3.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04a_test_baseline_seed3",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04a_test_baseline_seed3.log",
+    "name": "normal/dc_s1b04a_test_baseline_seed3",
+    "process_rc": 0,
+    "seconds": 23.764
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04b_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_baseline_seed1.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04b_test_baseline_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04b_test_baseline_seed1.log",
+    "name": "normal/dc_s1b04b_test_baseline_seed1",
+    "process_rc": 0,
+    "seconds": 23.773
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04b_test",
+      "+ntb_random_seed=2",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_baseline_seed2.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04b_test_baseline_seed2",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04b_test_baseline_seed2.log",
+    "name": "normal/dc_s1b04b_test_baseline_seed2",
+    "process_rc": 0,
+    "seconds": 28.66
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04b_test",
+      "+ntb_random_seed=3",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_baseline_seed3.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04b_test_baseline_seed3",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04b_test_baseline_seed3.log",
+    "name": "normal/dc_s1b04b_test_baseline_seed3",
+    "process_rc": 0,
+    "seconds": 23.719
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04c_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_baseline_seed1.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04c_test_baseline_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04c_test_baseline_seed1.log",
+    "name": "normal/dc_s1b04c_test_baseline_seed1",
+    "process_rc": 0,
+    "seconds": 23.971
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04c_test",
+      "+ntb_random_seed=2",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_baseline_seed2.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04c_test_baseline_seed2",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04c_test_baseline_seed2.log",
+    "name": "normal/dc_s1b04c_test_baseline_seed2",
+    "process_rc": 0,
+    "seconds": 23.657
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04c_test",
+      "+ntb_random_seed=3",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_baseline_seed3.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04c_test_baseline_seed3",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04c_test_baseline_seed3.log",
+    "name": "normal/dc_s1b04c_test_baseline_seed3",
+    "process_rc": 0,
+    "seconds": 23.616
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b05_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b05_test_baseline_seed1.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b05_test_baseline_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b05_test_baseline_seed1.log",
+    "name": "normal/dc_s1b05_test_baseline_seed1",
+    "process_rc": 0,
+    "seconds": 23.857
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b05_test",
+      "+ntb_random_seed=2",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b05_test_baseline_seed2.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b05_test_baseline_seed2",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b05_test_baseline_seed2.log",
+    "name": "normal/dc_s1b05_test_baseline_seed2",
+    "process_rc": 0,
+    "seconds": 23.651
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b05_test",
+      "+ntb_random_seed=3",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b05_test_baseline_seed3.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b05_test_baseline_seed3",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b05_test_baseline_seed3.log",
+    "name": "normal/dc_s1b05_test_baseline_seed3",
+    "process_rc": 0,
+    "seconds": 29.178
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b03_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_first2_seed1.vdb",
+      "+DC_FIRST_DELAY=2",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b03_test_first2_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b03_test_first2_seed1.log",
+    "name": "normal/dc_s1b03_test_first2_seed1",
+    "process_rc": 0,
+    "seconds": 23.736
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b03_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_gap1_seed1.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=1",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b03_test_gap1_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b03_test_gap1_seed1.log",
+    "name": "normal/dc_s1b03_test_gap1_seed1",
+    "process_rc": 0,
+    "seconds": 23.801
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b03_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_last2_seed1.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=2"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b03_test_last2_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b03_test_last2_seed1.log",
+    "name": "normal/dc_s1b03_test_last2_seed1",
+    "process_rc": 0,
+    "seconds": 23.852
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b03_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_combined212_seed1.vdb",
+      "+DC_FIRST_DELAY=2",
+      "+DC_BEAT_GAP=1",
+      "+DC_LAST_DELAY=2"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b03_test_combined212_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b03_test_combined212_seed1.log",
+    "name": "normal/dc_s1b03_test_combined212_seed1",
+    "process_rc": 0,
+    "seconds": 23.762
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04b_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_first2_seed1.vdb",
+      "+DC_FIRST_DELAY=2",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04b_test_first2_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04b_test_first2_seed1.log",
+    "name": "normal/dc_s1b04b_test_first2_seed1",
+    "process_rc": 0,
+    "seconds": 23.733
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04b_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_gap1_seed1.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=1",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04b_test_gap1_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04b_test_gap1_seed1.log",
+    "name": "normal/dc_s1b04b_test_gap1_seed1",
+    "process_rc": 0,
+    "seconds": 23.961
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04b_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_last2_seed1.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=2"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04b_test_last2_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04b_test_last2_seed1.log",
+    "name": "normal/dc_s1b04b_test_last2_seed1",
+    "process_rc": 0,
+    "seconds": 29.088
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04b_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_combined212_seed1.vdb",
+      "+DC_FIRST_DELAY=2",
+      "+DC_BEAT_GAP=1",
+      "+DC_LAST_DELAY=2"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04b_test_combined212_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04b_test_combined212_seed1.log",
+    "name": "normal/dc_s1b04b_test_combined212_seed1",
+    "process_rc": 0,
+    "seconds": 23.677
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04c_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_first2_seed1.vdb",
+      "+DC_FIRST_DELAY=2",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04c_test_first2_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04c_test_first2_seed1.log",
+    "name": "normal/dc_s1b04c_test_first2_seed1",
+    "process_rc": 0,
+    "seconds": 23.863
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04c_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_gap1_seed1.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=1",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04c_test_gap1_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04c_test_gap1_seed1.log",
+    "name": "normal/dc_s1b04c_test_gap1_seed1",
+    "process_rc": 0,
+    "seconds": 23.724
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04c_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_last2_seed1.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=2"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04c_test_last2_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04c_test_last2_seed1.log",
+    "name": "normal/dc_s1b04c_test_last2_seed1",
+    "process_rc": 0,
+    "seconds": 39.393
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04c_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_combined212_seed1.vdb",
+      "+DC_FIRST_DELAY=2",
+      "+DC_BEAT_GAP=1",
+      "+DC_LAST_DELAY=2"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/normal/dc_s1b04c_test_combined212_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/normal/dc_s1b04c_test_combined212_seed1.log",
+    "name": "normal/dc_s1b04c_test_combined212_seed1",
+    "process_rc": 0,
+    "seconds": 23.647
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/negative/dc_test_expected_byte_seed1.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0",
+      "+DC_CHECKER_FAULT=expected_byte"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/negative/dc_test_expected_byte_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/negative/dc_test_expected_byte_seed1.log",
+    "name": "negative/dc_test_expected_byte_seed1",
+    "process_rc": 0,
+    "seconds": 28.656
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/uvm/dc_top.simv",
+      "+UVM_TESTNAME=dc_s1b04b_test",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "-cm",
+      "line+cond+fsm+tgl+branch+assert",
+      "-cm_dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/negative/dc_s1b04b_test_drop_wb_beat_seed1.vdb",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0",
+      "+DC_CHECKER_FAULT=drop_wb_beat"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/runs/negative/dc_s1b04b_test_drop_wb_beat_seed1",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/negative/dc_s1b04b_test_drop_wb_beat_seed1.log",
+    "name": "negative/dc_s1b04b_test_drop_wb_beat_seed1",
+    "process_rc": 0,
+    "seconds": 23.695
+  },
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/urg",
+      "-full64",
+      "-dir",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/elab.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_test_baseline_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_test_baseline_seed2.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_test_baseline_seed3.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b_test_baseline_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b_test_baseline_seed2.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b_test_baseline_seed3.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b02_test_baseline_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b02_test_baseline_seed2.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b02_test_baseline_seed3.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_baseline_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_baseline_seed2.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_baseline_seed3.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04a_test_baseline_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04a_test_baseline_seed2.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04a_test_baseline_seed3.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_baseline_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_baseline_seed2.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_baseline_seed3.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_baseline_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_baseline_seed2.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_baseline_seed3.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b05_test_baseline_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b05_test_baseline_seed2.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b05_test_baseline_seed3.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_first2_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_gap1_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_last2_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b03_test_combined212_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_first2_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_gap1_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_last2_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04b_test_combined212_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_first2_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_gap1_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_last2_seed1.vdb",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/normal/dc_s1b04c_test_combined212_seed1.vdb",
+      "-dbname",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/merged_normal",
+      "-report",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/cov/report_normal",
+      "-format",
+      "both"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/urg.log",
+    "name": "urg",
+    "process_rc": 0,
+    "seconds": 24.028
+  },
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan",
+      "-full64",
+      "-sverilog",
+      "-timescale=1ns/1ps",
+      "-f",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/equiv_sv/files.f"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/equiv_sv",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/equiv_sv/design_compile.log",
+    "name": "equiv_sv/design_compile",
+    "process_rc": 0,
+    "seconds": 10.321
+  },
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vcs",
+      "-full64",
+      "-sverilog",
+      "-debug_acc+all",
+      "-sim_res=1ps",
+      "-top",
+      "tb_cache",
+      "-o",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/equiv_sv/tb_cache.simv"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/equiv_sv",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/equiv_sv/elab.log",
+    "name": "equiv_sv/elab",
+    "process_rc": 0,
+    "seconds": 58.287
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/equiv_sv/tb_cache.simv",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/equiv_sv",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/equiv_sv/run.log",
+    "name": "equiv_sv/run",
+    "process_rc": 0,
+    "seconds": 23.486
+  },
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan",
+      "-full64",
+      "-sverilog",
+      "-timescale=1ns/1ps",
+      "-ntb_opts",
+      "uvm-1.2"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/equiv_uvm",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/equiv_uvm/uvm_compile.log",
+    "name": "equiv_uvm/uvm_compile",
+    "process_rc": 0,
+    "seconds": 11.86
+  },
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan",
+      "-full64",
+      "-sverilog",
+      "-timescale=1ns/1ps",
+      "-ntb_opts",
+      "uvm-1.2",
+      "-f",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/equiv_uvm/files.f"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/equiv_uvm",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/equiv_uvm/design_compile.log",
+    "name": "equiv_uvm/design_compile",
+    "process_rc": 0,
+    "seconds": 10.801
+  },
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vcs",
+      "-full64",
+      "-sverilog",
+      "-debug_acc+all",
+      "-sim_res=1ps",
+      "-top",
+      "dc_top",
+      "-o",
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/equiv_uvm/dc_top.simv",
+      "-CFLAGS",
+      "-DVCS",
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/etc/uvm-1.2/dpi/uvm_dpi.cc"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/equiv_uvm",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/equiv_uvm/elab.log",
+    "name": "equiv_uvm/elab",
+    "process_rc": 0,
+    "seconds": 75.789
+  },
+  {
+    "argv": [
+      "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/equiv_uvm/dc_top.simv",
+      "+ntb_random_seed=1",
+      "+vcs+lic+wait",
+      "+UVM_TESTNAME=dc_test",
+      "+DC_FIRST_DELAY=0",
+      "+DC_BEAT_GAP=0",
+      "+DC_LAST_DELAY=0"
+    ],
+    "cwd": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/build/equiv_uvm",
+    "log": "/home/vcs/projects/cache_extracted_s2_20260922_001/out/s2_acceptance_001/log/equiv_uvm/run.log",
+    "name": "equiv_uvm/run",
+    "process_rc": 0,
+    "seconds": 28.584
+  }
+]

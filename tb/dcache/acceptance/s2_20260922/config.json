@@ -1,0 +1,14 @@
+{
+  "delays": [
+    0,
+    0,
+    0
+  ],
+  "fault": null,
+  "out": "out/s2_acceptance_001",
+  "prepare": null,
+  "seed": 1,
+  "suite": "acceptance",
+  "test": "dc_test",
+  "timeout": 240
+}

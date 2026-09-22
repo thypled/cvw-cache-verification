@@ -2,7 +2,7 @@
 
 ## 项目定位
 
-这是 CVW D-cache 验证平台项目，当前工作重点是 `tb/dcache/` 下的 UVM 验证环境和 1B 阶段建设。
+这是 CVW D-cache 验证平台项目，当前 `tb/dcache/` 下的 UVM 验证环境已完成 S1B/S2 验收，下一阶段是 S3 bug 复现。
 
 GitHub 目标仓库：
 
@@ -98,10 +98,16 @@ https://github.com/thypled/cvw-cache-verification.git
 ## 当前阶段提示
 
 当前已确认的 LOAD/STORE、dirty eviction/refetch、FLUSH_ALL 以及 06A～06E 已有实现。
-S1B 已完成 2026-09-22 VCS18 动态验收：36 个正常 runs 通过、2 个 checker 负例按预期检出。证据与源快照 manifest 见 `tb/dcache/DEBUG_LOG.md`；不得将该 PASS 自动套用到后续修改。当前进入 S2 工程整理，剩余工作见 `Dcache验证平台建议.md` 第 9 节。
+S1B 已完成 2026-09-22 VCS18 动态验收：36 个正常 runs 通过、2 个 checker 负例按预期检出。证据与源快照 manifest 见 `tb/dcache/DEBUG_LOG.md`；不得将该 PASS 自动套用到后续修改。S2 也已完成统一入口复现及 SV01 双边对照，证据见 `tb/dcache/S2_ACCEPTANCE.md`。下一阶段为 S3。
 
 - 活动入口、计数期望、剩余差异与交接要求见 [tb/dcache/README.md](tb/dcache/README.md)。
 - 固定等待和 drain 见 [1B06_AB.md](tb/dcache/1B06_AB.md)，功能覆盖见 [1B06_D.md](tb/dcache/1B06_D.md)。
 - `gap_cycles` 默认 0；已有场景保持串行安全调度。相邻 E/M、Stall 和 CMO 不在当前范围。
 - 06E 两个默认关闭的最小注入入口已分别检出通过；正常/负例的日志和 coverage 必须保持隔离。
 - 后续修改继续遵循上述分层、ownership 和 VCS18 规则，并保持独立提交。
+
+## 统一回归入口
+
+- Linux guest 内使用 `python scripts/dcache/run.py --suite acceptance --out out/<新目录>`；其他 suite 和宿主机快照同步命令见 `scripts/dcache/README.md`。
+- `acceptance` 为 36 正例、2 checker 负例和 SV01 双边对照；每轮使用独立源快照和新输出目录。
+- PASS 以 `status.json`、逐 run 判定及 source manifest 为准；正常/负例 VDB 隔离，URG 必须同时加载 design DB。
