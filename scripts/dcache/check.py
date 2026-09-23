@@ -79,19 +79,26 @@ def check_run(text, rc, row):
         require(severity['UVM_ERROR'] == 0 and not errors, 'normal run has UVM_ERROR')
         require(not injected, 'normal run injected a fault')
     else:
-        patterns = ([r'Load mismatch at 0*48: got 2222000000000001 expected 2222000000000000'] if fault == 'expected_byte' else
-                    [r'BUS_BEAT order mismatch: got beat=[4-7] expected [3-6]',
-                     r'WRITEBACK ACK after 7 beats, expected 8',
-                     r'WRITEBACK line mismatch at ACK: bus=5 addr=0*180',
-                     r'Expected 8 writeback beats, got 7'])
-        expected_errors = 1 if fault == 'expected_byte' else 7
-        require(severity['UVM_ERROR'] == expected_errors and len(errors) == expected_errors,
-                'unexpected negative error count')
+        # Require the intended detection, not a particular number of cascaded
+        # diagnostics. Keep a narrow allowlist so unrelated errors still fail.
+        if fault == 'expected_byte':
+            primary = [r'Load mismatch at 0*48: got 2222000000000001 expected 2222000000000000']
+            patterns = primary
+        else:
+            primary = [r'BUS_BEAT order mismatch: (?:' + '|'.join(
+                'got beat=%d expected %d' % (beat, beat-1) for beat in range(4,8)) + ')',
+                r'WRITEBACK ACK after 7 beats, expected 8']
+            patterns = primary + [r'WRITEBACK line mismatch at ACK: bus=5 addr=0*180',
+                                  r'Expected 8 writeback beats, got 7']
+        def matches(pattern, message):
+            return re.match('(?:' + pattern + ')$', message) is not None
+        require(bool(errors) and severity['UVM_ERROR'] == len(errors),
+                'missing checker errors or inconsistent UVM error summary')
         for tag, message in errors:
-            require(tag == 'DC_SCB' and any(re.search(p, message) for p in patterns),
+            require(tag == 'DC_SCB' and any(matches(p, message) for p in patterns),
                     'unexpected negative diagnostic: ' + tag + ' ' + message)
-        for pattern in patterns:
-            require(any(re.search(pattern, msg) for _, msg in errors), 'missing checker: ' + pattern)
+        require(any(tag == 'DC_SCB' and any(matches(p, msg) for p in primary)
+                    for tag, msg in errors), 'missing primary checker for ' + fault)
         injection = (r'Corrupting one expected byte: op=1 addr=0*48' if fault == 'expected_byte' else
                      r'Dropping one SCB WB beat: op=8 bus=5 beat=3')
         require(len(injected) == 1 and re.search(injection, injected[0]) is not None,

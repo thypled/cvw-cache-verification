@@ -76,14 +76,14 @@ class dc_test extends uvm_test;
          cycles < dc_cfg_pkg::DRAIN_TIMEOUT_CYCLES; cycles++) begin
       // Responder state is settled here, after its negedge update.
       @(posedge vif.clk);
-      if (env.scb.scenario_done && env.mem_responder.is_idle())
+      if (env.scb.is_idle() && env.mem_responder.is_idle())
         return;
     end
 
     `uvm_fatal(
       "DC_DRAIN",
-      $sformatf("Drain timeout: scenario_done=%0b responder_state=%0d pending_bus=%0b",
-                env.scb.scenario_done,
+      $sformatf("Drain timeout: scb_idle=%0b responder_state=%0d pending_bus=%0b",
+                env.scb.is_idle(),
                 env.mem_responder.state,
                 env.mem_responder.pending_bus)
     )

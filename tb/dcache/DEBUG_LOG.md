@@ -268,3 +268,34 @@ PASS. After service recovery, independent new snapshots/builds passed. No
 license files or global tool configuration were changed.
 
 S2 has no remaining work. S3 H1/H2 bug reproduction is the next stage.
+
+
+## Checker simplification — 2026-09-23 (no new EDA run)
+
+The user requested a limited cleanup after a read-only checker review, then
+explicitly instructed that it be committed without running regression.
+
+- Removed the request-only bus alignment assertion already covered by the
+  broader known-and-aligned property. Removed the redundant <=7 range check
+  on a known 3-bit WB beat index; X/Z detection remains.
+- Removed the two post-STORE checks of Model's own dirty bit/external memory.
+  DUT read-data, beat/line, ownership, count and final independent-memory checks
+  remain; no Model or DUT behavior was changed.
+- Replaced count-dependent `scenario_done` with SCB `is_idle()` for drain.
+  Outstanding CPU/bus/flush work still blocks drain. Expected operation counts
+  remain check-phase errors rather than determining whether drain can finish.
+- Negative-log acceptance requires the intended injection and primary checker,
+  allows only fault-specific downstream diagnostics, and cross-checks the UVM
+  error total against actual messages. It no longer requires exactly seven
+  cascaded errors for the dropped-beat self-test.
+
+Completed validation: six Python checker test groups passed, including primary
+errors without cascades and rejection of unrelated/missing/wrong diagnostics.
+The updated parser also accepted all 36 normal and two negative historical S2
+logs. This checks parser compatibility, not the modified SV behavior.
+
+No VCS compilation, elaboration, simulation or coverage merge was started.
+The planned dynamic drain boundary checks and full regression were not run, per
+user instruction. A source snapshot was exported to
+`/home/vcs/projects/cache_checks_drain_20260923_001/`, but no build/run PASS is
+claimed for it. Prior S1B/S2 evidence remains specific to its original snapshot.

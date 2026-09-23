@@ -1,6 +1,10 @@
 # D-cache 1B 交接与验收清单
 
-更新：2026-09-22。**状态：S1B、S2 均已验收；下一阶段为 S3 bug 复现。**
+更新：2026-09-23。**S1B/S2 的 2026-09-22 基线已验收；下一阶段为 S3 bug 复现。**
+
+本次检查精简按用户要求未运行 EDA 回归：合并重复断言、删除 STORE 后的 Model 自检、
+将 drain 与场景计数分离，并按预定 checker 检出而非固定报错数量判定负例。
+只完成 Python 判定器测试及历史日志解析兼容性检查，不将旧 PASS 追认为当前修改已动态通过。
 
 依据 [DEBUG_LOG.md](DEBUG_LOG.md) 的 `1B completion regression — 2026-09-22`：
 VCS18 新建工作库编译/展开成功；36 次正常运行全部 RC=0、UVM_ERROR/FATAL=0、assertion failures=0，

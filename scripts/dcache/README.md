@@ -86,9 +86,14 @@ acceptance probe is separate from the 32-file platform and `files.f`.
 Normal tests require RC=0, complete UVM/simulator reports, zero UVM_ERROR/FATAL,
 no simulator/SVA failure, exact CPU/bus/comparison counts, and zero pending/plans.
 The existing env check also enforces responder idle and independent external
-memory consistency. Negative tests require the one intended injection and exact
-allowed DC_SCB errors: 1 for `expected_byte`, 7 for `drop_wb_beat`; unrelated
-errors, configuration failures and missing injection fail the suite, even at RC=0.
+memory consistency. Negative tests require exactly one intended injection followed
+by its primary DC_SCB detection: the targeted load mismatch for `expected_byte`,
+or a beat-order/per-transaction beat-count error for `drop_wb_beat`. Known downstream
+line/global-count errors are allowed but are not required. Every reported error
+must match the narrow fault-specific allowlist, and the UVM error summary must
+match the diagnostics actually present. Unrelated errors, missing primary detection,
+configuration failures and missing injection fail even at RC=0; the number of
+cascaded messages is not an acceptance requirement.
 
 Normal logs/VDBs and negative logs/VDBs have separate directories. Only normal
 VDBs are merged with `cov/elab.vdb`. `coverage.json` points to the merged VDB and

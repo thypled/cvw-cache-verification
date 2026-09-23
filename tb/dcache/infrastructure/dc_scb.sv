@@ -43,8 +43,6 @@ class dc_scb extends uvm_scoreboard;
     bit fault_injected;
     string recent_events[$];
 
-    bit scenario_done;
-
     /*
         The structure of this scoreboard:
         1. uvm_analysis_imp #(dc_event, dc_scb) analysis_export;
@@ -99,7 +97,6 @@ class dc_scb extends uvm_scoreboard;
         store_done_count = 0;
         flush_req_count  = 0;
         flush_done_count = 0;
-        scenario_done  = 1'b0;
         writeback_count = 0;
         wb_beat_count   = 0;
         cpu_compare_count = 0;
@@ -109,6 +106,15 @@ class dc_scb extends uvm_scoreboard;
         fault_injected = 1'b0;
     endfunction
 
+
+    // Drain describes outstanding work, not whether the scenario sent enough ops.
+    // check_phase owns expected counts and still rejects missing/extra operations.
+    function bit is_idle();
+        return !model.pending.valid &&
+               (model.bus_plan.size() == 0) &&
+               (model.flush_plan.size() == 0) &&
+               !actual_bus_pending;
+    endfunction
 
     function void write(dc_event ev);
 
@@ -565,9 +571,6 @@ class dc_scb extends uvm_scoreboard;
 
             DC_EV_CPU_COMPLETE: begin
                 bit finish_ok;
-                bit completing_store;
-                dc_addr_t store_addr;
-                dc_word_t external_before;
                 dc_word_t expected_data;
 
                 cpu_done_count++;
@@ -577,9 +580,6 @@ class dc_scb extends uvm_scoreboard;
                     flush_done_count++;
 
                 finish_ok = 1'b0;
-                completing_store = 1'b0;
-                store_addr = '0;
-                external_before = '0;
 
                 if (!model.pending.valid) begin
                     `uvm_error(
@@ -648,12 +648,6 @@ class dc_scb extends uvm_scoreboard;
                             )
                         )
 
-                    completing_store = (model.pending.op == DC_OP_STORE);
-                    if (completing_store) begin
-                        store_addr      = model.pending.addr;
-                        external_before = model.read_mem_word(store_addr);
-                    end
-
                     case (model.pending.op)
                         DC_OP_LOAD: begin
                             cpu_compare_count++;
@@ -707,36 +701,6 @@ class dc_scb extends uvm_scoreboard;
                             )
                         )
 
-                    if (finish_ok && completing_store) begin
-                        if (!model.shadow_dirty(store_addr))
-                            `uvm_error(
-                                "DC_SCB",
-                                $sformatf(
-                                    "STORE completed but shadow line is not dirty: addr=%h",
-                                    store_addr
-                                )
-                            )
-
-                        if (model.read_mem_word(store_addr) !== external_before)
-                            `uvm_error(
-                                "DC_SCB",
-                                $sformatf(
-                                    "STORE hit modified expected external memory: addr=%h before=%h after=%h",
-                                    store_addr,
-                                    external_before,
-                                    model.read_mem_word(store_addr)
-                                )
-                            )
-                    end
-
-                    if (finish_ok &&
-                        (cpu_done_count == expected_cpu_done_count) &&
-                        !model.pending.valid &&
-                        (model.bus_plan.size() == 0) &&
-                        (model.flush_plan.size() == 0) &&
-                        !actual_bus_pending) begin
-                        scenario_done = 1'b1;
-                    end
                 end
 
             end
@@ -752,7 +716,6 @@ class dc_scb extends uvm_scoreboard;
                 actual_wb_next_beat     = 0;
                 actual_wb_line          = '0;
                 actual_wb_expected_line = '0;
-                scenario_done           = 1'b0;
             end
 
 
@@ -912,12 +875,6 @@ class dc_scb extends uvm_scoreboard;
                     "Actual bus #%0d is still pending at end of test",
                     actual_bus_id
                 )
-            )
-
-        if (!scenario_done)
-            `uvm_error(
-                "DC_SCB",
-                "Scenario did not reach normal completion"
             )
 
     endfunction

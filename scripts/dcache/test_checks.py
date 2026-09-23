@@ -18,6 +18,19 @@ SCORE LINE COND TOGGLE FSM BRANCH ASSERT GROUP
 82.16 78.40 88.99 82.90 61.11 73.84 100.00 89.88
 '''
 ASSERTS = 'Failure 0 0.00\n' + ''.join('dc_top.sva.%s 0 0 100 1 0\n' % c for c in COVERS)
+WB_NORMAL = NORMAL.replace('dc_test...', 'dc_s1b04b_test...').replace(
+    'cpu_req=2 cpu_done=2 stores=0 flushes=0 fetch=1 wb=0 beats=0 ack=1 cpu_compares=2 wb_line_compares=0',
+    'cpu_req=8 cpu_done=8 stores=1 flushes=0 fetch=5 wb=1 beats=7 ack=6 cpu_compares=7 wb_line_compares=1')
+WB_INJECT = 'UVM_INFO scb(1) [DC_INJECT] Dropping one SCB WB beat: op=8 bus=5 beat=3\n'
+WB_ERRORS = ['BUS_BEAT order mismatch: got beat=%d expected %d' % (b,b-1) for b in range(4,8)] + [
+    'WRITEBACK ACK after 7 beats, expected 8',
+    'WRITEBACK line mismatch at ACK: bus=5 addr=00000000000180',
+    'Expected 8 writeback beats, got 7']
+
+
+def wb_negative(messages):
+    return WB_INJECT + ''.join('UVM_ERROR scb(2) [DC_SCB] ' + m + '\n' for m in messages) + \
+        WB_NORMAL.replace('UVM_ERROR : 0', 'UVM_ERROR : %d' % len(messages))
 
 
 class Checks(unittest.TestCase):
@@ -54,6 +67,24 @@ class Checks(unittest.TestCase):
                     negative.replace('op=1','op=2'), negative.replace('00000000000048','00000000000040'),
                     error + injection + NORMAL.replace('UVM_ERROR : 0','UVM_ERROR : 1')]:
             self.assertFalse(check_run(bad,0,row)['passed'])
+
+    def test_drop_beat_accepts_primary_without_cascade(self):
+        row = case('dc_s1b04b_test', fault='drop_wb_beat')
+        for messages in [WB_ERRORS, WB_ERRORS[:1], WB_ERRORS[4:5], WB_ERRORS[:2]]:
+            self.assertTrue(check_run(wb_negative(messages),0,row)['passed'], messages)
+
+    def test_drop_beat_rejects_false_detections(self):
+        row = case('dc_s1b04b_test', fault='drop_wb_beat')
+        valid = wb_negative(WB_ERRORS[:1])
+        for bad in [wb_negative([]), wb_negative(WB_ERRORS[5:]),
+                    wb_negative(['BUS_BEAT order mismatch: got beat=7 expected 3']),
+                    wb_negative(WB_ERRORS[:1] + ['Unexpected BUS_FETCH']),
+                    valid.replace('[DC_SCB]', '[DC_MEMORY]'),
+                    valid.replace('UVM_ERROR : 1', 'UVM_ERROR : 7'),
+                    valid.replace(WB_INJECT, ''), valid.replace('op=8 bus=5 beat=3', 'op=8 bus=6 beat=3'),
+                    valid.replace(WB_INJECT, '') + WB_INJECT]:
+            self.assertFalse(check_run(bad,0,row)['passed'], bad)
+        self.assertFalse(check_run(valid,124,row)['passed'])
 
     def test_urg_rc_zero_is_insufficient(self):
         self.assertTrue(check_coverage(DASHBOARD,ASSERTS,'OK',36,True)['passed'])

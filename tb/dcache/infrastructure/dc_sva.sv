@@ -13,12 +13,6 @@ module dc_sva (dc_if vif);
 
   // 04B permits 2'b01 for dirty-line writeback; onehot0 rejects other encodings.
 
-  assert_bus_address_64b_aligned:
-    assert property (@(posedge vif.clk) disable iff (vif.reset)
-      (|vif.CacheBusRW) |->
-        (vif.CacheBusAdr[OFFSET_BITS-1:0] == '0)
-    ) else $fatal(1, "Unaligned bus address: %h", vif.CacheBusAdr);
-
   assert_bus_request_stable_until_ack:
     assert property (@(posedge vif.clk) disable iff (vif.reset)
       ((|vif.CacheBusRW) && (!vif.CacheBusAck))
@@ -28,7 +22,7 @@ module dc_sva (dc_if vif);
     )
     else $fatal(1, "Bus request changed before ACK");
 
-  // CPU completion permits the BFM to withdraw the request on the preceding negedge.
+  // BFM contract: completion permits request withdrawal on the preceding negedge.
   assert_cpu_fields_held_while_stalled:
     assert property (@(posedge vif.clk) disable iff (vif.reset)
       ((|vif.CacheRW) && vif.CacheStall)
@@ -37,7 +31,7 @@ module dc_sva (dc_if vif);
        $stable({vif.CacheRW, vif.PAdr, vif.ByteMask, vif.WriteData}))
     ) else $fatal(1, "CPU request fields changed before completion");
 
-  // Bound applies to the documented finite delay profiles, per bus transaction.
+  // Responder contract: bound applies to the documented finite delay profiles.
   assert_bus_eventually_ack:
     assert property (@(posedge vif.clk) disable iff (vif.reset)
       ((|vif.CacheBusRW) && !vif.CacheBusAck)
@@ -48,15 +42,16 @@ module dc_sva (dc_if vif);
   assert property (@(posedge vif.clk) disable iff (vif.reset)
     vif.tb_bus_beat_valid
     |->
+    // In this fixed 8-beat configuration, every known 3-bit index is in range.
     (!$isunknown(vif.tb_bus_beat_index) &&
-     !$isunknown(vif.tb_bus_beat_data) &&
-     (vif.tb_bus_beat_index <= LAST_BEAT))
+     !$isunknown(vif.tb_bus_beat_data))
   )
   else $fatal(
     1,
-    "Writeback beat contains X/Z or invalid index"
+    "Writeback beat contains X/Z"
   );
 
+  // Responder checks: ACK/beat alignment and pulse width, not DUT-generated ACKs.
   assert_ack_with_beat_only_on_last:
   assert property (@(posedge vif.clk) disable iff (vif.reset)
     (vif.tb_bus_beat_valid && vif.CacheBusAck)
@@ -79,6 +74,7 @@ module dc_sva (dc_if vif);
     "CacheBusAck remained asserted for multiple cycles"
   );
 
+  // Includes request address alignment; no second request-only assertion needed.
   assert_bus_address_known_and_aligned:
   assert property (@(posedge vif.clk) disable iff (vif.reset)
     ((|vif.CacheBusRW) ||
