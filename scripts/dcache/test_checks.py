@@ -57,6 +57,17 @@ class Checks(unittest.TestCase):
             self.assertFalse(check_run(bad,0,case('dc_test'))['passed'], bad)
         self.assertFalse(check_run(NORMAL,124,case('dc_test'))['passed'])
 
+    def test_pipeline_sanity_requires_scheduling_evidence(self):
+        text = NORMAL.replace('dc_test...', 'dc_pipeline_sanity_test...').replace(
+            'cpu_req=2 cpu_done=2 stores=0 flushes=0 fetch=1 wb=0 beats=0 ack=1 cpu_compares=2',
+            'cpu_req=20 cpu_done=20 stores=5 flushes=0 fetch=3 wb=0 beats=0 ack=3 cpu_compares=15')
+        row = case('dc_pipeline_sanity_test')
+        scheduling = 'UVM_INFO driver(1) [DC_PIPE_SUMMARY] requests=16 adjacent=8 setup=8 held_cycles=4\n'
+        self.assertTrue(check_run(text + scheduling, 0, row)['passed'])
+        for bad in [text, text + scheduling.replace('adjacent=8', 'adjacent=0'),
+                    text + scheduling * 2, (text + scheduling).replace('cpu_done=20', 'cpu_done=19')]:
+            self.assertFalse(check_run(bad, 0, row)['passed'])
+
     def test_negative_requires_exact_injection_and_checker(self):
         injection = 'UVM_INFO scb(1) [DC_INJECT] Corrupting one expected byte: op=1 addr=00000000000048\n'
         error = 'UVM_ERROR scb(2) [DC_SCB] Load mismatch at 00000000000048: got 2222000000000001 expected 2222000000000000\n'

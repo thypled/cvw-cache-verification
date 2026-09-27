@@ -47,6 +47,10 @@ module dc_top;
     .CacheBusAdr(vif.CacheBusAdr)
   );
 
+  assign vif.tb_cache_en = dut.CacheEn;
+  assign vif.tb_tag_read_set = dut.CacheSetTag;
+  assign vif.tb_data_read_set = dut.CacheSetData;
+
   initial begin
     clk = 1'b0;
     forever #5 clk = ~clk;

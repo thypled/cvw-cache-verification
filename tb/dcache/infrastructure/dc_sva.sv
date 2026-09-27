@@ -25,7 +25,7 @@ module dc_sva (dc_if vif);
   // BFM contract: completion permits request withdrawal on the preceding negedge.
   assert_cpu_fields_held_while_stalled:
     assert property (@(posedge vif.clk) disable iff (vif.reset)
-      ((|vif.CacheRW) && vif.CacheStall)
+      ((|vif.CacheRW) && (vif.CacheStall || vif.Stall))
       |=>
       ((vif.tb_op_done_toggle != $past(vif.tb_op_done_toggle)) ||
        $stable({vif.CacheRW, vif.PAdr, vif.ByteMask, vif.WriteData}))

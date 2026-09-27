@@ -16,6 +16,8 @@ package dc_uvm_pkg;
   `include "dc_s1b04c_sequence.sv"
   `include "dc_s1b05_sequence.sv"
 
+  `include "dc_pipeline_sanity_sequence.sv"
+
   // Agents, reference model, checking, coverage, and responder.
   `include "dc_driver.sv"
   `include "dc_event.sv"

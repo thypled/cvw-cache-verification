@@ -299,3 +299,40 @@ The planned dynamic drain boundary checks and full regression were not run, per
 user instruction. A source snapshot was exported to
 `/home/vcs/projects/cache_checks_drain_20260923_001/`, but no build/run PASS is
 claimed for it. Prior S1B/S2 evidence remains specific to its original snapshot.
+
+## S3-01 pipeline scheduling rewrite — 2026-09-27 (static only)
+
+Scope: one M item and one E preview address; opt-in LOAD/STORE scheduling,
+pre-posedge completion/data sampling, enabled tag/data read qualification,
+STORE-to-LOAD setup bubble, finite 0–3-cycle hit holds, and causal monitor
+ordering (old bus service, old CPU completion, new CPU request, new bus begin).
+Legacy BFM tasks, raw event schema, Model/SCB and production RTL are unchanged.
+The existing partial pipeline edits were completed; unrelated workspace edits
+and historical log additions are retained separately. Contract and timing table:
+[PIPELINE_SCHEDULING.md](PIPELINE_SCHEDULING.md).
+
+At the user's explicit request, no VCS compilation, elaboration, simulation or
+coverage tools were run. The VM was opened during initial preparation before
+that request; no EDA command was executed. There are no compile/elab/run RCs,
+UVM counts, assertion results or VDB/report paths for this rewrite. S2 PASS is
+not reused; S3-01 dynamic acceptance remains outstanding.
+
+Static checks completed:
+
+- Filelist/package include closure: 34 normal SV sources, including the two
+  scheduling sanity files.
+- Python result-gate tests: 7 passed, including rejection of missing/incorrect
+  scheduling evidence at RC=0.
+- Baseline acceptance matrix remains 38 rows (36 normal, 2 checker negatives);
+  SV01 equivalence entry is unchanged.
+- New single-test recipe has fixed expected CPU/bus/scheduling counts and
+  retains the existing watchdog and VCS18-only runner configuration. It has
+  not been run.
+- Source review covers E promise consumption, full-address match, stalled M
+  retention, delayed follower fallback and sequence-end pending preview.
+
+SV/Python/filelist manifest SHA-256 for the static snapshot:
+`d4f4685c3ed10a429927e1a2d75129e4586e9d1a9e850eb9248861e341f9e3cd`. This identifies source bytes, not a simulator PASS.
+
+No H1/H2 checker or bug reproduction, mutation, CMO/kill, RTL modification or
+S3 coverage closure was implemented.

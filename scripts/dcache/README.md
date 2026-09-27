@@ -31,6 +31,10 @@ python scripts/dcache/run.py --suite single --test dc_s1b04b_test \
 python scripts/dcache/test_checks.py
 ```
 
+The E/M scheduling-only sanity is registered for `single` as
+`dc_pipeline_sanity_test`; see [the pipeline contract](../../tb/dcache/PIPELINE_SCHEDULING.md).
+It is not included in the baseline matrices and has not yet been run with VCS18.
+
 `--delays` is first/gap/last; it is not the CPU item's `gap_cycles`.
 Overrides require `single`. Unknown tests, wrong fault/test combinations and
 negative delay values are rejected. Custom delays remain subject to the existing

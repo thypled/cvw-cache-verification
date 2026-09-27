@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import sys
 import time
-from check import TESTS, case, matrix, check_run, check_coverage, diagnostics
+from check import SINGLE_TESTS, case, matrix, check_run, check_coverage, diagnostics
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 VCS = '/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2'
@@ -329,7 +329,7 @@ def main():
     parser.add_argument('--prepare', metavar='NEW_DIR', help='export sources and provenance; no EDA tools run')
     parser.add_argument('--suite', choices=['smoke','full','negative','single','equivalence','acceptance'], default='smoke')
     parser.add_argument('--out', help='new output directory, must not exist')
-    parser.add_argument('--test', choices=TESTS, default='dc_test')
+    parser.add_argument('--test', choices=SINGLE_TESTS, default='dc_test')
     parser.add_argument('--seed', type=int, default=1)
     parser.add_argument('--delays', type=int, nargs=3, default=[0,0,0], metavar=('FIRST','GAP','LAST'))
     parser.add_argument('--fault', choices=['expected_byte','drop_wb_beat'])

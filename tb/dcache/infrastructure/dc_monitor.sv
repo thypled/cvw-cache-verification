@@ -39,6 +39,7 @@ class dc_monitor extends uvm_monitor;
 
     task run_phase(uvm_phase phase);
         dc_event ev;
+        bit had_bus;
 
         forever begin
             @(vif.mon_cb);
@@ -64,6 +65,30 @@ class dc_monitor extends uvm_monitor;
                 active_bus_addr   = '0;
                 continue;
             end
+
+            // All fields below come from mon_cb's immutable #1step snapshot.
+            // Never reuse new M pins for an old completion or old bus ACK.
+            had_bus = bus_pending;
+            if (had_bus) publish_bus_service();
+
+            // CPU completion
+            if (vif.mon_cb.tb_op_done_toggle != last_done_toggle) begin
+                if (!cpu_pending)
+                    `uvm_fatal("DC_MON", "CPU completion without pending ownership")
+                if (bus_pending)
+                    `uvm_fatal("DC_MON", "CPU completion before bus ACK")
+                ev = dc_event::type_id::create("cpu_done");
+                ev.kind  = DC_EV_CPU_COMPLETE;
+                ev.op_id = active_op_id;
+                ev.op    = active_cpu_op;
+                ev.addr  = active_cpu_addr;
+                ev.data  = vif.mon_cb.tb_op_done_data;
+                ev.cycle = cycle;
+                ap.write(ev);
+
+                cpu_pending = 1'b0;
+            end
+            last_done_toggle = vif.mon_cb.tb_op_done_toggle;
 
             // CPU request begins
             if (vif.mon_cb.tb_op_begin_toggle != last_begin_toggle) begin
@@ -110,6 +135,8 @@ class dc_monitor extends uvm_monitor;
 
                 if (vif.mon_cb.CacheBusRW == 2'b10 ||
                     vif.mon_cb.CacheBusRW == 2'b01) begin
+                    if (!cpu_pending)
+                        `uvm_fatal("DC_MON", "Bus request without CPU ownership")
                     active_bus_id    = next_bus_id++;
                     active_bus_op_id = active_op_id;
                     active_bus_addr  = vif.mon_cb.CacheBusAdr;
@@ -126,61 +153,52 @@ class dc_monitor extends uvm_monitor;
                 end
             end
 
-            // A responder pulse represents one actually captured writeback word.
-            if (vif.mon_cb.tb_bus_beat_valid) begin
-                if (!bus_pending) begin
-                    `uvm_error(
-                        "DC_MON",
-                        "BUS_BEAT observed without pending bus transaction"
-                    )
-                end
-                else if (active_bus_kind != DC_EV_BUS_WRITEBACK) begin
-                    `uvm_error(
-                        "DC_MON",
-                        "BUS_BEAT observed for a non-writeback bus transaction"
-                    )
-                end
-                else begin
-                    ev = dc_event::type_id::create("bus_beat");
-                    ev.kind       = DC_EV_BUS_BEAT;
-                    ev.bus_id     = active_bus_id;
-                    ev.op_id      = active_bus_op_id;
-                    ev.addr       = active_bus_addr;
-                    ev.beat_index = vif.mon_cb.tb_bus_beat_index;
-                    ev.data       = vif.mon_cb.tb_bus_beat_data;
-                    ev.cycle      = cycle;
-                    ap.write(ev);
-                end
-            end
-
-            // Whole-line transaction ACK
-            if (bus_pending && vif.mon_cb.CacheBusAck) begin
-                ev = dc_event::type_id::create("bus_ack");
-                ev.kind   = DC_EV_BUS_ACK;
-                ev.bus_id = active_bus_id;
-                ev.op_id  = active_bus_op_id;
-                ev.addr   = active_bus_addr;
-                ev.cycle  = cycle;
-                ap.write(ev);
-
-                bus_pending = 1'b0;
-            end
-
-            // CPU completion
-            if (vif.mon_cb.tb_op_done_toggle != last_done_toggle) begin
-                ev = dc_event::type_id::create("cpu_done");
-                ev.kind  = DC_EV_CPU_COMPLETE;
-                ev.op_id = active_op_id;
-                ev.op    = active_cpu_op;
-                ev.addr  = active_cpu_addr;
-                ev.data  = vif.mon_cb.tb_op_done_data;
-                ev.cycle = cycle;
-                ap.write(ev);
-
-                cpu_pending = 1'b0;
-            end
-            last_done_toggle = vif.mon_cb.tb_op_done_toggle;
+            if (!had_bus) publish_bus_service();
         end
+    endtask
+
+    task publish_bus_service();
+        dc_event ev;
+        // A responder pulse represents one actually captured writeback word.
+        if (vif.mon_cb.tb_bus_beat_valid) begin
+            if (!bus_pending) begin
+                `uvm_error(
+                    "DC_MON",
+                    "BUS_BEAT observed without pending bus transaction"
+                )
+            end
+            else if (active_bus_kind != DC_EV_BUS_WRITEBACK) begin
+                `uvm_error(
+                    "DC_MON",
+                    "BUS_BEAT observed for a non-writeback bus transaction"
+                )
+            end
+            else begin
+                ev = dc_event::type_id::create("bus_beat");
+                ev.kind       = DC_EV_BUS_BEAT;
+                ev.bus_id     = active_bus_id;
+                ev.op_id      = active_bus_op_id;
+                ev.addr       = active_bus_addr;
+                ev.beat_index = vif.mon_cb.tb_bus_beat_index;
+                ev.data       = vif.mon_cb.tb_bus_beat_data;
+                ev.cycle      = cycle;
+                ap.write(ev);
+            end
+        end
+
+        // Whole-line transaction ACK
+        if (bus_pending && vif.mon_cb.CacheBusAck) begin
+            ev = dc_event::type_id::create("bus_ack");
+            ev.kind   = DC_EV_BUS_ACK;
+            ev.bus_id = active_bus_id;
+            ev.op_id  = active_bus_op_id;
+            ev.addr   = active_bus_addr;
+            ev.cycle  = cycle;
+            ap.write(ev);
+
+            bus_pending = 1'b0;
+        end
+
     endtask
 
 endclass

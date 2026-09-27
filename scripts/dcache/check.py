@@ -9,6 +9,8 @@ COUNTS = [(2,0,0,1,0,0,1,2,0), (5,0,0,3,0,0,3,5,0),
           (25,12,0,1,0,0,1,13,0), (11,2,0,2,0,0,2,9,0),
           (11,0,0,6,0,0,6,11,0), (8,1,0,5,1,8,6,7,1),
           (11,2,0,6,1,8,7,9,1), (15,3,2,6,3,24,9,10,3)]
+SINGLE_TESTS = TESTS + ['dc_pipeline_sanity_test']
+SANITY_COUNTS = (20,5,0,3,0,0,3,15,0)
 KEYS = 'cpu_req stores flushes fetch wb beats ack cpu_compares wb_line_compares'.split()
 PROFILES = [('baseline', (0,0,0)), ('first2', (2,0,0)), ('gap1', (0,1,0)),
             ('last2', (0,0,2)), ('combined212', (2,1,2))]
@@ -65,7 +67,12 @@ def check_run(text, rc, row):
     summaries = re.findall(r'^UVM_INFO[^\n]*\[DC_SUMMARY\] (cpu_req=[^\n]+)', text, re.M)
     require(len(summaries) == 1, 'missing/duplicate DC_SUMMARY')
     summary = dict((k, int(v)) for k, v in re.findall(r'(\w+)=(\d+)', summaries[0])) if len(summaries) == 1 else {}
-    expected = dict(zip(KEYS, COUNTS[TESTS.index(row['test'])]))
+    counts = SANITY_COUNTS if row['test'] == 'dc_pipeline_sanity_test' else COUNTS[TESTS.index(row['test'])]
+    if row['test'] == 'dc_pipeline_sanity_test':
+        pipeline = re.findall(r'^UVM_INFO[^\n]*\[DC_PIPE_SUMMARY\] ([^\n]+)', text, re.M)
+        require(pipeline == ['requests=16 adjacent=8 setup=8 held_cycles=4'],
+                'missing/wrong/duplicate pipeline scheduling summary')
+    expected = dict(zip(KEYS, counts))
     expected['cpu_done'] = expected['cpu_req']
     expected.update(dict((k, 0) for k in ('cpu_pending','bus_plan','flush_plan','bus_pending')))
     if row['fault'] == 'drop_wb_beat':

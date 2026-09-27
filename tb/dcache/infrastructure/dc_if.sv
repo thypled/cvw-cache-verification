@@ -35,6 +35,9 @@ interface dc_if(input logic clk);
   logic   tb_op_done_toggle;
   dc_op_e tb_op;
   dc_word_t tb_op_done_data;
+  // Read-only array controls: distinguish a presented E address from a read.
+  logic tb_cache_en;
+  logic [SET_BITS-1:0] tb_tag_read_set, tb_data_read_set;
   logic      tb_bus_beat_valid;
   logic [LOGBWPL-1:0] tb_bus_beat_index;
   dc_word_t  tb_bus_beat_data;
@@ -56,6 +59,7 @@ interface dc_if(input logic clk);
     input CacheBusAck, SelBusBeat, BeatCount, FetchBuffer;
     input CacheBusRW, CacheBusAdr;
     input tb_op_begin_toggle, tb_op_done_toggle, tb_op, tb_op_done_data;
+    input tb_cache_en, tb_tag_read_set, tb_data_read_set;
     input tb_bus_beat_valid, tb_bus_beat_index, tb_bus_beat_data;
   endclocking
 
