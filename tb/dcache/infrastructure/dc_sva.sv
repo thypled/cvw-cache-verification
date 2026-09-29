@@ -107,3 +107,54 @@ module dc_sva (dc_if vif);
       vif.CacheBusAck);
 
 endmodule
+
+// Local cacheway invariant.  Keep this beside the interface assertions, but
+// bind it into each way so it observes the dirty-array read/write edge.
+module dc_dirty_sva #(
+  parameter int NUMSETS = 512,
+  parameter bit READ_ONLY_CACHE = 0
+) (
+  input logic clk,
+  input logic reset,
+  input logic CacheEn,
+  input logic FlushStage,
+  input logic [$clog2(NUMSETS)-1:0] CacheSetData,
+  input logic [$clog2(NUMSETS)-1:0] CacheSetTag,
+  input logic SetDirtyWay,
+  input logic ClearDirtyWay,
+  input logic [NUMSETS-1:0] DirtyBits,
+  input logic Dirty
+);
+  if (!READ_ONLY_CACHE) begin : writable
+    // The consequent is sampled at N+1, after the NBA update at edge N.
+    assert_dirty_same_set_forward:
+      assert property (@(posedge clk) disable iff (reset)
+        (CacheEn && (SetDirtyWay || ClearDirtyWay) && !FlushStage &&
+         (CacheSetData == CacheSetTag))
+        |=> (Dirty == $past(SetDirtyWay))
+      ) else $fatal(1, "S3_H1_DIRTY_FORWARD: same-set dirty update was not forwarded");
+
+    // This is the distinguishing H1 window; assertion success without this
+    // cover does not prove that a clean-to-dirty collision was exercised.
+    cover_h1_clean_to_dirty_same_set:
+      cover property (@(posedge clk) disable iff (reset)
+        CacheEn && SetDirtyWay && !FlushStage &&
+        (CacheSetData == CacheSetTag) && !DirtyBits[CacheSetTag]);
+  end
+endmodule
+
+bind cacheway dc_dirty_sva #(
+  .NUMSETS(NUMSETS),
+  .READ_ONLY_CACHE(READ_ONLY_CACHE)
+) dirty_sva (
+  .clk(clk),
+  .reset(reset),
+  .CacheEn(CacheEn),
+  .FlushStage(FlushStage),
+  .CacheSetData(CacheSetData),
+  .CacheSetTag(CacheSetTag),
+  .SetDirtyWay(SetDirtyWay),
+  .ClearDirtyWay(ClearDirtyWay),
+  .DirtyBits(DirtyBits),
+  .Dirty(Dirty)
+);

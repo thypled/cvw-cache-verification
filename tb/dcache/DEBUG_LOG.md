@@ -336,3 +336,32 @@ SV/Python/filelist manifest SHA-256 for the static snapshot:
 
 No H1/H2 checker or bug reproduction, mutation, CMO/kill, RTL modification or
 S3 coverage closure was implemented.
+
+## S3 H1 same-set dirty SVA — 2026-09-29
+
+Added a read-only `cacheway` bind checker in the existing `dc_sva.sv`. It checks
+that a same-set dirty update is visible on `Dirty` at the next SVA sampling
+edge, after the update edge's NBA region. A separate cover records the
+uninitialized-safe, clean-to-dirty same-set window. This is checker work only;
+the H1 stimulus matrix and S3 acceptance are not complete.
+
+VCS18 `vlogan -ID` and `vcs -ID` both reported `O-2018.09-SP2_Full64`.
+Each run used a fresh guest source snapshot and output directory, with
+`VCS_USE_MALLOC=1`, `VCS_TARGET_ARCH=linux64`, and `VCS_ARCH_OVERRIDE` cleared.
+
+| Run | Source manifest SHA-256 | Result |
+| --- | --- | --- |
+| Normal `dc_s1b04b_test`, seed 1 | `7379cfe31a315d2e2452c090dad2902113ef6d767bf22594b7f6d7fed053f16c` | compile/elab/run/URG RC 0; 0 UVM errors/fatals, 0 assertion failures; same-set assertion succeeded in all four ways; clean-to-dirty cover hit once in way 0; `DC_SUMMARY` 8 requests/done, 1 store, 1 WB, 8 beats, 1 WB line compare, no pending work |
+| Isolated `M_H1_NO_DIRTY_FORWARD` on the same test | `6c7cc0b33e05daacac786dde7e6ab9ed3194aaaace1b4c52606e2e23b2ccb7ee` | compile/elab RC 0; run intentionally fails at 165 ps with `S3_H1_DIRTY_FORWARD` in way 0 |
+
+Normal evidence: `/home/vcs/projects/cvw_s3_sva_20260929_src/out/sva_single_01/`
+(`status.json`, `results.json`, per-run log, `cov/report_normal/asserts.txt`,
+normal VDB, and source manifest). Mutation evidence:
+`/home/vcs/projects/cvw_s3_sva_20260929_mut/out/sva_mutation_03/`
+(`status.json`, per-run log, source manifest). The mutation only replaced the
+same-set `Dirty` forwarding assignment in the isolated snapshot; repository
+RTL was unchanged. Two earlier mutation attempts were invalidated by host
+sleep/network loss and a stopped license daemon; neither is counted.
+
+`python3 scripts/dcache/test_checks.py` passed all 7 parser tests. No full
+acceptance, H1 four-way recipe, or H2 validation was run for this source.
