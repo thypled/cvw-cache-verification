@@ -1,0 +1,56 @@
+{
+  "coverage": {
+    "covers": {
+      "cover_ack_with_wb_beat": 30, 
+      "cover_bus_ack": 209, 
+      "cover_bus_request": 2151, 
+      "cover_cpu_stall": 2528, 
+      "cover_wb_service": 280
+    }, 
+    "database": "/home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/merged_normal.vdb", 
+    "failures": [], 
+    "metrics": {
+      "assert": 46.9, 
+      "branch": 73.38, 
+      "cond": 70.16, 
+      "fsm": 33.33, 
+      "group": 37.5, 
+      "line": 78.61, 
+      "score": 59.24, 
+      "toggle": 74.78
+    }, 
+    "passed": true, 
+    "process_rc": 0, 
+    "report": "/home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/report_normal", 
+    "s3_covers": {
+      "covers": {
+        "dc_top.dut.CacheWays[0].dirty_sva.writable.cover_h1_clean_to_dirty_same_set": 17, 
+        "dc_top.dut.CacheWays[0].dirty_sva.writable.cover_h1_different_set_update": 1, 
+        "dc_top.dut.CacheWays[0].dirty_sva.writable.cover_h1_dirty_to_clean_same_set": 9, 
+        "dc_top.dut.CacheWays[1].dirty_sva.writable.cover_h1_clean_to_dirty_same_set": 14, 
+        "dc_top.dut.CacheWays[1].dirty_sva.writable.cover_h1_different_set_update": 1, 
+        "dc_top.dut.CacheWays[1].dirty_sva.writable.cover_h1_dirty_to_clean_same_set": 9, 
+        "dc_top.dut.CacheWays[2].dirty_sva.writable.cover_h1_clean_to_dirty_same_set": 14, 
+        "dc_top.dut.CacheWays[2].dirty_sva.writable.cover_h1_different_set_update": 1, 
+        "dc_top.dut.CacheWays[2].dirty_sva.writable.cover_h1_dirty_to_clean_same_set": 9, 
+        "dc_top.dut.CacheWays[3].dirty_sva.writable.cover_h1_clean_to_dirty_same_set": 14, 
+        "dc_top.dut.CacheWays[3].dirty_sva.writable.cover_h1_different_set_update": 1, 
+        "dc_top.dut.CacheWays[3].dirty_sva.writable.cover_h1_dirty_to_clean_same_set": 8, 
+        "dc_top.dut.vict.cacheLRU.lru_sva.sets[1].four_way.cover_hit_history_write": 102, 
+        "dc_top.dut.vict.cacheLRU.lru_sva.sets[2].four_way.cover_hit_history_write": 63
+      }, 
+      "failures": [], 
+      "passed": true
+    }, 
+    "tests": 17
+  }, 
+  "finished_utc": "2026-10-03T07:31:37Z", 
+  "negative": 0, 
+  "normal": 17, 
+  "passed": true, 
+  "rtl_negative": 0, 
+  "source_commit": "75c92a68614ae6760682473ca2842218deb4b194", 
+  "source_sha256": "d2b1b5138bff6509291b119498f460c3731f4f7c921e086caf6bcf731e2d817b", 
+  "started_utc": "2026-10-03T07:20:40Z", 
+  "suite": "s3"
+}

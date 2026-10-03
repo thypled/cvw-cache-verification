@@ -7,3 +7,4 @@ tb/exercises/**/.verilator/
 /out/
 /scripts/dcache/__pycache__/
 /scripts/dcache/*.pyc
+/scripts/reports/__pycache__/

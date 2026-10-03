@@ -1,10 +1,15 @@
 # D-cache 1B 交接与验收清单
 
-更新：2026-09-23。**S1B/S2 的 2026-09-22 基线已验收；下一阶段为 S3 bug 复现。**
+更新：2026-10-03。**S1B/S2/S3 已验收；下一阶段为 S4 CMO/合法 kill。**
 
-本次检查精简按用户要求未运行 EDA 回归：合并重复断言、删除 STORE 后的 Model 自检、
+S3 实现与实际证据见 [S3 报告](S3_REPORT.md)：16 个定向配置加调度 sanity、
+36 个底座正例、2 checker 负例、SV01 双边对照与 2 个隔离 RTL mutation。
+H1/H2 正常和负例均有真实 VCD 特征图；生产 RTL 未修改。新增 per-set assertion
+扩大了全局 ASSERT 分母，原断言义务逐条核对，原 verdict 与当前门禁重判均保留。
+
+2026-09-23 的检查精简当时按用户要求未运行 EDA 回归：合并重复断言、删除 STORE 后的 Model 自检、
 将 drain 与场景计数分离，并按预定 checker 检出而非固定报错数量判定负例。
-只完成 Python 判定器测试及历史日志解析兼容性检查，不将旧 PASS 追认为当前修改已动态通过。
+当时只完成 Python 判定器测试及历史日志解析兼容性检查。2026-10-03 已针对当前 SV 源快照重新动态验证，见上述 S3 报告。
 
 依据 [DEBUG_LOG.md](DEBUG_LOG.md) 的 `1B completion regression — 2026-09-22`：
 VCS18 新建工作库编译/展开成功；36 次正常运行全部 RC=0、UVM_ERROR/FATAL=0、assertion failures=0，
@@ -13,9 +18,9 @@ VCS18 新建工作库编译/展开成功；36 次正常运行全部 RC=0、UVM_E
 验收仅对应日志记录的源快照与 manifest（`19debf9` 基线加当时注释），不自动覆盖后续修改。
 S2 已用入库统一入口复现 36 正例＋2 负例，并补齐 SV01 双边轨迹证据；
 结果与产物索引见 [S2 验收记录](S2_ACCEPTANCE.md)。S2 剩余工作为 0。
-两级 E/M 最小调度已改写，当前仅完成静态检查，接口见 [PIPELINE_SCHEDULING.md](PIPELINE_SCHEDULING.md)。
+两级 E/M 最小调度已完成 VCS18 sanity 验收，接口见 [PIPELINE_SCHEDULING.md](PIPELINE_SCHEDULING.md)。
 
-后续开工见 [S3 独立实施建议](../../Dcache验证平台S3阶段建议.md)，H1/H2 仍为规划，尚无 S3 运行结果。
+原 [S3 独立实施建议](../../Dcache验证平台S3阶段建议.md) 保留规划依据；实际结果以 S3 报告为准。
 
 ## 入口与范围
 

@@ -1,0 +1,35 @@
+{
+  "coverage": {
+    "covers": {
+      "cover_ack_with_wb_beat": 19, 
+      "cover_bus_ack": 165, 
+      "cover_bus_request": 1806, 
+      "cover_cpu_stall": 2032, 
+      "cover_wb_service": 184
+    }, 
+    "database": "/home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/merged_normal.vdb", 
+    "failures": [
+      "required full-matrix assertion/group/cover gate not met"
+    ], 
+    "metrics": {
+      "assert": 44.25, 
+      "branch": 72.71, 
+      "cond": 76.36, 
+      "fsm": 61.11, 
+      "group": 89.88, 
+      "line": 74.48, 
+      "score": 71.53, 
+      "toggle": 81.93
+    }, 
+    "passed": false, 
+    "process_rc": 0, 
+    "report": "/home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/report_normal", 
+    "tests": 36
+  }, 
+  "failure": "Coverage gate failed", 
+  "passed": false, 
+  "source_commit": "75c92a68614ae6760682473ca2842218deb4b194", 
+  "source_sha256": "d2b1b5138bff6509291b119498f460c3731f4f7c921e086caf6bcf731e2d817b", 
+  "started_utc": "2026-10-03T07:25:18Z", 
+  "suite": "acceptance"
+}

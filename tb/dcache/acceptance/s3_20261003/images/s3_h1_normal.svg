@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="554" viewBox="0 0 1260 554">
+<rect width="100%" height="100%" fill="white"/>
+<style>text{font-family:monospace}.label{font-size:20px;fill:#18212b}.value{font-size:20px;fill:#112233}.grid{stroke:#d9e0e7;stroke-width:1}.lane{stroke:#edf0f3;stroke-width:1}.marker{stroke:#52606d;stroke-width:2}.marker.fatal{stroke:#c62828}.markertext{font-size:20px;fill:#334e68;font-weight:bold}.markertext.fatal{fill:#b71c1c}</style>
+<text x="210" y="42" font-size="24" font-weight="bold">S3 H1 - normal - real VCD evidence</text>
+<text x="210" y="72" font-size="16">window 1085..1115 ps</text>
+<line class="grid" x1="210.00" y1="94" x2="210.00" y2="508"/>
+<text x="212.00" y="541" text-anchor="start" font-size="18">1085</text>
+<line class="grid" x1="380.33" y1="94" x2="380.33" y2="508"/>
+<text x="380.33" y="541" text-anchor="middle" font-size="18">1090</text>
+<line class="grid" x1="550.67" y1="94" x2="550.67" y2="508"/>
+<text x="550.67" y="541" text-anchor="middle" font-size="18">1095</text>
+<line class="grid" x1="721.00" y1="94" x2="721.00" y2="508"/>
+<text x="721.00" y="541" text-anchor="middle" font-size="18">1100</text>
+<line class="grid" x1="891.33" y1="94" x2="891.33" y2="508"/>
+<text x="891.33" y="541" text-anchor="middle" font-size="18">1105</text>
+<line class="grid" x1="1061.67" y1="94" x2="1061.67" y2="508"/>
+<text x="1061.67" y="541" text-anchor="middle" font-size="18">1110</text>
+<line class="grid" x1="1232.00" y1="94" x2="1232.00" y2="508"/>
+<text x="1230.00" y="541" text-anchor="end" font-size="18">1115</text>
+<line class="marker" x1="550.67" y1="90" x2="550.67" y2="508"/>
+<text class="markertext" x="554.67" y="100" text-anchor="start">H1 trigger 1095ps</text>
+<line class="lane" x1="0" y1="157" x2="1260" y2="157"/>
+<text class="label" x="12" y="140">clk</text>
+<polyline fill="none" stroke="#245c9c" stroke-width="3" points="210.00,118 380.33,118 380.33,146 550.67,146 550.67,118 721.00,118 721.00,146 891.33,146 891.33,118 1061.67,118 1061.67,146 1232.00,146 1232.00,118 1232.00,118"/>
+<line class="lane" x1="0" y1="207" x2="1260" y2="207"/>
+<text class="label" x="12" y="190">CacheRW</text>
+<line x1="210.00" y1="183" x2="1232.00" y2="183" stroke="#7a3e9d" stroke-width="3"/>
+<text class="value" x="295.17" y="168" text-anchor="middle">b00</text>
+<line x1="380.33" y1="171" x2="380.33" y2="195" stroke="#7a3e9d" stroke-width="2"/>
+<text class="value" x="550.67" y="168" text-anchor="middle">b01</text>
+<line x1="721.00" y1="171" x2="721.00" y2="195" stroke="#7a3e9d" stroke-width="2"/>
+<text class="value" x="976.50" y="168" text-anchor="middle">b00</text>
+<line class="lane" x1="0" y1="257" x2="1260" y2="257"/>
+<text class="label" x="12" y="240">CacheEn</text>
+<polyline fill="none" stroke="#147a55" stroke-width="3" points="210.00,218 1232.00,218"/>
+<line class="lane" x1="0" y1="307" x2="1260" y2="307"/>
+<text class="label" x="12" y="290">write set</text>
+<line x1="210.00" y1="283" x2="1232.00" y2="283" stroke="#a85d14" stroke-width="3"/>
+<text class="value" x="465.50" y="268" text-anchor="middle">0x1</text>
+<line x1="721.00" y1="271" x2="721.00" y2="295" stroke="#a85d14" stroke-width="2"/>
+<text class="value" x="976.50" y="268" text-anchor="middle">0x1</text>
+<line class="lane" x1="0" y1="357" x2="1260" y2="357"/>
+<text class="label" x="12" y="340">read set</text>
+<line x1="210.00" y1="333" x2="1232.00" y2="333" stroke="#227c88" stroke-width="3"/>
+<text class="value" x="721.00" y="318" text-anchor="middle">0x1</text>
+<line class="lane" x1="0" y1="407" x2="1260" y2="407"/>
+<text class="label" x="12" y="390">SetDirtyWay</text>
+<polyline fill="none" stroke="#9a2e52" stroke-width="3" points="210.00,396 380.33,396 380.33,368 721.00,368 721.00,396 1232.00,396"/>
+<line class="lane" x1="0" y1="457" x2="1260" y2="457"/>
+<text class="label" x="12" y="440">dirty_s</text>
+<line x1="210.00" y1="433" x2="1232.00" y2="433" stroke="#3f6f1f" stroke-width="3"/>
+<text class="value" x="380.33" y="418" text-anchor="middle">b0000</text>
+<line x1="550.67" y1="421" x2="550.67" y2="445" stroke="#3f6f1f" stroke-width="2"/>
+<text class="value" x="891.33" y="418" text-anchor="middle">b0001</text>
+<line class="lane" x1="0" y1="507" x2="1260" y2="507"/>
+<text class="label" x="12" y="490">Dirty way0</text>
+<polyline fill="none" stroke="#5a4a9a" stroke-width="3" points="210.00,496 550.67,496 550.67,468 1232.00,468"/>
+</svg>

@@ -1,0 +1,177 @@
+{
+  "bug": "h1",
+  "mode": "mutation",
+  "vcd": "out/s3_close_20261003_mut_h1_002/evidence/runs/rtl_negative/dc_s3_h1_test_H1_EQ_w0_h1_seed1/dc_history.vcd",
+  "log": "out/s3_close_20261003_mut_h1_002/evidence/log/rtl_negative/dc_s3_h1_test_H1_EQ_w0_h1_seed1.log",
+  "vcd_end_ps": 1105.0,
+  "timestamp_policy": "last_record_wins",
+  "window_ps": {
+    "start": 1085.0,
+    "end": 1105.0
+  },
+  "markers": [
+    {
+      "label": "H1 trigger",
+      "time_ps": 1095,
+      "kind": "trigger"
+    },
+    {
+      "label": "mutation fatal",
+      "time_ps": 1105,
+      "kind": "fatal"
+    }
+  ],
+  "lanes": [
+    {
+      "label": "clk",
+      "source": "dc_top.clk",
+      "width": 1,
+      "changes": [
+        {
+          "time_ps": 1085.0,
+          "value": "1",
+          "display": "1"
+        },
+        {
+          "time_ps": 1090.0,
+          "value": "0",
+          "display": "0"
+        },
+        {
+          "time_ps": 1095.0,
+          "value": "1",
+          "display": "1"
+        },
+        {
+          "time_ps": 1100.0,
+          "value": "0",
+          "display": "0"
+        },
+        {
+          "time_ps": 1105.0,
+          "value": "1",
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "label": "CacheRW",
+      "source": "dc_top.vif.CacheRW",
+      "width": 2,
+      "changes": [
+        {
+          "time_ps": 1085.0,
+          "value": "00",
+          "display": "b00"
+        },
+        {
+          "time_ps": 1090.0,
+          "value": "01",
+          "display": "b01"
+        },
+        {
+          "time_ps": 1100.0,
+          "value": "00",
+          "display": "b00"
+        }
+      ]
+    },
+    {
+      "label": "CacheEn",
+      "source": "dc_top.dut.CacheEn",
+      "width": 1,
+      "changes": [
+        {
+          "time_ps": 1085.0,
+          "value": "1",
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "label": "write set",
+      "source": "dc_top.dut.CacheSetData",
+      "width": 6,
+      "changes": [
+        {
+          "time_ps": 1085.0,
+          "value": "000001",
+          "display": "0x1"
+        },
+        {
+          "time_ps": 1100.0,
+          "value": "000001",
+          "display": "0x1"
+        }
+      ]
+    },
+    {
+      "label": "read set",
+      "source": "dc_top.dut.CacheSetTag",
+      "width": 6,
+      "changes": [
+        {
+          "time_ps": 1085.0,
+          "value": "000001",
+          "display": "0x1"
+        }
+      ]
+    },
+    {
+      "label": "SetDirtyWay",
+      "source": "dc_top.dut.CacheWays[0].SetDirtyWay",
+      "width": 1,
+      "changes": [
+        {
+          "time_ps": 1085.0,
+          "value": "0",
+          "display": "0"
+        },
+        {
+          "time_ps": 1090.0,
+          "value": "1",
+          "display": "1"
+        },
+        {
+          "time_ps": 1100.0,
+          "value": "0",
+          "display": "0"
+        }
+      ]
+    },
+    {
+      "label": "dirty_s",
+      "source": "dc_top.dirty_s",
+      "width": 4,
+      "changes": [
+        {
+          "time_ps": 1085.0,
+          "value": "0000",
+          "display": "b0000"
+        },
+        {
+          "time_ps": 1095.0,
+          "value": "0001",
+          "display": "b0001"
+        }
+      ]
+    },
+    {
+      "label": "Dirty way0",
+      "source": "dc_top.dut.CacheWays[0].Dirty",
+      "width": 1,
+      "changes": [
+        {
+          "time_ps": 1085.0,
+          "value": "0",
+          "display": "0"
+        },
+        {
+          "time_ps": 1105.0,
+          "value": "1",
+          "display": "1"
+        }
+      ]
+    }
+  ]
+}

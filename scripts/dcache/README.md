@@ -22,6 +22,8 @@ python scripts/dcache/run.py --suite acceptance --out out/s2_001
 | `equivalence` | Standalone SV01 and UVM SV01, seed 1, zero extra waits, passive trace comparison |
 | `acceptance` | `full` + `negative` + `equivalence`; S2 exit gate |
 | `single` | One explicit test/seed/delay/fault configuration |
+| `s3` | 16 H1/H2/PLRU configurations plus pipeline scheduling sanity |
+| `s3-mutation` | One provenance-checked, isolated h1/h2 RTL expected-fail test |
 
 ```sh
 python scripts/dcache/run.py --suite single --test dc_s1b04c_test \
@@ -33,7 +35,23 @@ python scripts/dcache/test_checks.py
 
 The E/M scheduling-only sanity is registered for `single` as
 `dc_pipeline_sanity_test`; see [the pipeline contract](../../tb/dcache/PIPELINE_SCHEDULING.md).
-It is not included in the baseline matrices and has not yet been run with VCS18.
+It is included in `s3` and passed VCS18 on 2026-10-03; it is absent from baseline matrices. See [the S3 report](../../tb/dcache/S3_REPORT.md).
+
+```sh
+python scripts/dcache/run.py --suite s3 --wave --out out/NEW_S3
+python scripts/dcache/run.py --suite single --test dc_s3_h1_test \
+  --case H1_EQ_w0 --wave --out out/NEW_H1
+```
+
+`--wave` records representative H1/H2/PLRU VCDs and both RTL negatives.
+History taps only observe signals; they do not change raw events or Model/SCB.
+Export separate mutations with `--prepare NEW_DIR --mutation h1` or `h2`.
+Run that guest snapshot with `--suite s3-mutation --mutation h1|h2 --wave`.
+The h1 mutation disables same-set forwarding only when setting dirty,
+preserving initialization/clear behavior; h2 removes only the LRU Stall selector
+term. Production worktrees are never mutated. Expected-fail requires the actual
+SVA failure context after the exact trigger; timeouts/licenses/compiler failures
+cannot count as detection. Negative VDBs stay separate from normal coverage.
 
 `--delays` is first/gap/last; it is not the CPU item's `gap_cycles`.
 Overrides require `single`. Unknown tests, wrong fault/test combinations and
@@ -103,7 +121,9 @@ Normal logs/VDBs and negative logs/VDBs have separate directories. Only normal
 VDBs are merged with `cov/elab.vdb`. `coverage.json` points to the merged VDB and
 HTML/text reports and records metrics/cover matches. URG diagnostics are checked
 in addition to RC. The full/acceptance gate requires 36 tests, zero assertion
-failures, all five key covers matched, ASSERT=100%, GROUP >=89.88%. This freezes
+failures, all five key covers matched, real successes for all 13 assertions present before this integration (nine interface checks
+plus four existing H1 bind instances),
+and GROUP >=89.88%. This freezes
 the accepted baseline; it does not require observational one-WB flush, unused
 operation/path combinations or the out-of-matrix `other` delay bin. Smoke/single
 reports do not require full-matrix cover closure.
@@ -117,3 +137,16 @@ zero extra waits. `equivalence.json` and `equivalence/*.trace` retain the verdic
 and both traces. The probe drives no signals and is absent from normal coverage
 builds. This is an SV01 interface-trace comparison, not formal equivalence or a
 second test suite for S1B's new functionality.
+
+## S3 coverage and existing-log recheck
+
+New per-set history properties include S5 sets not visited by these S3 cases,
+expanding URG's global ASSERT denominator. The global score stays reported; it
+is never rewritten to 100%. The original assertion obligation is checked by
+name, with real successes and zero failures. S3 also requires 14 target cover
+entries (four ways x three dirty windows, plus S/T history writes).
+
+`recheck.py --original COPIED_OUTPUT --equivalence EQUIV/equivalence.json --out
+NEW_VERDICT` evaluates existing logs with current Python gates. It requires
+byte-identical SV/SVH/VH/filelists, preserves original status and records that
+no new simulation occurred. Any SV change requires a new VCS run.

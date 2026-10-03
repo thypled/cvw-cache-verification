@@ -1,0 +1,104 @@
+[
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan", 
+      "-ID"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/log/vlogan_id.log", 
+    "name": "vlogan_id", 
+    "process_rc": 0, 
+    "seconds": 0.194
+  }, 
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vcs", 
+      "-ID"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/log/vcs_id.log", 
+    "name": "vcs_id", 
+    "process_rc": 0, 
+    "seconds": 0.244
+  }, 
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan", 
+      "-full64", 
+      "-sverilog", 
+      "-timescale=1ns/1ps", 
+      "-ntb_opts", 
+      "uvm-1.2"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/build/uvm", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/log/uvm/uvm_compile.log", 
+    "name": "uvm/uvm_compile", 
+    "process_rc": 0, 
+    "seconds": 11.491
+  }, 
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan", 
+      "-full64", 
+      "-sverilog", 
+      "-timescale=1ns/1ps", 
+      "-ntb_opts", 
+      "uvm-1.2", 
+      "-f", 
+      "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/build/uvm/files.f"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/build/uvm", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/log/uvm/design_compile.log", 
+    "name": "uvm/design_compile", 
+    "process_rc": 0, 
+    "seconds": 10.691
+  }, 
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vcs", 
+      "-full64", 
+      "-sverilog", 
+      "-debug_acc+all", 
+      "-sim_res=1ps", 
+      "-top", 
+      "dc_top", 
+      "-o", 
+      "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/build/uvm/dc_top.simv", 
+      "-CFLAGS", 
+      "-DVCS", 
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/etc/uvm-1.2/dpi/uvm_dpi.cc", 
+      "-cm", 
+      "line+cond+fsm+tgl+branch+assert", 
+      "-cm_dir", 
+      "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/cov/elab.vdb"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/build/uvm", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/log/uvm/elab.log", 
+    "name": "uvm/elab", 
+    "process_rc": 0, 
+    "seconds": 84.46
+  }, 
+  {
+    "argv": [
+      "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/build/uvm/dc_top.simv", 
+      "+UVM_TESTNAME=dc_s3_h2_test", 
+      "+ntb_random_seed=1", 
+      "+vcs+lic+wait", 
+      "-cm", 
+      "line+cond+fsm+tgl+branch+assert", 
+      "-cm_dir", 
+      "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/cov/rtl_negative/dc_s3_h2_test_H2_DIFF_3_h2_seed1.vdb", 
+      "+DC_FIRST_DELAY=0", 
+      "+DC_BEAT_GAP=0", 
+      "+DC_LAST_DELAY=0", 
+      "+DC_S3_CASE=H2_DIFF_3", 
+      "+DC_HISTORY_TRACE", 
+      "+DC_WAVE"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/runs/rtl_negative/dc_s3_h2_test_H2_DIFF_3_h2_seed1", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/log/rtl_negative/dc_s3_h2_test_H2_DIFF_3_h2_seed1.log", 
+    "name": "rtl_negative/dc_s3_h2_test_H2_DIFF_3_h2_seed1", 
+    "process_rc": 0, 
+    "seconds": 30.687
+  }
+]

@@ -1,0 +1,33 @@
+[
+  {
+    "assertion_failures": 1, 
+    "case_id": "H1_EQ_w0", 
+    "coverage": "/home/vcs/projects/cvw_s3_close_20261003_mut_h1_002/out/mutation_001/cov/rtl_negative/dc_s3_h1_test_H1_EQ_w0_h1_seed1.vdb", 
+    "delays": [
+      0, 
+      0, 
+      0
+    ], 
+    "expected_assertion_failure": true, 
+    "failures": [], 
+    "fault": null, 
+    "injected_fault": "h1", 
+    "kind": "rtl_negative", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_mut_h1_002/out/mutation_001/log/rtl_negative/dc_s3_h1_test_H1_EQ_w0_h1_seed1.log", 
+    "mutation": "h1", 
+    "observed_checker": [
+      "S3_H1_DIRTY_FORWARD: same-set dirty update was not forwarded"
+    ], 
+    "passed": true, 
+    "process_rc": 0, 
+    "profile": "baseline", 
+    "seed": 1, 
+    "source_commit": "75c92a68614ae6760682473ca2842218deb4b194", 
+    "source_sha256": "8302cd6cfc2883a197c639a7b7697b4189f9974386d0845ac5cbd96abf8b4904", 
+    "summary": {}, 
+    "test": "dc_s3_h1_test", 
+    "uvm_error": null, 
+    "uvm_fatal": null, 
+    "waveform": "/home/vcs/projects/cvw_s3_close_20261003_mut_h1_002/out/mutation_001/runs/rtl_negative/dc_s3_h1_test_H1_EQ_w0_h1_seed1/dc_history.vcd"
+  }
+]

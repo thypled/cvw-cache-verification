@@ -1,0 +1,356 @@
+Assertions
+
+
+Assertions by Category
+           ASSERT PROPERTIES SEQUENCES
+Total         148         81         0
+Category 0    148         81         0
+
+-------------------------------------------------------------------------------
+
+Assertions by Severity
+           ASSERT PROPERTIES SEQUENCES
+Total         148         81         0
+Severity 0    148         81         0
+
+-------------------------------------------------------------------------------
+
+Summary for Assertions
+                 NUMBER PERCENT
+Total Number        148  100.00
+Uncovered            63   42.57
+Success              85   57.43
+Failure               0    0.00
+Incomplete           64   43.24
+Without Attempts      2    1.35
+
+-------------------------------------------------------------------------------
+
+Summary for Cover Properties
+             NUMBER PERCENT
+Total Number     81  100.00
+Uncovered        65   80.25
+Matches          16   19.75
+
+-------------------------------------------------------------------------------
+
+Detail Report for Assertions
+
+Assertions Uncovered:
+                                 ASSERTIONS                                 CATEGORY SEVERITY ATTEMPTS REAL SUCCESSES FAILURES INCOMPLETE
+dc_top.dut.CacheWays[0].dirty_sva.writable.assert_dirty_different_set_read         0        0     4803              0        0          0
+dc_top.dut.CacheWays[1].dirty_sva.writable.assert_dirty_different_set_read         0        0     4803              0        0          0
+dc_top.dut.CacheWays[2].dirty_sva.writable.assert_dirty_different_set_read         0        0     4803              0        0          0
+dc_top.dut.CacheWays[3].dirty_sva.writable.assert_dirty_different_set_read         0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[10].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[11].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[12].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[13].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[14].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[15].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[16].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[17].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[18].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[19].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[20].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[21].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[22].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[23].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[24].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[25].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[26].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[27].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[28].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[29].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[2].four_way.assert_hit_history_write         0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[30].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[31].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[33].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[34].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[35].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[36].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[37].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[38].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[39].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[40].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[41].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[42].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[43].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[44].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[45].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[46].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[47].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[48].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[49].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[4].four_way.assert_hit_history_write         0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[50].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[51].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[52].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[53].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[54].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[55].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[56].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[57].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[58].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[59].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[60].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[61].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[62].four_way.assert_hit_history_write        0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[7].four_way.assert_hit_history_write         0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[8].four_way.assert_hit_history_write         0        0     4803              0        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[9].four_way.assert_hit_history_write         0        0     4803              0        0          0
+uvm_pkg.\uvm_reg_map::do_read .unnamed$$_0.unnamed$$_1                             0        0        0              0        0          0
+uvm_pkg.\uvm_reg_map::do_write .unnamed$$_0.unnamed$$_1                            0        0        0              0        0          0
+
+Assertions Success:
+                                 ASSERTIONS                                 CATEGORY SEVERITY ATTEMPTS REAL SUCCESSES FAILURES INCOMPLETE
+dc_top.dut.CacheWays[0].dirty_sva.writable.assert_dirty_same_set_forward           0        0     4803            128        0          0
+dc_top.dut.CacheWays[1].dirty_sva.writable.assert_dirty_same_set_forward           0        0     4803             29        0          0
+dc_top.dut.CacheWays[2].dirty_sva.writable.assert_dirty_same_set_forward           0        0     4803             20        0          0
+dc_top.dut.CacheWays[3].dirty_sva.writable.assert_dirty_same_set_forward           0        0     4803             40        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[0].assert_unwritten_set_holds                0        0     4803           4650        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[0].four_way.assert_hit_history_write         0        0     4803              6        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[10].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[11].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[12].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[13].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[14].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[15].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[16].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[17].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[18].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[19].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[1].assert_unwritten_set_holds                0        0     4803           4566        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[1].four_way.assert_hit_history_write         0        0     4803             81        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[20].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[21].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[22].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[23].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[24].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[25].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[26].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[27].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[28].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[29].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[2].assert_unwritten_set_holds                0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[30].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[31].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[32].assert_unwritten_set_holds               0        0     4803           4650        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[32].four_way.assert_hit_history_write        0        0     4803              6        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[33].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[34].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[35].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[36].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[37].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[38].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[39].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[3].assert_unwritten_set_holds                0        0     4803           4593        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[3].four_way.assert_hit_history_write         0        0     4803             56        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[40].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[41].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[42].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[43].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[44].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[45].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[46].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[47].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[48].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[49].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[4].assert_unwritten_set_holds                0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[50].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[51].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[52].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[53].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[54].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[55].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[56].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[57].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[58].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[59].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[5].assert_unwritten_set_holds                0        0     4803           4645        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[5].four_way.assert_hit_history_write         0        0     4803              7        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[60].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[61].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[62].assert_unwritten_set_holds               0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[63].assert_unwritten_set_holds               0        0     4803           4638        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[63].four_way.assert_hit_history_write        0        0     4803              9        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[6].assert_unwritten_set_holds                0        0     4803           4493        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[6].four_way.assert_hit_history_write         0        0     4803             71        0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[7].assert_unwritten_set_holds                0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[8].assert_unwritten_set_holds                0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[9].assert_unwritten_set_holds                0        0     4803           4659        0         36
+dc_top.sva.assert_ack_is_one_cycle                                                 0        0     4803            165        0          0
+dc_top.sva.assert_ack_with_beat_only_on_last                                       0        0     4803             19        0          0
+dc_top.sva.assert_bus_address_known_and_aligned                                    0        0     4803           1971        0          0
+dc_top.sva.assert_bus_eventually_ack                                               0        0     4803           1806        0          0
+dc_top.sva.assert_bus_request_stable_until_ack                                     0        0     4803           1806        0          0
+dc_top.sva.assert_cache_bus_rw_no_x                                                0        0     4803           4695        0          0
+dc_top.sva.assert_cache_bus_rw_onehot0                                             0        0     4803           4695        0          0
+dc_top.sva.assert_cpu_fields_held_while_stalled                                    0        0     4803           2032        0          0
+dc_top.sva.assert_wb_beat_known                                                    0        0     4803            184        0          0
+uvm_pkg.\uvm_component_name_check_visitor::visit .unnamed$$_0                      0        0     1008           1008        0          0
+
+Assertions Incomplete:
+                             ASSERTIONS                              CATEGORY SEVERITY ATTEMPTS REAL SUCCESSES FAILURES INCOMPLETE
+dc_top.dut.vict.cacheLRU.lru_sva.sets[0].assert_unwritten_set_holds         0        0     4803           4650        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[10].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[11].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[12].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[13].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[14].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[15].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[16].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[17].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[18].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[19].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[1].assert_unwritten_set_holds         0        0     4803           4566        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[20].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[21].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[22].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[23].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[24].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[25].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[26].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[27].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[28].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[29].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[2].assert_unwritten_set_holds         0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[30].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[31].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[32].assert_unwritten_set_holds        0        0     4803           4650        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[33].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[34].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[35].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[36].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[37].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[38].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[39].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[3].assert_unwritten_set_holds         0        0     4803           4593        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[40].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[41].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[42].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[43].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[44].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[45].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[46].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[47].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[48].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[49].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[4].assert_unwritten_set_holds         0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[50].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[51].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[52].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[53].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[54].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[55].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[56].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[57].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[58].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[59].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[5].assert_unwritten_set_holds         0        0     4803           4645        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[60].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[61].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[62].assert_unwritten_set_holds        0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[63].assert_unwritten_set_holds        0        0     4803           4638        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[6].assert_unwritten_set_holds         0        0     4803           4493        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[7].assert_unwritten_set_holds         0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[8].assert_unwritten_set_holds         0        0     4803           4659        0         36
+dc_top.dut.vict.cacheLRU.lru_sva.sets[9].assert_unwritten_set_holds         0        0     4803           4659        0         36
+
+Assertions Without Attempts:
+                       ASSERTIONS                       CATEGORY SEVERITY ATTEMPTS REAL SUCCESSES FAILURES INCOMPLETE
+uvm_pkg.\uvm_reg_map::do_read .unnamed$$_0.unnamed$$_1         0        0        0              0        0          0
+uvm_pkg.\uvm_reg_map::do_write .unnamed$$_0.unnamed$$_1        0        0        0              0        0          0
+
+-------------------------------------------------------------------------------
+
+Detail Report for Cover Properties
+
+Cover Properties Uncovered:
+                              COVER PROPERTIES                              CATEGORY SEVERITY ATTEMPTS MATCHES INCOMPLETE
+dc_top.dut.CacheWays[0].dirty_sva.writable.cover_h1_different_set_update           0        0     4803       0          0
+dc_top.dut.CacheWays[1].dirty_sva.writable.cover_h1_clean_to_dirty_same_set        0        0     4803       0          0
+dc_top.dut.CacheWays[1].dirty_sva.writable.cover_h1_different_set_update           0        0     4803       0          0
+dc_top.dut.CacheWays[1].dirty_sva.writable.cover_h1_dirty_to_clean_same_set        0        0     4803       0          0
+dc_top.dut.CacheWays[2].dirty_sva.writable.cover_h1_clean_to_dirty_same_set        0        0     4803       0          0
+dc_top.dut.CacheWays[2].dirty_sva.writable.cover_h1_different_set_update           0        0     4803       0          0
+dc_top.dut.CacheWays[2].dirty_sva.writable.cover_h1_dirty_to_clean_same_set        0        0     4803       0          0
+dc_top.dut.CacheWays[3].dirty_sva.writable.cover_h1_different_set_update           0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[10].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[11].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[12].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[13].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[14].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[15].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[16].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[17].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[18].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[19].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[20].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[21].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[22].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[23].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[24].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[25].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[26].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[27].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[28].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[29].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[2].four_way.cover_hit_history_write          0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[30].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[31].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[33].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[34].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[35].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[36].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[37].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[38].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[39].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[40].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[41].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[42].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[43].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[44].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[45].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[46].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[47].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[48].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[49].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[4].four_way.cover_hit_history_write          0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[50].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[51].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[52].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[53].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[54].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[55].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[56].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[57].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[58].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[59].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[60].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[61].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[62].four_way.cover_hit_history_write         0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[7].four_way.cover_hit_history_write          0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[8].four_way.cover_hit_history_write          0        0     4803       0          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[9].four_way.cover_hit_history_write          0        0     4803       0          0
+
+Cover Properties Matches:
+                              COVER PROPERTIES                              CATEGORY SEVERITY ATTEMPTS MATCHES INCOMPLETE
+dc_top.dut.CacheWays[0].dirty_sva.writable.cover_h1_clean_to_dirty_same_set        0        0     4803      23          0
+dc_top.dut.CacheWays[0].dirty_sva.writable.cover_h1_dirty_to_clean_same_set        0        0     4803      20          0
+dc_top.dut.CacheWays[3].dirty_sva.writable.cover_h1_clean_to_dirty_same_set        0        0     4803      10          0
+dc_top.dut.CacheWays[3].dirty_sva.writable.cover_h1_dirty_to_clean_same_set        0        0     4803       3          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[0].four_way.cover_hit_history_write          0        0     4803       6          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[1].four_way.cover_hit_history_write          0        0     4803      81          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[32].four_way.cover_hit_history_write         0        0     4803       6          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[3].four_way.cover_hit_history_write          0        0     4803      56          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[5].four_way.cover_hit_history_write          0        0     4803       7          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[63].four_way.cover_hit_history_write         0        0     4803       9          0
+dc_top.dut.vict.cacheLRU.lru_sva.sets[6].four_way.cover_hit_history_write          0        0     4803      71          0
+dc_top.sva.cover_ack_with_wb_beat                                                  0        0     4803      19          0
+dc_top.sva.cover_bus_ack                                                           0        0     4803     165          0
+dc_top.sva.cover_bus_request                                                       0        0     4803    1806          0
+dc_top.sva.cover_cpu_stall                                                         0        0     4803    2032          0
+dc_top.sva.cover_wb_service                                                        0        0     4803     184          0
+
+

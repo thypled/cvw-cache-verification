@@ -1,0 +1,42 @@
+# same_timestamp_policy=last_record_wins
+time_ps,signal,value
+1625.0,clk,1
+1630.0,clk,0
+1635.0,clk,1
+1640.0,clk,0
+1645.0,clk,1
+1650.0,clk,0
+1655.0,clk,1
+1660.0,clk,0
+1665.0,clk,1
+1670.0,clk,0
+1675.0,clk,1
+1680.0,clk,0
+1625.0,Stall,0
+1630.0,Stall,1
+1660.0,Stall,0
+1625.0,PAdr,0x0
+1630.0,PAdr,0x4040
+1670.0,PAdr,0x3080
+1680.0,PAdr,0x0
+1625.0,NextSet,0x40
+1630.0,NextSet,0x80
+1680.0,NextSet,0x0
+1625.0,CacheEn,1
+1630.0,CacheEn,0
+1660.0,CacheEn,1
+1625.0,LRU read set,0x1
+1630.0,LRU read set,0x1
+1660.0,LRU read set,0x2
+1680.0,LRU read set,0x0
+1625.0,CurrLRU,b110
+1635.0,CurrLRU,b010
+1665.0,CurrLRU,b100
+1675.0,CurrLRU,b001
+1625.0,NextLRU,b110
+1630.0,NextLRU,b010
+1665.0,NextLRU,b000
+1670.0,NextLRU,b001
+1680.0,NextLRU,b111
+1625.0,LRUMemory[S],b110
+1665.0,LRUMemory[S],b010

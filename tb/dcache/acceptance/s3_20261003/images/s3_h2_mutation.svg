@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="708" viewBox="0 0 1260 708">
+<rect width="100%" height="100%" fill="white"/>
+<style>text{font-family:monospace}.label{font-size:20px;fill:#18212b}.value{font-size:20px;fill:#112233}.grid{stroke:#d9e0e7;stroke-width:1}.lane{stroke:#edf0f3;stroke-width:1}.marker{stroke:#52606d;stroke-width:2}.marker.fatal{stroke:#c62828}.markertext{font-size:20px;fill:#334e68;font-weight:bold}.markertext.fatal{fill:#b71c1c}</style>
+<text x="210" y="42" font-size="24" font-weight="bold">S3 H2 - mutation - real VCD evidence</text>
+<text x="210" y="72" font-size="16">window 1625..1675 ps</text>
+<line class="grid" x1="210.00" y1="198" x2="210.00" y2="662"/>
+<text x="212.00" y="695" text-anchor="start" font-size="18">1625</text>
+<line class="grid" x1="414.40" y1="198" x2="414.40" y2="662"/>
+<text x="414.40" y="695" text-anchor="middle" font-size="18">1635</text>
+<line class="grid" x1="618.80" y1="198" x2="618.80" y2="662"/>
+<text x="618.80" y="695" text-anchor="middle" font-size="18">1645</text>
+<line class="grid" x1="823.20" y1="198" x2="823.20" y2="662"/>
+<text x="823.20" y="695" text-anchor="middle" font-size="18">1655</text>
+<line class="grid" x1="1027.60" y1="198" x2="1027.60" y2="662"/>
+<text x="1027.60" y="695" text-anchor="middle" font-size="18">1665</text>
+<line class="grid" x1="1232.00" y1="198" x2="1232.00" y2="662"/>
+<text x="1230.00" y="695" text-anchor="end" font-size="18">1675</text>
+<line class="marker" x1="414.40" y1="194" x2="414.40" y2="662"/>
+<text class="markertext" x="418.40" y="204" text-anchor="start">HOLD 1 1635ps</text>
+<line class="marker" x1="618.80" y1="194" x2="618.80" y2="662"/>
+<text class="markertext" x="622.80" y="181" text-anchor="start">HOLD 2 1645ps</text>
+<line class="marker" x1="823.20" y1="194" x2="823.20" y2="662"/>
+<text class="markertext" x="827.20" y="158" text-anchor="start">HOLD 3 1655ps</text>
+<line class="marker" x1="1027.60" y1="194" x2="1027.60" y2="662"/>
+<text class="markertext" x="1031.60" y="135" text-anchor="start">release 1665ps</text>
+<line class="marker fatal" x1="1232.00" y1="194" x2="1232.00" y2="662"/>
+<text class="markertext fatal" x="1236.00" y="112" text-anchor="end">SVA detects 1675ps</text>
+<line class="lane" x1="0" y1="261" x2="1260" y2="261"/>
+<text class="label" x="12" y="244">clk</text>
+<polyline fill="none" stroke="#245c9c" stroke-width="3" points="210.00,222 312.20,222 312.20,250 414.40,250 414.40,222 516.60,222 516.60,250 618.80,250 618.80,222 721.00,222 721.00,250 823.20,250 823.20,222 925.40,222 925.40,250 1027.60,250 1027.60,222 1129.80,222 1129.80,250 1232.00,250 1232.00,222 1232.00,222"/>
+<line class="lane" x1="0" y1="311" x2="1260" y2="311"/>
+<text class="label" x="12" y="294">Stall</text>
+<polyline fill="none" stroke="#7a3e9d" stroke-width="3" points="210.00,300 312.20,300 312.20,272 925.40,272 925.40,300 1232.00,300"/>
+<line class="lane" x1="0" y1="361" x2="1260" y2="361"/>
+<text class="label" x="12" y="344">PAdr</text>
+<line x1="210.00" y1="337" x2="1232.00" y2="337" stroke="#147a55" stroke-width="3"/>
+<text class="value" x="261.10" y="322" text-anchor="middle">0x0</text>
+<line x1="312.20" y1="325" x2="312.20" y2="349" stroke="#147a55" stroke-width="2"/>
+<text class="value" x="721.00" y="322" text-anchor="middle">0x4040</text>
+<line x1="1129.80" y1="325" x2="1129.80" y2="349" stroke="#147a55" stroke-width="2"/>
+<text class="value" x="1180.90" y="322" text-anchor="middle">0x3080</text>
+<line class="lane" x1="0" y1="411" x2="1260" y2="411"/>
+<text class="label" x="12" y="394">NextSet</text>
+<line x1="210.00" y1="387" x2="1232.00" y2="387" stroke="#a85d14" stroke-width="3"/>
+<text class="value" x="261.10" y="372" text-anchor="middle">0x40</text>
+<line x1="312.20" y1="375" x2="312.20" y2="399" stroke="#a85d14" stroke-width="2"/>
+<text class="value" x="772.10" y="372" text-anchor="middle">0x80</text>
+<line class="lane" x1="0" y1="461" x2="1260" y2="461"/>
+<text class="label" x="12" y="444">CacheEn</text>
+<polyline fill="none" stroke="#227c88" stroke-width="3" points="210.00,422 312.20,422 312.20,450 925.40,450 925.40,422 1232.00,422"/>
+<line class="lane" x1="0" y1="511" x2="1260" y2="511"/>
+<text class="label" x="12" y="494">LRU read set</text>
+<line x1="210.00" y1="487" x2="1232.00" y2="487" stroke="#9a2e52" stroke-width="3"/>
+<text class="value" x="261.10" y="472" text-anchor="middle">0x1</text>
+<line x1="312.20" y1="475" x2="312.20" y2="499" stroke="#9a2e52" stroke-width="2"/>
+<text class="value" x="772.10" y="472" text-anchor="middle">0x2</text>
+<line class="lane" x1="0" y1="561" x2="1260" y2="561"/>
+<text class="label" x="12" y="544">CurrLRU</text>
+<line x1="210.00" y1="537" x2="1232.00" y2="537" stroke="#3f6f1f" stroke-width="3"/>
+<text class="value" x="312.20" y="522" text-anchor="middle">b110</text>
+<line x1="414.40" y1="525" x2="414.40" y2="549" stroke="#3f6f1f" stroke-width="2"/>
+<text class="value" x="823.20" y="522" text-anchor="middle">b100</text>
+<line class="lane" x1="0" y1="611" x2="1260" y2="611"/>
+<text class="label" x="12" y="594">NextLRU</text>
+<line x1="210.00" y1="587" x2="1232.00" y2="587" stroke="#5a4a9a" stroke-width="3"/>
+<text class="value" x="261.10" y="572" text-anchor="middle">b110</text>
+<line x1="312.20" y1="575" x2="312.20" y2="599" stroke="#5a4a9a" stroke-width="2"/>
+<text class="value" x="363.30" y="572" text-anchor="middle">b010</text>
+<line x1="414.40" y1="575" x2="414.40" y2="599" stroke="#5a4a9a" stroke-width="2"/>
+<text class="value" x="772.10" y="572" text-anchor="middle">b000</text>
+<line x1="1129.80" y1="575" x2="1129.80" y2="599" stroke="#5a4a9a" stroke-width="2"/>
+<text class="value" x="1180.90" y="572" text-anchor="middle">b001</text>
+<line class="lane" x1="0" y1="661" x2="1260" y2="661"/>
+<text class="label" x="12" y="644">LRUMemory[S]</text>
+<line x1="210.00" y1="637" x2="1232.00" y2="637" stroke="#8e3e30" stroke-width="3"/>
+<text class="value" x="618.80" y="622" text-anchor="middle">b110</text>
+<line x1="1027.60" y1="625" x2="1027.60" y2="649" stroke="#8e3e30" stroke-width="2"/>
+<text class="value" x="1129.80" y="622" text-anchor="middle">b000</text>
+</svg>

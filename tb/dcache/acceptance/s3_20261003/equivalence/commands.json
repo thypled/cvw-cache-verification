@@ -1,0 +1,138 @@
+[
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan", 
+      "-ID"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/log/vlogan_id.log", 
+    "name": "vlogan_id", 
+    "process_rc": 0, 
+    "seconds": 0.196
+  }, 
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vcs", 
+      "-ID"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/log/vcs_id.log", 
+    "name": "vcs_id", 
+    "process_rc": 0, 
+    "seconds": 0.256
+  }, 
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan", 
+      "-full64", 
+      "-sverilog", 
+      "-timescale=1ns/1ps", 
+      "-f", 
+      "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/build/equiv_sv/files.f"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/build/equiv_sv", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/log/equiv_sv/design_compile.log", 
+    "name": "equiv_sv/design_compile", 
+    "process_rc": 0, 
+    "seconds": 10.325
+  }, 
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vcs", 
+      "-full64", 
+      "-sverilog", 
+      "-debug_acc+all", 
+      "-sim_res=1ps", 
+      "-top", 
+      "tb_cache", 
+      "-o", 
+      "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/build/equiv_sv/tb_cache.simv"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/build/equiv_sv", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/log/equiv_sv/elab.log", 
+    "name": "equiv_sv/elab", 
+    "process_rc": 0, 
+    "seconds": 71.92
+  }, 
+  {
+    "argv": [
+      "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/build/equiv_sv/tb_cache.simv", 
+      "+ntb_random_seed=1", 
+      "+vcs+lic+wait"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/build/equiv_sv", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/log/equiv_sv/run.log", 
+    "name": "equiv_sv/run", 
+    "process_rc": 0, 
+    "seconds": 30.232
+  }, 
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan", 
+      "-full64", 
+      "-sverilog", 
+      "-timescale=1ns/1ps", 
+      "-ntb_opts", 
+      "uvm-1.2"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/build/equiv_uvm", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/log/equiv_uvm/uvm_compile.log", 
+    "name": "equiv_uvm/uvm_compile", 
+    "process_rc": 0, 
+    "seconds": 11.595
+  }, 
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan", 
+      "-full64", 
+      "-sverilog", 
+      "-timescale=1ns/1ps", 
+      "-ntb_opts", 
+      "uvm-1.2", 
+      "-f", 
+      "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/build/equiv_uvm/files.f"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/build/equiv_uvm", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/log/equiv_uvm/design_compile.log", 
+    "name": "equiv_uvm/design_compile", 
+    "process_rc": 0, 
+    "seconds": 10.927
+  }, 
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vcs", 
+      "-full64", 
+      "-sverilog", 
+      "-debug_acc+all", 
+      "-sim_res=1ps", 
+      "-top", 
+      "dc_top", 
+      "-o", 
+      "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/build/equiv_uvm/dc_top.simv", 
+      "-CFLAGS", 
+      "-DVCS", 
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/etc/uvm-1.2/dpi/uvm_dpi.cc"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/build/equiv_uvm", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/log/equiv_uvm/elab.log", 
+    "name": "equiv_uvm/elab", 
+    "process_rc": 0, 
+    "seconds": 84.874
+  }, 
+  {
+    "argv": [
+      "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/build/equiv_uvm/dc_top.simv", 
+      "+ntb_random_seed=1", 
+      "+vcs+lic+wait", 
+      "+UVM_TESTNAME=dc_test", 
+      "+DC_FIRST_DELAY=0", 
+      "+DC_BEAT_GAP=0", 
+      "+DC_LAST_DELAY=0"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/build/equiv_uvm", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/log/equiv_uvm/run.log", 
+    "name": "equiv_uvm/run", 
+    "process_rc": 0, 
+    "seconds": 30.443
+  }
+]

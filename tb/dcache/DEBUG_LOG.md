@@ -365,3 +365,74 @@ sleep/network loss and a stopped license daemon; neither is counted.
 
 `python3 scripts/dcache/test_checks.py` passed all 7 parser tests. No full
 acceptance, H1 four-way recipe, or H2 validation was run for this source.
+
+## S3 H1/H2 completion — 2026-10-03
+
+Integrated independent four-way hit-history and unauthorized-storage-write SVA
+in dc_lru_sva.sv. The expected update uses the sampled stored tree and actual
+HitWay, never DUT CurrLRU/NextLRU or its read-address mux. Added the known
+different-set dirty-read check and three per-way dirty trigger covers.
+New UVM recipes exercise all four H1 EQ/NEQ ways, H2 control/same-set/1-3
+cycle holds/swapped sets, and tree-PLRU versus true-LRU. Production RTL,
+legacy BFM, Model/SCB prediction and raw event schema are unchanged.
+
+VCS18-only gates both report O-2018.09-SP2_Full64. Every valid build/run uses
+VCS_USE_MALLOC=1, VCS_TARGET_ARCH=linux64, and cleared VCS_ARCH_OVERRIDE,
+private WORK/setup and the VCS18 UVM DPI. Compile/elaboration RCs are 0.
+
+- Normal: 16 S3 directed configurations plus pipeline sanity, and all 36
+  baseline normal runs: 53 runs, RC=0, UVM_ERROR/FATAL=0, SVA failures=0,
+  exact operation/bus/comparison counts and drained pending/plan state.
+- Two original checker-fault negatives detected their designated diagnostics.
+- SV01 legacy/UVM pair both RC=0; all six transaction/data traces agree.
+- H1 isolated set-dirty-forward mutation: genuine clean-to-dirty trigger at
+  1095 ps, dirty storage becomes 1 but Dirty remains 0;
+  S3_H1_DIRTY_FORWARD detects at 1105 ps.
+- H2 isolated no-Stall-LRU-selection mutation: S old tree=110, S way3 hit;
+  release at 1665 ps writes 000 instead of independent 010;
+  S3_H2_LRU_WRITE detects at 1675 ps before downstream bus replacement.
+- Both RTL-negative process RCs are 0 but the intended SVA fatal is present.
+  Final UVM severity/DC_SUMMARY are unavailable due to early termination;
+  trigger, property failure context, precise primary ID and source are required.
+- H1/H2 mandatory cover entries: 14/14 nonzero. Baseline original assertions
+  have real successes 13/13, all five original covers hit, GROUP=89.88%.
+  PLRU discriminator first WB is 0x3040 (way2), at 840 ps.
+
+URG loaded each elaboration design DB together with normal run DBs; normal
+and negative databases are isolated. The new per-set properties expand the
+global ASSERT denominator with unvisited S5 sets (S3 global ASSERT=46.90%,
+baseline=44.25%). The old total-score baseline gate therefore reported FAIL
+after all runs passed. Original status is preserved. Current gates check the
+original 13 properties individually and all S3 target covers; all existing
+logs were rechecked after byte-exact SV/SVH/VH/filelist identity validation.
+This is explicit Python postprocessing, not a claim of new simulation.
+13 adversarial parser/recheck tests passed. No SV changed after the valid
+normal/mutation snapshots were compiled.
+
+Invalid development attempts are not counted: source _001 failed elaboration
+on VCS18's unsupported direct-interface dump argument; the initial h1
+mutation removed clear forwarding too and failed at the first refill's
+unknown old dirty read; initial h2 detection was rejected by the old parser's
+single-line Fatal assumption. The valid _002 h1 mutation preserves clear
+forwarding and targets set-dirty forwarding only; both valid negatives require
+the actual intended trigger and VCS18 property failure context.
+
+Normal guest source: /home/vcs/projects/cvw_s3_close_20261003_002; outputs
+out/s3_001, out/acceptance_001 and out/equivalence_001. Mutation guest sources:
+/home/vcs/projects/cvw_s3_close_20261003_mut_h1_002 and
+/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002; output out/mutation_001.
+
+Normal source manifest: `d2b1b5138bff6509291b119498f460c3731f4f7c921e086caf6bcf731e2d817b`.
+H1 mutation source manifest: `8302cd6cfc2883a197c639a7b7697b4189f9974386d0845ac5cbd96abf8b4904`.
+H2 mutation source manifest: `34ad05e02cc29377a65eb950d0c840d94a333bfd379a88c0ba791f5723c44977`.
+
+Committed evidence index: tb/dcache/acceptance/s3_20261003/summary.json,
+source/commands/results/status, current recheck verdicts, actual filelists,
+cover/assert reports, mutation patches/logs, and four VCD-extracted SVG/PNG/
+CSV/JSON windows. Full VCD/VDB/builds stay under the corresponding host out/
+directories; S3_VCD_evidence.zip bundles the four full original VCDs.
+Report: tb/dcache/S3_REPORT.md and output/pdf/s3_h1_h2_report.pdf.
+
+S3 exit conditions are met in the fixed-cache historical-mechanism scope.
+No complete old CPU/SoC replay, CMO/kill or full-set coverage claim is made.
+Next stage: S4, awaiting the user's next task.

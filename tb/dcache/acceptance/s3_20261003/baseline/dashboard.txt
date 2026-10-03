@@ -1,0 +1,33 @@
+Dashboard
+
+Date: Sat Oct  3 15:47:04 2026
+
+User: vcs
+
+Version: O-2018.09-SP2
+Command line: urg -full64 -dir /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/elab.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_test_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_test_baseline_seed2.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_test_baseline_seed3.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b_test_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b_test_baseline_seed2.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b_test_baseline_seed3.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b02_test_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b02_test_baseline_seed2.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b02_test_baseline_seed3.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b03_test_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b03_test_baseline_seed2.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b03_test_baseline_seed3.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04a_test_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04a_test_baseline_seed2.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04a_test_baseline_seed3.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04b_test_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04b_test_baseline_seed2.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04b_test_baseline_seed3.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04c_test_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04c_test_baseline_seed2.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04c_test_baseline_seed3.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b05_test_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b05_test_baseline_seed2.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b05_test_baseline_seed3.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b03_test_first2_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b03_test_gap1_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b03_test_last2_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b03_test_combined212_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04b_test_first2_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04b_test_gap1_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04b_test_last2_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04b_test_combined212_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04c_test_first2_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04c_test_gap1_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04c_test_last2_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/normal/dc_s1b04c_test_combined212_seed1.vdb -dbname /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/merged_normal -report /home/vcs/projects/cvw_s3_close_20261003_002/out/acceptance_001/cov/report_normal -format both
+Number of tests: 36
+
+-------------------------------------------------------------------------------
+Total Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT GROUP  
+ 71.53  74.48  76.36  81.93  61.11  72.71  44.25  89.88 
+
+
+-------------------------------------------------------------------------------
+Hierarchical coverage data for top-level instances 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT NAME   
+ 68.47  74.48  76.36  81.93  61.11  72.71  44.25 dc_top 
+
+
+-------------------------------------------------------------------------------
+Total Module Definition Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT 
+ 69.80  79.55  71.19  87.07  61.11  75.00  44.86 
+
+
+-------------------------------------------------------------------------------
+Total Groups Coverage Summary 
+SCORE  INST SCORE WEIGHT 
+ 89.88  89.88     1      
+

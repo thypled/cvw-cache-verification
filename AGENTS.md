@@ -2,7 +2,7 @@
 
 ## 项目定位
 
-这是 CVW D-cache 验证平台项目，当前 `tb/dcache/` 下的 UVM 验证环境已完成 S1B/S2 验收，下一阶段是 S3 bug 复现。
+这是 CVW D-cache 验证平台项目，当前 `tb/dcache/` 下的 UVM 验证环境已完成 S1B/S2/S3 验收，下一阶段是 S4 CMO/合法 kill。
 
 GitHub 目标仓库：
 
@@ -98,11 +98,14 @@ https://github.com/thypled/cvw-cache-verification.git
 ## 当前阶段提示
 
 当前已确认的 LOAD/STORE、dirty eviction/refetch、FLUSH_ALL 以及 06A～06E 已有实现。
-S1B 已完成 2026-09-22 VCS18 动态验收：36 个正常 runs 通过、2 个 checker 负例按预期检出。证据与源快照 manifest 见 `tb/dcache/DEBUG_LOG.md`；不得将该 PASS 自动套用到后续修改。S2 也已完成统一入口复现及 SV01 双边对照，证据见 `tb/dcache/S2_ACCEPTANCE.md`。下一阶段为 S3。
+S3 于 2026-10-03 完成：16 个 H1/H2/PLRU 配置、pipeline sanity、S2 底座、SV01 双边
+轨迹，以及两个隔离 RTL mutation 的 SVA 检出。范围与实际源快照/当前门禁重判方式
+见 `tb/dcache/S3_REPORT.md`。H2 独立检查 LRUMemory hit 更新，不用 DUT NextLRU 作期望。
+S1B 已完成 2026-09-22 VCS18 动态验收：36 个正常 runs 通过、2 个 checker 负例按预期检出。证据与源快照 manifest 见 `tb/dcache/DEBUG_LOG.md`；不得将该 PASS 自动套用到后续修改。S2 也已完成统一入口复现及 SV01 双边对照，证据见 `tb/dcache/S2_ACCEPTANCE.md`。下一阶段为 S4。
 
 - 活动入口、计数期望、剩余差异与交接要求见 [tb/dcache/README.md](tb/dcache/README.md)。
 - 固定等待和 drain 见 [1B06_AB.md](tb/dcache/1B06_AB.md)，功能覆盖见 [1B06_D.md](tb/dcache/1B06_D.md)。
-- `gap_cycles` 默认 0；已有场景保持串行安全调度。相邻 E/M、Stall 和 CMO 不在当前范围。
+- `gap_cycles` 默认 0；已有场景保持串行安全调度。相邻 E/M、有限 Stall 已由 S3 的 opt-in profile 验收；CMO/kill 归 S4。
 - 06E 两个默认关闭的最小注入入口已分别检出通过；正常/负例的日志和 coverage 必须保持隔离。
 - 后续修改继续遵循上述分层、ownership 和 VCS18 规则，并保持独立提交。
 

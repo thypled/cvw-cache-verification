@@ -1,0 +1,11 @@
+--- normal/src/cache/cacheway.sv
++++ h1/src/cache/cacheway.sv
+@@ -171,7 +171,7 @@
+         Dirty <= DirtyBits[CacheSetTag];
+         if ((SetDirtyWay | ClearDirtyWay) & ~FlushStage) begin
+           DirtyBits[CacheSetData] <= SetDirtyWay; // exclusion-tag: cache UpdateDirty
+-          if (CacheSetData == CacheSetTag) Dirty <= SetDirtyWay;
++          if (CacheSetData == CacheSetTag) Dirty <= SetDirtyWay ? DirtyBits[CacheSetTag] : 1'b0;
+           else Dirty <= DirtyBits[CacheSetTag];
+         end
+       end

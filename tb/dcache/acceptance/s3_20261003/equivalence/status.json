@@ -1,0 +1,18 @@
+{
+  "equivalence": {
+    "passed": true, 
+    "records": 6, 
+    "scope": "SV01 only, two explicit loads at 0x48, fixed delays (0,0,0), cycle relative to first request", 
+    "sv_trace": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/equivalence/sv.trace", 
+    "uvm_trace": "/home/vcs/projects/cvw_s3_close_20261003_002/out/equivalence_001/equivalence/uvm.trace"
+  }, 
+  "finished_utc": "2026-10-03T07:41:03Z", 
+  "negative": 0, 
+  "normal": 0, 
+  "passed": true, 
+  "rtl_negative": 0, 
+  "source_commit": "75c92a68614ae6760682473ca2842218deb4b194", 
+  "source_sha256": "d2b1b5138bff6509291b119498f460c3731f4f7c921e086caf6bcf731e2d817b", 
+  "started_utc": "2026-10-03T07:36:52Z", 
+  "suite": "equivalence"
+}

@@ -1,0 +1,269 @@
+{
+  "bug": "h2",
+  "mode": "mutation",
+  "vcd": "out/s3_close_20261003_mut_h2_002/evidence/runs/rtl_negative/dc_s3_h2_test_H2_DIFF_3_h2_seed1/dc_history.vcd",
+  "log": "out/s3_close_20261003_mut_h2_002/evidence/log/rtl_negative/dc_s3_h2_test_H2_DIFF_3_h2_seed1.log",
+  "vcd_end_ps": 1675.0,
+  "timestamp_policy": "last_record_wins",
+  "window_ps": {
+    "start": 1625.0,
+    "end": 1675.0
+  },
+  "markers": [
+    {
+      "label": "HOLD 1",
+      "time_ps": 1635,
+      "kind": "hold"
+    },
+    {
+      "label": "HOLD 2",
+      "time_ps": 1645,
+      "kind": "hold"
+    },
+    {
+      "label": "HOLD 3",
+      "time_ps": 1655,
+      "kind": "hold"
+    },
+    {
+      "label": "release",
+      "time_ps": 1665,
+      "kind": "release"
+    },
+    {
+      "label": "SVA detects",
+      "time_ps": 1675,
+      "kind": "fatal"
+    }
+  ],
+  "lanes": [
+    {
+      "label": "clk",
+      "source": "dc_top.clk",
+      "width": 1,
+      "changes": [
+        {
+          "time_ps": 1625.0,
+          "value": "1",
+          "display": "1"
+        },
+        {
+          "time_ps": 1630.0,
+          "value": "0",
+          "display": "0"
+        },
+        {
+          "time_ps": 1635.0,
+          "value": "1",
+          "display": "1"
+        },
+        {
+          "time_ps": 1640.0,
+          "value": "0",
+          "display": "0"
+        },
+        {
+          "time_ps": 1645.0,
+          "value": "1",
+          "display": "1"
+        },
+        {
+          "time_ps": 1650.0,
+          "value": "0",
+          "display": "0"
+        },
+        {
+          "time_ps": 1655.0,
+          "value": "1",
+          "display": "1"
+        },
+        {
+          "time_ps": 1660.0,
+          "value": "0",
+          "display": "0"
+        },
+        {
+          "time_ps": 1665.0,
+          "value": "1",
+          "display": "1"
+        },
+        {
+          "time_ps": 1670.0,
+          "value": "0",
+          "display": "0"
+        },
+        {
+          "time_ps": 1675.0,
+          "value": "1",
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "label": "Stall",
+      "source": "dc_top.vif.Stall",
+      "width": 1,
+      "changes": [
+        {
+          "time_ps": 1625.0,
+          "value": "0",
+          "display": "0"
+        },
+        {
+          "time_ps": 1630.0,
+          "value": "1",
+          "display": "1"
+        },
+        {
+          "time_ps": 1660.0,
+          "value": "0",
+          "display": "0"
+        }
+      ]
+    },
+    {
+      "label": "PAdr",
+      "source": "dc_top.vif.PAdr",
+      "width": 56,
+      "changes": [
+        {
+          "time_ps": 1625.0,
+          "value": "00000000000000000000000000000000000000000000000000000000",
+          "display": "0x0"
+        },
+        {
+          "time_ps": 1630.0,
+          "value": "00000000000000000000000000000000000000000100000001000000",
+          "display": "0x4040"
+        },
+        {
+          "time_ps": 1670.0,
+          "value": "00000000000000000000000000000000000000000011000010000000",
+          "display": "0x3080"
+        }
+      ]
+    },
+    {
+      "label": "NextSet",
+      "source": "dc_top.vif.NextSet",
+      "width": 12,
+      "changes": [
+        {
+          "time_ps": 1625.0,
+          "value": "000001000000",
+          "display": "0x40"
+        },
+        {
+          "time_ps": 1630.0,
+          "value": "000010000000",
+          "display": "0x80"
+        }
+      ]
+    },
+    {
+      "label": "CacheEn",
+      "source": "dc_top.dut.CacheEn",
+      "width": 1,
+      "changes": [
+        {
+          "time_ps": 1625.0,
+          "value": "1",
+          "display": "1"
+        },
+        {
+          "time_ps": 1630.0,
+          "value": "0",
+          "display": "0"
+        },
+        {
+          "time_ps": 1660.0,
+          "value": "1",
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "label": "LRU read set",
+      "source": "dc_top.dut.CacheSetLRU",
+      "width": 6,
+      "changes": [
+        {
+          "time_ps": 1625.0,
+          "value": "000001",
+          "display": "0x1"
+        },
+        {
+          "time_ps": 1630.0,
+          "value": "000010",
+          "display": "0x2"
+        }
+      ]
+    },
+    {
+      "label": "CurrLRU",
+      "source": "dc_top.history_curr",
+      "width": 3,
+      "changes": [
+        {
+          "time_ps": 1625.0,
+          "value": "110",
+          "display": "b110"
+        },
+        {
+          "time_ps": 1635.0,
+          "value": "100",
+          "display": "b100"
+        },
+        {
+          "time_ps": 1675.0,
+          "value": "001",
+          "display": "b001"
+        }
+      ]
+    },
+    {
+      "label": "NextLRU",
+      "source": "dc_top.history_next",
+      "width": 3,
+      "changes": [
+        {
+          "time_ps": 1625.0,
+          "value": "110",
+          "display": "b110"
+        },
+        {
+          "time_ps": 1630.0,
+          "value": "010",
+          "display": "b010"
+        },
+        {
+          "time_ps": 1635.0,
+          "value": "000",
+          "display": "b000"
+        },
+        {
+          "time_ps": 1670.0,
+          "value": "001",
+          "display": "b001"
+        }
+      ]
+    },
+    {
+      "label": "LRUMemory[S]",
+      "source": "dc_top.history_s",
+      "width": 3,
+      "changes": [
+        {
+          "time_ps": 1625.0,
+          "value": "110",
+          "display": "b110"
+        },
+        {
+          "time_ps": 1665.0,
+          "value": "000",
+          "display": "b000"
+        }
+      ]
+    }
+  ]
+}

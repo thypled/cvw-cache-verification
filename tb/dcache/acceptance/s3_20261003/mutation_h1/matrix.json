@@ -1,0 +1,16 @@
+[
+  {
+    "case_id": "H1_EQ_w0", 
+    "delays": [
+      0, 
+      0, 
+      0
+    ], 
+    "fault": null, 
+    "kind": "rtl_negative", 
+    "mutation": "h1", 
+    "profile": "baseline", 
+    "seed": 1, 
+    "test": "dc_s3_h1_test"
+  }
+]

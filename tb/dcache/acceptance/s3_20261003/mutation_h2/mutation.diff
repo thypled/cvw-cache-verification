@@ -1,0 +1,11 @@
+--- normal/src/cache/cache.sv
++++ h2/src/cache/cache.sv
+@@ -114,7 +114,7 @@
+   mux3 #(SETLEN) AdrSelMuxTag(NextSet[SETTOP-1:OFFSETLEN], PAdr[SETTOP-1:OFFSETLEN], FlushAdr,
+     AdrSelMuxSelTag, CacheSetTag);
+ 
+-  assign AdrSelMuxSelLRU = {FlushCache, ((SelAdrTag | SelHPTW | Stall) & ~((READ_ONLY_CACHE == 1) & FlushStage))};
++  assign AdrSelMuxSelLRU = {FlushCache, ((SelAdrTag | SelHPTW) & ~((READ_ONLY_CACHE == 1) & FlushStage))};
+   mux3 #(SETLEN) AdrSelMuxLRU(NextSet[SETTOP-1:OFFSETLEN], PAdr[SETTOP-1:OFFSETLEN], FlushAdr,
+     AdrSelMuxSelLRU, CacheSetLRU);
+ 

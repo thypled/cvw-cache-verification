@@ -1,0 +1,23 @@
+# same_timestamp_policy=last_record_wins
+time_ps,signal,value
+1085.0,clk,1
+1090.0,clk,0
+1095.0,clk,1
+1100.0,clk,0
+1105.0,clk,1
+1110.0,clk,0
+1115.0,clk,1
+1085.0,CacheRW,b00
+1090.0,CacheRW,b01
+1100.0,CacheRW,b00
+1085.0,CacheEn,1
+1085.0,write set,0x1
+1100.0,write set,0x1
+1085.0,read set,0x1
+1085.0,SetDirtyWay,0
+1090.0,SetDirtyWay,1
+1100.0,SetDirtyWay,0
+1085.0,dirty_s,b0000
+1095.0,dirty_s,b0001
+1085.0,Dirty way0,0
+1095.0,Dirty way0,1

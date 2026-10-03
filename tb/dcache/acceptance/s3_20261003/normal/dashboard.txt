@@ -1,0 +1,33 @@
+Dashboard
+
+Date: Sat Oct  3 15:31:37 2026
+
+User: vcs
+
+Version: O-2018.09-SP2
+Command line: urg -full64 -dir /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/elab.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_s3_h1_test_H1_EQ_w0_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_s3_h1_test_H1_EQ_w1_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_s3_h1_test_H1_EQ_w2_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_s3_h1_test_H1_EQ_w3_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_s3_h1_test_H1_NEQ_w0_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_s3_h1_test_H1_NEQ_w1_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_s3_h1_test_H1_NEQ_w2_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_s3_h1_test_H1_NEQ_w3_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_s3_h2_test_H2_CONTROL_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_s3_h2_test_H2_SAME_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_s3_h2_test_H2_DIFF_1_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_s3_h2_test_H2_DIFF_3_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_s3_h2_test_H2_SWAP_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_s3_h2_test_PLRU_DISTINGUISH_baseline_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_s3_h1_test_H1_EQ_w0_combined212_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_s3_h2_test_H2_DIFF_3_combined212_seed1.vdb /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/normal/dc_pipeline_sanity_test_baseline_seed1.vdb -dbname /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/merged_normal -report /home/vcs/projects/cvw_s3_close_20261003_002/out/s3_001/cov/report_normal -format both
+Number of tests: 17
+
+-------------------------------------------------------------------------------
+Total Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT GROUP  
+ 59.24  78.61  70.16  74.78  33.33  73.38  46.90  37.50 
+
+
+-------------------------------------------------------------------------------
+Hierarchical coverage data for top-level instances 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT NAME   
+ 62.86  78.61  70.16  74.78  33.33  73.38  46.90 dc_top 
+
+
+-------------------------------------------------------------------------------
+Total Module Definition Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT 
+ 64.64  80.30  77.97  77.11  33.33  76.14  42.99 
+
+
+-------------------------------------------------------------------------------
+Total Groups Coverage Summary 
+SCORE  INST SCORE WEIGHT 
+ 37.50  37.50     1      
+

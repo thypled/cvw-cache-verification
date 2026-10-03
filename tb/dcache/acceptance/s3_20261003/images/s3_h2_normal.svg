@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="682" viewBox="0 0 1260 682">
+<rect width="100%" height="100%" fill="white"/>
+<style>text{font-family:monospace}.label{font-size:20px;fill:#18212b}.value{font-size:20px;fill:#112233}.grid{stroke:#d9e0e7;stroke-width:1}.lane{stroke:#edf0f3;stroke-width:1}.marker{stroke:#52606d;stroke-width:2}.marker.fatal{stroke:#c62828}.markertext{font-size:20px;fill:#334e68;font-weight:bold}.markertext.fatal{fill:#b71c1c}</style>
+<text x="210" y="42" font-size="24" font-weight="bold">S3 H2 - normal - real VCD evidence</text>
+<text x="210" y="72" font-size="16">window 1625..1680 ps</text>
+<line class="grid" x1="210.00" y1="172" x2="210.00" y2="636"/>
+<text x="212.00" y="669" text-anchor="start" font-size="18">1625</text>
+<line class="grid" x1="395.82" y1="172" x2="395.82" y2="636"/>
+<text x="395.82" y="669" text-anchor="middle" font-size="18">1635</text>
+<line class="grid" x1="581.64" y1="172" x2="581.64" y2="636"/>
+<text x="581.64" y="669" text-anchor="middle" font-size="18">1645</text>
+<line class="grid" x1="767.45" y1="172" x2="767.45" y2="636"/>
+<text x="767.45" y="669" text-anchor="middle" font-size="18">1655</text>
+<line class="grid" x1="953.27" y1="172" x2="953.27" y2="636"/>
+<text x="953.27" y="669" text-anchor="middle" font-size="18">1665</text>
+<line class="grid" x1="1139.09" y1="172" x2="1139.09" y2="636"/>
+<text x="1139.09" y="669" text-anchor="middle" font-size="18">1675</text>
+<line class="grid" x1="1232.00" y1="172" x2="1232.00" y2="636"/>
+<text x="1230.00" y="669" text-anchor="end" font-size="18">1680</text>
+<line class="marker" x1="395.82" y1="168" x2="395.82" y2="636"/>
+<text class="markertext" x="399.82" y="178" text-anchor="start">HOLD 1 1635ps</text>
+<line class="marker" x1="581.64" y1="168" x2="581.64" y2="636"/>
+<text class="markertext" x="585.64" y="155" text-anchor="start">HOLD 2 1645ps</text>
+<line class="marker" x1="767.45" y1="168" x2="767.45" y2="636"/>
+<text class="markertext" x="771.45" y="132" text-anchor="start">HOLD 3 1655ps</text>
+<line class="marker" x1="953.27" y1="168" x2="953.27" y2="636"/>
+<text class="markertext" x="957.27" y="109" text-anchor="start">release 1665ps</text>
+<line class="lane" x1="0" y1="235" x2="1260" y2="235"/>
+<text class="label" x="12" y="218">clk</text>
+<polyline fill="none" stroke="#245c9c" stroke-width="3" points="210.00,196 302.91,196 302.91,224 395.82,224 395.82,196 488.73,196 488.73,224 581.64,224 581.64,196 674.55,196 674.55,224 767.45,224 767.45,196 860.36,196 860.36,224 953.27,224 953.27,196 1046.18,196 1046.18,224 1139.09,224 1139.09,196 1232.00,196 1232.00,224 1232.00,224"/>
+<line class="lane" x1="0" y1="285" x2="1260" y2="285"/>
+<text class="label" x="12" y="268">Stall</text>
+<polyline fill="none" stroke="#7a3e9d" stroke-width="3" points="210.00,274 302.91,274 302.91,246 860.36,246 860.36,274 1232.00,274"/>
+<line class="lane" x1="0" y1="335" x2="1260" y2="335"/>
+<text class="label" x="12" y="318">PAdr</text>
+<line x1="210.00" y1="311" x2="1232.00" y2="311" stroke="#147a55" stroke-width="3"/>
+<text class="value" x="256.45" y="296" text-anchor="middle">0x0</text>
+<line x1="302.91" y1="299" x2="302.91" y2="323" stroke="#147a55" stroke-width="2"/>
+<text class="value" x="674.55" y="296" text-anchor="middle">0x4040</text>
+<line x1="1046.18" y1="299" x2="1046.18" y2="323" stroke="#147a55" stroke-width="2"/>
+<text class="value" x="1139.09" y="296" text-anchor="middle">0x3080</text>
+<line class="lane" x1="0" y1="385" x2="1260" y2="385"/>
+<text class="label" x="12" y="368">NextSet</text>
+<line x1="210.00" y1="361" x2="1232.00" y2="361" stroke="#a85d14" stroke-width="3"/>
+<text class="value" x="256.45" y="346" text-anchor="middle">0x40</text>
+<line x1="302.91" y1="349" x2="302.91" y2="373" stroke="#a85d14" stroke-width="2"/>
+<text class="value" x="767.45" y="346" text-anchor="middle">0x80</text>
+<line class="lane" x1="0" y1="435" x2="1260" y2="435"/>
+<text class="label" x="12" y="418">CacheEn</text>
+<polyline fill="none" stroke="#227c88" stroke-width="3" points="210.00,396 302.91,396 302.91,424 860.36,424 860.36,396 1232.00,396"/>
+<line class="lane" x1="0" y1="485" x2="1260" y2="485"/>
+<text class="label" x="12" y="468">LRU read set</text>
+<line x1="210.00" y1="461" x2="1232.00" y2="461" stroke="#9a2e52" stroke-width="3"/>
+<text class="value" x="256.45" y="446" text-anchor="middle">0x1</text>
+<line x1="302.91" y1="449" x2="302.91" y2="473" stroke="#9a2e52" stroke-width="2"/>
+<text class="value" x="581.64" y="446" text-anchor="middle">0x1</text>
+<line x1="860.36" y1="449" x2="860.36" y2="473" stroke="#9a2e52" stroke-width="2"/>
+<text class="value" x="1046.18" y="446" text-anchor="middle">0x2</text>
+<line class="lane" x1="0" y1="535" x2="1260" y2="535"/>
+<text class="label" x="12" y="518">CurrLRU</text>
+<line x1="210.00" y1="511" x2="1232.00" y2="511" stroke="#3f6f1f" stroke-width="3"/>
+<text class="value" x="302.91" y="496" text-anchor="middle">b110</text>
+<line x1="395.82" y1="499" x2="395.82" y2="523" stroke="#3f6f1f" stroke-width="2"/>
+<text class="value" x="674.55" y="496" text-anchor="middle">b010</text>
+<line x1="953.27" y1="499" x2="953.27" y2="523" stroke="#3f6f1f" stroke-width="2"/>
+<text class="value" x="1046.18" y="496" text-anchor="middle">b100</text>
+<line x1="1139.09" y1="499" x2="1139.09" y2="523" stroke="#3f6f1f" stroke-width="2"/>
+<text class="value" x="1185.55" y="496" text-anchor="middle">b001</text>
+<line class="lane" x1="0" y1="585" x2="1260" y2="585"/>
+<text class="label" x="12" y="568">NextLRU</text>
+<line x1="210.00" y1="561" x2="1232.00" y2="561" stroke="#5a4a9a" stroke-width="3"/>
+<text class="value" x="256.45" y="546" text-anchor="middle">b110</text>
+<line x1="302.91" y1="549" x2="302.91" y2="573" stroke="#5a4a9a" stroke-width="2"/>
+<text class="value" x="628.09" y="546" text-anchor="middle">b010</text>
+<line x1="953.27" y1="549" x2="953.27" y2="573" stroke="#5a4a9a" stroke-width="2"/>
+<text class="value" x="999.73" y="546" text-anchor="middle">b000</text>
+<line x1="1046.18" y1="549" x2="1046.18" y2="573" stroke="#5a4a9a" stroke-width="2"/>
+<text class="value" x="1139.09" y="546" text-anchor="middle">b001</text>
+<line class="lane" x1="0" y1="635" x2="1260" y2="635"/>
+<text class="label" x="12" y="618">LRUMemory[S]</text>
+<line x1="210.00" y1="611" x2="1232.00" y2="611" stroke="#8e3e30" stroke-width="3"/>
+<text class="value" x="581.64" y="596" text-anchor="middle">b110</text>
+<line x1="953.27" y1="599" x2="953.27" y2="623" stroke="#8e3e30" stroke-width="2"/>
+<text class="value" x="1092.64" y="596" text-anchor="middle">b010</text>
+</svg>

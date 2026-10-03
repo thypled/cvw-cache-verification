@@ -35,6 +35,7 @@ src/cache/cache.sv
 tb/dcache/infrastructure/dc_cfg_pkg.sv
 tb/dcache/infrastructure/dc_if.sv
 tb/dcache/infrastructure/dc_sva.sv
+tb/dcache/infrastructure/dc_lru_sva.sv
 tb/dcache/infrastructure/dc_uvm_pkg.sv
 tb/dcache/infrastructure/dc_env.sv
 tb/dcache/infrastructure/dc_top.sv
@@ -50,3 +51,5 @@ tb/dcache/tests/dc_s1b04c_test.sv
 tb/dcache/tests/dc_s1b05_test.sv
 
 tb/dcache/tests/dc_pipeline_sanity_test.sv
+tb/dcache/tests/dc_s3_h1_test.sv
+tb/dcache/tests/dc_s3_h2_test.sv

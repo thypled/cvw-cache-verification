@@ -1,7 +1,7 @@
 # S3-01 E/M 调度接口
 
-本轮只实现两级流水的最小连续调度。已做静态检查；按用户要求未运行 VCS
-编译、展开或仿真，因此尚未完成 S3-01 动态验收，不能引用 S2 PASS 作为本轮证据。
+2026-09-27 的改写当时只做静态检查。2026-10-03 已用 VCS18 完成 scheduling sanity、
+H1/H2 定向配置及底座回归，动态证据见 [S3 报告](S3_REPORT.md)，不是复用旧 S2 PASS。
 
 ## item 契约
 
@@ -41,15 +41,15 @@ monitor 从同一 `mon_cb` 快照读取字段，按旧 bus beat/ACK → 旧 CPU_
 新 CPU_REQUEST → 新 bus begin 发布。旧 ACK 使用锁存 bus 地址/ID；ACK→FETCH
 交接不把旧 ACK 再发给新 bus。每个事件仍是独立对象；Model/SCB/event 结构不变。
 
-## 已登记但未运行的 sanity
+## 已动态验收的 sanity
 
 ```sh
 python scripts/dcache/run.py --suite single --test dc_pipeline_sanity_test \
   --out out/pipeline_sanity_001
 ```
 
-该命令仅供后续授权动态验证使用，本轮未执行。沿用 VCS18 版本门禁、独立 snapshot/output
-和证据格式；不新增 S3 suite，不改变 acceptance 的原矩阵。
+该 sanity 已纳入 `--suite s3` 并通过 VCS18 动态门禁。沿用版本门禁、独立 snapshot/output
+和证据格式；`acceptance` 的原场景矩阵保持不变。
 
 配方包含异 set 连续 LOAD、同/异 set 连续 STORE、部分 byte mask、STORE→LOAD bubble、
 1/3-cycle 外部保持、cold LOAD refill 后继交接、延迟后继以及无 preview 的 gap。
@@ -59,4 +59,4 @@ python scripts/dcache/run.py --suite single --test dc_pipeline_sanity_test \
 FETCH/ACK=3、FLUSH/WB/beat/WB compare=0。流水 request=16、相邻交接=8、
 重新准备=8、外部保持采样=4；链尾与 SCB/responder 必须排空。
 
-H1/H2 checker、bug 配方、mutation、CMO/kill、RTL 修改和 S3 覆盖收敛均未开展。
+H1/H2 SVA、配方、mutation 与目标覆盖已完成，见 S3 报告。生产 RTL 未修改；CMO/kill 归 S4。

@@ -1,0 +1,3 @@
+output/pdf/*.pdf binary
+# Keep tool-generated evidence verbatim, including guest Python 2 formatting.
+tb/dcache/acceptance/s3_20261003/** -whitespace

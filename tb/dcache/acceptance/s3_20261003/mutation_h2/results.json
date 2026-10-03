@@ -1,0 +1,33 @@
+[
+  {
+    "assertion_failures": 1, 
+    "case_id": "H2_DIFF_3", 
+    "coverage": "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/cov/rtl_negative/dc_s3_h2_test_H2_DIFF_3_h2_seed1.vdb", 
+    "delays": [
+      0, 
+      0, 
+      0
+    ], 
+    "expected_assertion_failure": true, 
+    "failures": [], 
+    "fault": null, 
+    "injected_fault": "h2", 
+    "kind": "rtl_negative", 
+    "log": "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/log/rtl_negative/dc_s3_h2_test_H2_DIFF_3_h2_seed1.log", 
+    "mutation": "h2", 
+    "observed_checker": [
+      "S3_H2_LRU_WRITE: set=1 stored history differs from independent hit update"
+    ], 
+    "passed": true, 
+    "process_rc": 0, 
+    "profile": "baseline", 
+    "seed": 1, 
+    "source_commit": "75c92a68614ae6760682473ca2842218deb4b194", 
+    "source_sha256": "34ad05e02cc29377a65eb950d0c840d94a333bfd379a88c0ba791f5723c44977", 
+    "summary": {}, 
+    "test": "dc_s3_h2_test", 
+    "uvm_error": null, 
+    "uvm_fatal": null, 
+    "waveform": "/home/vcs/projects/cvw_s3_close_20261003_mut_h2_002/out/mutation_001/runs/rtl_negative/dc_s3_h2_test_H2_DIFF_3_h2_seed1/dc_history.vcd"
+  }
+]

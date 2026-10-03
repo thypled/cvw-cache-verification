@@ -1,0 +1,220 @@
+Chronologic VCS simulator copyright 1991-2018
+Contains Synopsys proprietary information.
+Compiler version O-2018.09-SP2_Full64; Runtime version O-2018.09-SP2_Full64;  Oct  3 15:29 2026
+UVM_INFO /home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/etc/uvm-1.2/base/uvm_root.svh(402) @ 0: reporter [UVM/RELNOTES] 
+----------------------------------------------------------------
+UVM-1.2.Synopsys
+(C) 2007-2014 Mentor Graphics Corporation
+(C) 2007-2014 Cadence Design Systems, Inc.
+(C) 2006-2014 Synopsys, Inc.
+(C) 2011-2013 Cypress Semiconductor Corp.
+(C) 2013-2014 NVIDIA Corporation
+----------------------------------------------------------------
+
+  ***********       IMPORTANT RELEASE NOTES         ************
+
+  You are using a version of the UVM library that has been compiled
+  with `UVM_NO_DEPRECATED undefined.
+  See http://www.eda.org/svdb/view.php?id=3313 for more details.
+
+  You are using a version of the UVM library that has been compiled
+  with `UVM_OBJECT_DO_NOT_NEED_CONSTRUCTOR undefined.
+  See http://www.eda.org/svdb/view.php?id=3770 for more details.
+
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+
+
+ VCS Coverage Metrics Release O-2018.09-SP2_Full64 Copyright (c) 1991-2018 by Synopsys Inc.
+UVM_INFO @ 0: reporter [RNTST] Running test dc_s3_h2_test...
+
+Note-[FCICIO] Instance coverage is ON
+/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_cov.sv, 58
+dc_uvm_pkg, "dc_uvm_pkg::dc_cov::store_cg"
+  Instance coverage is set (option.per_instance = 1) for covergroup 
+  'dc_uvm_pkg::dc_cov::store_cg'
+  
+  Covergroup Instance: dc_top.me.obj.store_cg 
+  Design hierarchy: dc_uvm_pkg
+
+
+Note-[FCICIO] Instance coverage is ON
+/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_cov.sv, 97
+dc_uvm_pkg, "dc_uvm_pkg::dc_cov::path_cg"
+  Instance coverage is set (option.per_instance = 1) for covergroup 
+  'dc_uvm_pkg::dc_cov::path_cg'
+  
+  Covergroup Instance: dc_top.me.obj.path_cg 
+  Design hierarchy: dc_uvm_pkg
+
+
+Note-[FCICIO] Instance coverage is ON
+/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_cov.sv, 118
+dc_uvm_pkg, "dc_uvm_pkg::dc_cov::wb_cg"
+  Instance coverage is set (option.per_instance = 1) for covergroup 
+  'dc_uvm_pkg::dc_cov::wb_cg'
+  
+  Covergroup Instance: dc_top.me.obj.wb_cg 
+  Design hierarchy: dc_uvm_pkg
+
+
+Note-[FCICIO] Instance coverage is ON
+/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_cov.sv, 133
+dc_uvm_pkg, "dc_uvm_pkg::dc_cov::wb_beat_cg"
+  Instance coverage is set (option.per_instance = 1) for covergroup 
+  'dc_uvm_pkg::dc_cov::wb_beat_cg'
+  
+  Covergroup Instance: dc_top.me.obj.wb_beat_cg 
+  Design hierarchy: dc_uvm_pkg
+
+
+Note-[FCICIO] Instance coverage is ON
+/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_cov.sv, 150
+dc_uvm_pkg, "dc_uvm_pkg::dc_cov::flush_cg"
+  Instance coverage is set (option.per_instance = 1) for covergroup 
+  'dc_uvm_pkg::dc_cov::flush_cg'
+  
+  Covergroup Instance: dc_top.me.obj.flush_cg 
+  Design hierarchy: dc_uvm_pkg
+
+
+Note-[FCICIO] Instance coverage is ON
+/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_cov.sv, 160
+dc_uvm_pkg, "dc_uvm_pkg::dc_cov::set_cg"
+  Instance coverage is set (option.per_instance = 1) for covergroup 
+  'dc_uvm_pkg::dc_cov::set_cg'
+  
+  Covergroup Instance: dc_top.me.obj.set_cg 
+  Design hierarchy: dc_uvm_pkg
+
+
+Note-[FCICIO] Instance coverage is ON
+/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_cov.sv, 171
+dc_uvm_pkg, "dc_uvm_pkg::dc_cov::delay_cg"
+  Instance coverage is set (option.per_instance = 1) for covergroup 
+  'dc_uvm_pkg::dc_cov::delay_cg'
+  
+  Covergroup Instance: dc_top.me.obj.delay_cg 
+  Design hierarchy: dc_uvm_pkg
+
+UVM_INFO /home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/tests/dc_test.sv(62) @ 0: uvm_test_top [DC_TEST] Memory extra waits: first=0 gap=0 last=0
+UVM_INFO /home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/sequences/dc_s3_h2_sequence.sv(31) @ 0: uvm_test_top.env.cpu_agent.sequencer@@seq [DC_S3_CASE] PLRU_DISTINGUISH
+DC_H1_TRIGGER t=575 scope=dc_top.dut.CacheWays[0].dirty_sva write_set=1 read_set=1 old_dirty=0 new_dirty=1 read_dirty=0
+DC_H1_POST t=576 scope=dc_top.dut.CacheWays[0].dirty_sva Dirty=1
+DC_H1_TRIGGER t=605 scope=dc_top.dut.CacheWays[1].dirty_sva write_set=1 read_set=1 old_dirty=0 new_dirty=1 read_dirty=0
+DC_H1_POST t=606 scope=dc_top.dut.CacheWays[1].dirty_sva Dirty=1
+DC_H1_TRIGGER t=635 scope=dc_top.dut.CacheWays[2].dirty_sva write_set=1 read_set=1 old_dirty=0 new_dirty=1 read_dirty=0
+DC_H1_POST t=636 scope=dc_top.dut.CacheWays[2].dirty_sva Dirty=1
+DC_H1_TRIGGER t=665 scope=dc_top.dut.CacheWays[3].dirty_sva write_set=1 read_set=1 old_dirty=0 new_dirty=1 read_dirty=0
+DC_H1_POST t=666 scope=dc_top.dut.CacheWays[3].dirty_sva Dirty=1
+UVM_INFO /home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/etc/uvm-1.2/base/uvm_objection.svh(1276) @ 1000: reporter [TEST_DONE] 'run' phase is ready to proceed to the 'extract' phase
+UVM_INFO /home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_scb.sv(887) @ 1000: uvm_test_top.env.scb [DC_SUMMARY] cpu_req=15 cpu_done=15 stores=4 flushes=0 fetch=6 wb=2 beats=16 ack=8 cpu_compares=11 wb_line_compares=2 cpu_pending=0 bus_plan=0 flush_plan=0 bus_pending=0
+UVM_INFO /home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/etc/uvm-1.2/base/uvm_report_server.svh(894) @ 1000: reporter [UVM/REPORT/SERVER] 
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :    6
+UVM_WARNING :    0
+UVM_ERROR :    0
+UVM_FATAL :    0
+** Report counts by id
+[DC_S3_CASE]     1
+[DC_SUMMARY]     1
+[DC_TEST]     1
+[RNTST]     1
+[TEST_DONE]     1
+[UVM/RELNOTES]     1
+
+$finish called from file "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/etc/uvm-1.2/base/uvm_root.svh", line 527.
+$finish at simulation time                 1295
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[0].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[1].four_way.cover_hit_history_write, 129 attempts, 9 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[2].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[3].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[4].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[5].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[6].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[7].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[8].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[9].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[10].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[11].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[12].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[13].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[14].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[15].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[16].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[17].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[18].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[19].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[20].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[21].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[22].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[23].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[24].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[25].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[26].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[27].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[28].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[29].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[30].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[31].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[32].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[33].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[34].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[35].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[36].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[37].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[38].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[39].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[40].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[41].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[42].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[43].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[44].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[45].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[46].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[47].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[48].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[49].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[50].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[51].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[52].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[53].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[54].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[55].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[56].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[57].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[58].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[59].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[60].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[61].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[62].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_lru_sva.sv", 52: dc_top.dut.vict.cacheLRU.lru_sva.sets[63].four_way.cover_hit_history_write, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 152: dc_top.dut.CacheWays[3].dirty_sva.writable.cover_h1_clean_to_dirty_same_set, 129 attempts, 1 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 164: dc_top.dut.CacheWays[3].dirty_sva.writable.cover_h1_dirty_to_clean_same_set, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 169: dc_top.dut.CacheWays[3].dirty_sva.writable.cover_h1_different_set_update, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 152: dc_top.dut.CacheWays[2].dirty_sva.writable.cover_h1_clean_to_dirty_same_set, 129 attempts, 1 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 164: dc_top.dut.CacheWays[2].dirty_sva.writable.cover_h1_dirty_to_clean_same_set, 129 attempts, 1 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 169: dc_top.dut.CacheWays[2].dirty_sva.writable.cover_h1_different_set_update, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 152: dc_top.dut.CacheWays[1].dirty_sva.writable.cover_h1_clean_to_dirty_same_set, 129 attempts, 1 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 164: dc_top.dut.CacheWays[1].dirty_sva.writable.cover_h1_dirty_to_clean_same_set, 129 attempts, 1 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 169: dc_top.dut.CacheWays[1].dirty_sva.writable.cover_h1_different_set_update, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 152: dc_top.dut.CacheWays[0].dirty_sva.writable.cover_h1_clean_to_dirty_same_set, 129 attempts, 1 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 164: dc_top.dut.CacheWays[0].dirty_sva.writable.cover_h1_dirty_to_clean_same_set, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 169: dc_top.dut.CacheWays[0].dirty_sva.writable.cover_h1_different_set_update, 129 attempts, 0 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 95: dc_top.sva.cover_bus_request, 129 attempts, 72 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 98: dc_top.sva.cover_cpu_stall, 129 attempts, 86 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 101: dc_top.sva.cover_wb_service, 129 attempts, 16 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 104: dc_top.sva.cover_ack_with_wb_beat, 129 attempts, 2 match
+"/home/vcs/projects/cvw_s3_close_20261003_002/tb/dcache/infrastructure/dc_sva.sv", 107: dc_top.sva.cover_bus_ack, 129 attempts, 8 match
+
+---------------------------------------------------------------------------
+VCS Coverage Metrics: during simulation line, cond, FSM, branch, tgl was monitored
+---------------------------------------------------------------------------
+
+ Coverage status: End of All Coverages ...
+
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1295 ps
+CPU Time:      0.560 seconds;       Data structure size:   0.7Mb
+Sat Oct  3 15:29:38 2026
