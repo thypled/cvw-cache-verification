@@ -155,9 +155,10 @@ class dc_model;
     if ((bus_plan.size() != 0) || (flush_plan.size() != 0))
       return 0;
 
-    if ((ev.op != DC_OP_LOAD) &&
-        (ev.op != DC_OP_STORE) &&
-        (ev.op != DC_OP_FLUSH_ALL))
+    if (!(ev.op inside {DC_OP_LOAD, DC_OP_STORE,
+                        DC_OP_FLUSH_ALL, DC_OP_CBO_INVAL,
+                        DC_OP_CBO_CLEAN, DC_OP_CBO_FLUSH,
+                        DC_OP_CBO_ZERO}))
       return 0;
 
     // Explicit fields avoid unpacked-struct scalar assignment on VCS18.
@@ -206,6 +207,73 @@ class dc_model;
     next_pending.tag     = tag;
     next_pending.wdata   = ev.wdata;
     next_pending.mask    = ev.mask;
+
+    // CBOs plan their own side effects and must not enter the LOAD/STORE
+    // miss path. In particular, ZERO never fetches the old target contents.
+    if (ev.op inside {DC_OP_CBO_INVAL, DC_OP_CBO_CLEAN,
+                      DC_OP_CBO_FLUSH, DC_OP_CBO_ZERO}) begin
+      if (hit_way >= 0) begin
+        next_pending.hit = 1'b1;
+        next_pending.way = hit_way;
+      end
+
+      case (ev.op)
+        DC_OP_CBO_INVAL: begin
+          // Even a dirty hit is discarded without writing it back.
+        end
+
+        DC_OP_CBO_CLEAN,
+        DC_OP_CBO_FLUSH: begin
+          if (hit_way >= 0) begin
+            if (shadow[set_idx][hit_way].dirty) begin
+              need_writeback = 1'b1;
+              wb_plan.kind = DC_EV_BUS_WRITEBACK;
+              wb_plan.addr = shadow_line_addr(
+                set_idx, shadow[set_idx][hit_way].tag
+              );
+              wb_plan.line = shadow[set_idx][hit_way].data;
+            end
+          end
+        end
+
+        DC_OP_CBO_ZERO: begin
+          if (hit_way < 0) begin
+            invalid_way = find_invalid_way(set_idx);
+
+            if (invalid_way < 0) begin
+              victim_way = plru_victim(set_idx);
+              if ((victim_way < 0) || (victim_way >= NUMWAYS))
+                return 0;
+              if (!shadow[set_idx][victim_way].valid)
+                return 0;
+
+              if (shadow[set_idx][victim_way].dirty) begin
+                need_writeback = 1'b1;
+                wb_plan.kind = DC_EV_BUS_WRITEBACK;
+                wb_plan.addr = shadow_line_addr(
+                  set_idx, shadow[set_idx][victim_way].tag
+                );
+                wb_plan.line = shadow[set_idx][victim_way].data;
+              end
+              invalid_way = victim_way;
+            end
+
+            next_pending.way = invalid_way;
+          end
+        end
+
+        default:
+          return 0;
+      endcase
+
+      pending = next_pending;
+      bus_plan.delete();
+      if (need_writeback)
+        bus_plan.push_back(wb_plan);
+
+      begin_op = 1'b1;
+      return 1'b1;
+    end
 
     /*
       Time to use the result we got from the previous three function calls.
@@ -295,8 +363,9 @@ class dc_model;
     if (bus_plan.size() == 0)
       return 0;
 
-    if ((pending.op != DC_OP_LOAD) &&
-        (pending.op != DC_OP_STORE))
+    if (!(pending.op inside {DC_OP_LOAD, DC_OP_STORE,
+                             DC_OP_CBO_CLEAN, DC_OP_CBO_FLUSH,
+                             DC_OP_CBO_ZERO}))
       return 0;
 
     if (pending.way >= NUMWAYS)
@@ -306,6 +375,10 @@ class dc_model;
 
     case (expected_bus.kind)
       DC_EV_BUS_FETCH: begin
+        // CBOs may write back a target/victim, but never fetch a line.
+        if (!(pending.op inside {DC_OP_LOAD, DC_OP_STORE}))
+          return 0;
+
         if (expected_bus.addr != line_addr(pending.addr))
           return 0;
 
@@ -443,6 +516,44 @@ class dc_model;
         if (flush_plan.size() != 0) begin
           return 0;
         end
+      end
+
+      DC_OP_CBO_INVAL,
+      DC_OP_CBO_CLEAN,
+      DC_OP_CBO_FLUSH: begin
+        // A management miss has no selected target and changes nothing.
+        if (pending.hit) begin
+          if (pending.way >= NUMWAYS)
+            return 0;
+          if (!shadow[pending.set_idx][pending.way].valid)
+            return 0;
+          if (shadow[pending.set_idx][pending.way].tag != pending.tag)
+            return 0;
+
+          if (pending.op != DC_OP_CBO_CLEAN)
+            shadow[pending.set_idx][pending.way].valid = 1'b0;
+          // Invalid dirty bits have no meaning; normalize the shadow state.
+          shadow[pending.set_idx][pending.way].dirty = 1'b0;
+        end
+      end
+
+      DC_OP_CBO_ZERO: begin
+        if (pending.way >= NUMWAYS)
+          return 0;
+        if (pending.hit) begin
+          if (!shadow[pending.set_idx][pending.way].valid)
+            return 0;
+          if (shadow[pending.set_idx][pending.way].tag != pending.tag)
+            return 0;
+        end
+
+        // Any dirty victim's WRITEBACK must have committed before this point.
+        shadow[pending.set_idx][pending.way].valid = 1'b1;
+        shadow[pending.set_idx][pending.way].dirty = 1'b1;
+        shadow[pending.set_idx][pending.way].tag   = pending.tag;
+        shadow[pending.set_idx][pending.way].data  = '0;
+        // ZERO has no FETCH to update replacement history on its behalf.
+        plru_touch(pending.set_idx, pending.way);
       end
 
       default:

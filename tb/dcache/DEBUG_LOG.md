@@ -468,3 +468,29 @@ Host evidence/source/parent-source copies:
 `acceptance/cmo_timing_20261005/summary.json`. The prior `out/timing_001`
 failed elaboration (RC=255) while the restored vendor license service was
 starting; its status/logs remain available and it is excluded from PASS.
+
+
+## S4 CBO Model integration — 2026-10-05 (static only)
+
+Reviewed the user's CBO Model proposal and completed `dc_model.sv`'s existing
+partial CBO entry. `begin_op()` now snapshots INVAL/CLEAN/FLUSH/ZERO into pending
+and an optional single WRITEBACK plan, then returns before LOAD/STORE miss
+handling. ZERO selects the hit way, first invalid way or independent PLRU victim;
+it never requests FETCH. CLEAN/FLUSH plan WB only for the independent shadow
+target's dirty state, not for the DUT's aggregate HitLineDirty signal.
+
+`complete_bus()` accepts CLEAN/FLUSH/ZERO WRITEBACK and commits expected memory
+at the matched ACK; FETCH installation remains restricted to LOAD/STORE.
+`finish_op()` implements invalidate/clean/flush and zero-line installation,
+validates hit-way/tag ownership, and updates independent PLRU for every ZERO.
+Unfinished plans still prevent CPU completion. Existing LOAD/STORE/FLUSH_ALL
+source paths were compared and remain unchanged.
+
+Static checks: no empty condition, balanced SV declaration/block/delimiter
+structure, no shadow/memory/PLRU updates or FETCH creation in CBO planning, and
+`git diff --check` passed. Model SHA-256:
+`1d2c87c1b1e918d38eea138c71583ad3dcd26bacd376f1787712a3cd788d7480`.
+No SV compile/elaboration/simulation was performed for this revision, as the
+user requested no simulation; prior timing/S3 evidence does not cover this
+Model change. SCB's CPU completion dispatch still needs separate CBO handling;
+this is Model implementation only, not complete S4 integration or acceptance.
