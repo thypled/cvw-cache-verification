@@ -1,0 +1,456 @@
+{
+  "case_id": 20,
+  "case_name": "ZERO_HOLD_3",
+  "vcd_sha256": "9aa265034c60ca9cb2eb9f2c80e997cdc67f2a7549f676bb23531314f5285b84",
+  "window_ps": [
+    9500,
+    9570
+  ],
+  "cmo_launch_ps": 9510,
+  "ready_pre_ps": 9555,
+  "follower_launch_ps": 9560,
+  "follower_load_pre_ps": 9565,
+  "follower_load_data": "0xBEEF600012345678",
+  "signals": [
+    {
+      "label": "clk",
+      "path": "cmo_timing_tb.clk",
+      "changes": [
+        [
+          9500,
+          "0"
+        ],
+        [
+          9505,
+          "1"
+        ],
+        [
+          9510,
+          "0"
+        ],
+        [
+          9515,
+          "1"
+        ],
+        [
+          9520,
+          "0"
+        ],
+        [
+          9525,
+          "1"
+        ],
+        [
+          9530,
+          "0"
+        ],
+        [
+          9535,
+          "1"
+        ],
+        [
+          9540,
+          "0"
+        ],
+        [
+          9545,
+          "1"
+        ],
+        [
+          9550,
+          "0"
+        ],
+        [
+          9555,
+          "1"
+        ],
+        [
+          9560,
+          "0"
+        ],
+        [
+          9565,
+          "1"
+        ],
+        [
+          9570,
+          "0"
+        ]
+      ]
+    },
+    {
+      "label": "CMOpM",
+      "path": "cmo_timing_tb.vif.CMOpM",
+      "changes": [
+        [
+          9500,
+          "0000"
+        ],
+        [
+          9510,
+          "1000"
+        ],
+        [
+          9560,
+          "0000"
+        ]
+      ]
+    },
+    {
+      "label": "PAdr (M)",
+      "path": "cmo_timing_tb.vif.PAdr",
+      "changes": [
+        [
+          9500,
+          "00000000000000000000000000000000000000000001010100111111"
+        ],
+        [
+          9560,
+          "00000000000000000000000000000000001000000011111100000000"
+        ],
+        [
+          9570,
+          "00000000000000000000000000000000000000000000000000000000"
+        ]
+      ]
+    },
+    {
+      "label": "NextSet (E)",
+      "path": "cmo_timing_tb.vif.NextSet",
+      "changes": [
+        [
+          9500,
+          "010100111111"
+        ],
+        [
+          9510,
+          "111100000000"
+        ],
+        [
+          9570,
+          "000000000000"
+        ]
+      ]
+    },
+    {
+      "label": "FSM",
+      "path": "cmo_timing_tb.dut.cachefsm.CurrState",
+      "changes": [
+        [
+          9500,
+          "0000"
+        ],
+        [
+          9515,
+          "0100"
+        ],
+        [
+          9555,
+          "0000"
+        ]
+      ]
+    },
+    {
+      "label": "CacheStall",
+      "path": "cmo_timing_tb.vif.CacheStall",
+      "changes": [
+        [
+          9500,
+          "0"
+        ],
+        [
+          9510,
+          "1"
+        ],
+        [
+          9515,
+          "0"
+        ],
+        [
+          9555,
+          "1"
+        ],
+        [
+          9560,
+          "0"
+        ]
+      ]
+    },
+    {
+      "label": "external Stall",
+      "path": "cmo_timing_tb.vif.Stall",
+      "changes": [
+        [
+          9500,
+          "0"
+        ],
+        [
+          9520,
+          "1"
+        ],
+        [
+          9550,
+          "0"
+        ]
+      ]
+    },
+    {
+      "label": "CacheCommitted",
+      "path": "cmo_timing_tb.vif.CacheCommitted",
+      "changes": [
+        [
+          9500,
+          "0"
+        ],
+        [
+          9515,
+          "1"
+        ],
+        [
+          9555,
+          "0"
+        ]
+      ]
+    },
+    {
+      "label": "CacheBusRW",
+      "path": "cmo_timing_tb.vif.CacheBusRW",
+      "changes": [
+        [
+          9500,
+          "00"
+        ]
+      ]
+    },
+    {
+      "label": "CacheBusAdr",
+      "path": "cmo_timing_tb.vif.CacheBusAdr",
+      "changes": [
+        [
+          9500,
+          "00000000000000000000000000000000000000000001010100000000"
+        ],
+        [
+          9560,
+          "00000000000000000000000000000000001000000011111100000000"
+        ],
+        [
+          9570,
+          "00000000000000000000000000000000000000000000000000000000"
+        ]
+      ]
+    },
+    {
+      "label": "ACK",
+      "path": "cmo_timing_tb.vif.CacheBusAck",
+      "changes": [
+        [
+          9500,
+          "0"
+        ]
+      ]
+    },
+    {
+      "label": "service valid",
+      "path": "cmo_timing_tb.vif.tb_bus_beat_valid",
+      "changes": [
+        [
+          9500,
+          "0"
+        ]
+      ]
+    },
+    {
+      "label": "service index",
+      "path": "cmo_timing_tb.vif.tb_bus_beat_index",
+      "changes": [
+        [
+          9500,
+          "111"
+        ]
+      ]
+    },
+    {
+      "label": "ClearValid",
+      "path": "cmo_timing_tb.dut.ClearValid",
+      "changes": [
+        [
+          9500,
+          "0"
+        ]
+      ]
+    },
+    {
+      "label": "ClearDirty",
+      "path": "cmo_timing_tb.dut.ClearDirty",
+      "changes": [
+        [
+          9500,
+          "0"
+        ]
+      ]
+    },
+    {
+      "label": "SetValid",
+      "path": "cmo_timing_tb.dut.SetValid",
+      "changes": [
+        [
+          9500,
+          "0"
+        ],
+        [
+          9510,
+          "1"
+        ],
+        [
+          9515,
+          "0"
+        ],
+        [
+          9555,
+          "1"
+        ],
+        [
+          9560,
+          "0"
+        ]
+      ]
+    },
+    {
+      "label": "SetDirty",
+      "path": "cmo_timing_tb.dut.SetDirty",
+      "changes": [
+        [
+          9500,
+          "0"
+        ],
+        [
+          9510,
+          "1"
+        ],
+        [
+          9515,
+          "0"
+        ],
+        [
+          9555,
+          "1"
+        ],
+        [
+          9560,
+          "0"
+        ]
+      ]
+    },
+    {
+      "label": "selected write ways",
+      "path": "cmo_timing_tb.write_en",
+      "changes": [
+        [
+          9500,
+          "0000"
+        ],
+        [
+          9510,
+          "0001"
+        ],
+        [
+          9515,
+          "0000"
+        ],
+        [
+          9555,
+          "0010"
+        ],
+        [
+          9560,
+          "0000"
+        ]
+      ]
+    },
+    {
+      "label": "target valid bits",
+      "path": "cmo_timing_tb.target_valid",
+      "changes": [
+        [
+          9500,
+          "0001"
+        ]
+      ]
+    },
+    {
+      "label": "target dirty bits",
+      "path": "cmo_timing_tb.target_dirty",
+      "changes": [
+        [
+          9500,
+          "xxx0"
+        ],
+        [
+          9515,
+          "xxx1"
+        ]
+      ]
+    },
+    {
+      "label": "tag read set",
+      "path": "cmo_timing_tb.dut.CacheSetTag",
+      "changes": [
+        [
+          9500,
+          "010100"
+        ],
+        [
+          9510,
+          "010100"
+        ],
+        [
+          9515,
+          "111100"
+        ],
+        [
+          9555,
+          "010100"
+        ],
+        [
+          9560,
+          "111100"
+        ],
+        [
+          9570,
+          "000000"
+        ]
+      ]
+    },
+    {
+      "label": "data read set",
+      "path": "cmo_timing_tb.dut.CacheSetData",
+      "changes": [
+        [
+          9500,
+          "010100"
+        ],
+        [
+          9510,
+          "010100"
+        ],
+        [
+          9515,
+          "111100"
+        ],
+        [
+          9555,
+          "010100"
+        ],
+        [
+          9560,
+          "111100"
+        ],
+        [
+          9570,
+          "000000"
+        ]
+      ]
+    }
+  ]
+}

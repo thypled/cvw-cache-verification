@@ -1,0 +1,44 @@
+                         Chronologic VCS (TM)
+       Version O-2018.09-SP2_Full64 -- Mon Oct  5 14:20:04 2026
+               Copyright (c) 1991-2018 by Synopsys Inc.
+                         ALL RIGHTS RESERVED
+
+This program is proprietary and confidential information of Synopsys Inc.
+and may be used and disclosed only as authorized in a license agreement
+controlling such use and disclosure.
+
+Top Level Modules:
+       cmo_timing_tb
+TimeScale is 1 ps / 1 ps
+VCS Coverage Metrics Release O-2018.09-SP2_Full64 Copyright (c) 1991-2018 by Synopsys Inc.
+
+Warning-[INTFDV] VCD dumping of interface/program/package
+/home/vcs/projects/cvw_cmo_timing_20261005_001/tb/dcache/acceptance/cmo_timing_20261005/cmo_timing_tb.sv, 252
+  Selective VCD dumping of interface 'cmo_timing_if' is not supported.  
+  Selective VCD dumping for interfaces, packages and programs is not 
+  supported.
+  Use full VCD dumping '$dumpvars(0)', or use VPD or FSDB dumping, recompile 
+  with '-debug_access'.
+
+Notice: Ports coerced to inout, use -notice for details
+Starting vcs inline pass...
+13 modules and 0 UDP read.
+recompiling package cvw
+recompiling package dc_cfg_pkg
+recompiling module cmo_timing_tb
+recompiling module cmo_timing_if
+recompiling module cmo_timing_sva
+recompiling module cmo_timing_responder
+recompiling module cache
+recompiling module mux3
+recompiling module cacheway
+recompiling module or_rows
+recompiling module mux2
+recompiling module binencoder
+recompiling module ram1p1rwbe
+All of 13 modules done
+rm -f _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x /home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/build/timing/cmo_timing.simv ]; then chmod -x /home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/build/timing/cmo_timing.simv; fi
+g++  -o /home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/build/timing/cmo_timing.simv    -Wl,-rpath-link=./ -Wl,-rpath='$ORIGIN'/cmo_timing.simv.daidir/ -Wl,-rpath=./cmo_timing.simv.daidir/ -Wl,-rpath='$ORIGIN'/cmo_timing.simv.daidir//scsim.db.dir  -rdynamic  -Wl,-rpath=/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/linux64/lib -L/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/linux64/lib   objs/amcQw_d.o   _3744_archive_1.so  SIM_l.o       rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o          -lzerosoft_rt_stubs -lvirsim -lerrorinf -lsnpsmalloc -lvfs    -lvcsnew -lsimprofile -lreader_common /home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/linux64/lib/libBA.a -luclinative /home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/linux64/lib/vcs_tls.o   -Wl,-whole-archive -lvcsucli -Wl,-no-whole-archive          /home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/linux64/lib/vcs_save_restore_new.o -ldl  -lc -lm -lpthread -ldl 
+/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/build/timing/cmo_timing.simv up to date
+CPU time: 1.393 seconds to compile + .554 seconds to elab + .232 seconds to link

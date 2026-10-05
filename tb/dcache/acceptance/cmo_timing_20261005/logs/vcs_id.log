@@ -1,0 +1,10 @@
+vcs script version : O-2018.09
+machine name = vcs-vm.localdomain 
+machine type = linux64 
+machine os = Linux 3.10.0-1160.el7.x86_64  
+The FLEXlm host ID of this machine is "000c293bbc9b"
+Compiler version = VCS O-2018.09-SP2_Full64
+VCS Build Date = Feb 28 2019 22:34:30
+If you need to renew your license, please email this information to your
+Account Manager. To obtain contact information for your Account Manager
+please email pass@synopsys.com

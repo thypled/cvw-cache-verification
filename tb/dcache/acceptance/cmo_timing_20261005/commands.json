@@ -1,0 +1,96 @@
+[
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan", 
+      "-ID"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002", 
+    "log": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/log/vlogan_id.log", 
+    "name": "vlogan_id", 
+    "process_rc": 0, 
+    "seconds": 0.368
+  }, 
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vcs", 
+      "-ID"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002", 
+    "log": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/log/vcs_id.log", 
+    "name": "vcs_id", 
+    "process_rc": 0, 
+    "seconds": 0.408
+  }, 
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan", 
+      "-full64", 
+      "-sverilog", 
+      "-timescale=1ns/1ps", 
+      "-f", 
+      "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/build/timing/files.f"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/build/timing", 
+    "log": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/log/timing/design_compile.log", 
+    "name": "timing/design_compile", 
+    "process_rc": 0, 
+    "seconds": 10.449
+  }, 
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vcs", 
+      "-full64", 
+      "-sverilog", 
+      "-debug_acc+all", 
+      "-sim_res=1ps", 
+      "-top", 
+      "cmo_timing_tb", 
+      "-o", 
+      "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/build/timing/cmo_timing.simv", 
+      "-cm", 
+      "line+cond+fsm+tgl+branch+assert", 
+      "-cm_dir", 
+      "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/design.vdb"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/build/timing", 
+    "log": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/log/timing/elab.log", 
+    "name": "timing/elab", 
+    "process_rc": 0, 
+    "seconds": 77.39
+  }, 
+  {
+    "argv": [
+      "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/build/timing/cmo_timing.simv", 
+      "+vcs+lic+wait", 
+      "-cm", 
+      "line+cond+fsm+tgl+branch+assert", 
+      "-cm_dir", 
+      "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/run.vdb"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/runs/timing", 
+    "log": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/log/timing/sim.log", 
+    "name": "timing/sim", 
+    "process_rc": 0, 
+    "seconds": 30.709
+  }, 
+  {
+    "argv": [
+      "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/urg", 
+      "-full64", 
+      "-dir", 
+      "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/design.vdb", 
+      "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/run.vdb", 
+      "-dbname", 
+      "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/merged.vdb", 
+      "-report", 
+      "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/report", 
+      "-format", 
+      "both"
+    ], 
+    "cwd": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/runs/timing", 
+    "log": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/log/timing/urg.log", 
+    "name": "timing/urg", 
+    "process_rc": 0, 
+    "seconds": 30.525
+  }
+]

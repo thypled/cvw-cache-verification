@@ -1,0 +1,281 @@
+{
+  "cases": [
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 1, 
+      "name": "INVAL_MISS", 
+      "sampled_posedges": 2, 
+      "wb": 0
+    }, 
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 2, 
+      "name": "INVAL_CLEAN", 
+      "sampled_posedges": 2, 
+      "wb": 0
+    }, 
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 3, 
+      "name": "INVAL_DIRTY", 
+      "sampled_posedges": 2, 
+      "wb": 0
+    }, 
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 4, 
+      "name": "CLEAN_MISS", 
+      "sampled_posedges": 2, 
+      "wb": 0
+    }, 
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 5, 
+      "name": "CLEAN_CLEAN", 
+      "sampled_posedges": 2, 
+      "wb": 0
+    }, 
+    {
+      "ack": 1, 
+      "beats": 8, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 6, 
+      "name": "CLEAN_DIRTY", 
+      "sampled_posedges": 11, 
+      "wb": 1
+    }, 
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 7, 
+      "name": "FLUSH_MISS", 
+      "sampled_posedges": 2, 
+      "wb": 0
+    }, 
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 8, 
+      "name": "FLUSH_CLEAN", 
+      "sampled_posedges": 2, 
+      "wb": 0
+    }, 
+    {
+      "ack": 1, 
+      "beats": 8, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 9, 
+      "name": "FLUSH_DIRTY", 
+      "sampled_posedges": 11, 
+      "wb": 1
+    }, 
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 10, 
+      "name": "ZERO_MISS_INVALID", 
+      "sampled_posedges": 2, 
+      "wb": 0
+    }, 
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 11, 
+      "name": "ZERO_HIT_CLEAN", 
+      "sampled_posedges": 2, 
+      "wb": 0
+    }, 
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 12, 
+      "name": "ZERO_HIT_DIRTY", 
+      "sampled_posedges": 2, 
+      "wb": 0
+    }, 
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 13, 
+      "name": "ZERO_MISS_CLEAN_FULL", 
+      "sampled_posedges": 2, 
+      "wb": 0
+    }, 
+    {
+      "ack": 1, 
+      "beats": 8, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 14, 
+      "name": "ZERO_MISS_DIRTY_FULL", 
+      "sampled_posedges": 11, 
+      "wb": 1
+    }, 
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 15, 
+      "name": "ZERO_HIT_OTHER_DIRTY_SAME_SET_FOLLOWER", 
+      "sampled_posedges": 2, 
+      "wb": 0
+    }, 
+    {
+      "ack": 1, 
+      "beats": 8, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 16, 
+      "name": "CLEAN_DIRTY_DELAY_212", 
+      "sampled_posedges": 22, 
+      "wb": 1
+    }, 
+    {
+      "ack": 1, 
+      "beats": 8, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 17, 
+      "name": "FLUSH_DIRTY_DELAY_212", 
+      "sampled_posedges": 22, 
+      "wb": 1
+    }, 
+    {
+      "ack": 1, 
+      "beats": 8, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 18, 
+      "name": "ZERO_MISS_DIRTY_DELAY_212", 
+      "sampled_posedges": 22, 
+      "wb": 1
+    }, 
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 19, 
+      "name": "INVAL_HOLD_1", 
+      "sampled_posedges": 3, 
+      "wb": 0
+    }, 
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 20, 
+      "name": "ZERO_HOLD_3", 
+      "sampled_posedges": 5, 
+      "wb": 0
+    }, 
+    {
+      "ack": 1, 
+      "beats": 8, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 21, 
+      "name": "CLEAN_DIRTY_DELAY_HOLD_3", 
+      "sampled_posedges": 25, 
+      "wb": 1
+    }, 
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 22, 
+      "name": "INVAL_MISS_OTHER_DIRTY", 
+      "sampled_posedges": 2, 
+      "wb": 0
+    }, 
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 23, 
+      "name": "CLEAN_MISS_OTHER_DIRTY", 
+      "sampled_posedges": 2, 
+      "wb": 0
+    }, 
+    {
+      "ack": 0, 
+      "beats": 0, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 24, 
+      "name": "FLUSH_MISS_OTHER_DIRTY", 
+      "sampled_posedges": 2, 
+      "wb": 0
+    }, 
+    {
+      "ack": 1, 
+      "beats": 8, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 25, 
+      "name": "CLEAN_CLEAN_TARGET_OTHER_DIRTY", 
+      "sampled_posedges": 11, 
+      "wb": 1
+    }, 
+    {
+      "ack": 1, 
+      "beats": 8, 
+      "fetch": 0, 
+      "follower_bubble": 0, 
+      "id": 26, 
+      "name": "FLUSH_CLEAN_TARGET_OTHER_DIRTY", 
+      "sampled_posedges": 11, 
+      "wb": 1
+    }
+  ], 
+  "coverage": {
+    "design": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/design.vdb", 
+    "report": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/report", 
+    "run": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/run.vdb"
+  }, 
+  "cycles": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/runs/timing/cycles.csv", 
+  "passed": true, 
+  "process_rc": 0, 
+  "s4_acceptance": false, 
+  "source_sha256": "50e0f0810d0f9053e932ca3adc6630614e64891b6f91b89bf45a43a424d5f9e9", 
+  "summary": [
+    "DC_SUMMARY cpu_req=209 cpu_done=209 compares=167 fetch=50 wb=9 beats=72 ack=59 pending=0 cmo_cases=26"
+  ], 
+  "uvm_error_count": null, 
+  "uvm_fatal_count": null, 
+  "uvm_note": "standalone RTL reference; UVM not instantiated", 
+  "waveform": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/runs/timing/cmo_timing.vcd"
+}

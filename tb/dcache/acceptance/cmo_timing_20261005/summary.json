@@ -1,0 +1,562 @@
+{
+  "cases": [
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 1,
+      "name": "INVAL_MISS",
+      "sampled_posedges": 2,
+      "wb": 0
+    },
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 2,
+      "name": "INVAL_CLEAN",
+      "sampled_posedges": 2,
+      "wb": 0
+    },
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 3,
+      "name": "INVAL_DIRTY",
+      "sampled_posedges": 2,
+      "wb": 0
+    },
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 4,
+      "name": "CLEAN_MISS",
+      "sampled_posedges": 2,
+      "wb": 0
+    },
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 5,
+      "name": "CLEAN_CLEAN",
+      "sampled_posedges": 2,
+      "wb": 0
+    },
+    {
+      "ack": 1,
+      "beats": 8,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 6,
+      "name": "CLEAN_DIRTY",
+      "sampled_posedges": 11,
+      "wb": 1
+    },
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 7,
+      "name": "FLUSH_MISS",
+      "sampled_posedges": 2,
+      "wb": 0
+    },
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 8,
+      "name": "FLUSH_CLEAN",
+      "sampled_posedges": 2,
+      "wb": 0
+    },
+    {
+      "ack": 1,
+      "beats": 8,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 9,
+      "name": "FLUSH_DIRTY",
+      "sampled_posedges": 11,
+      "wb": 1
+    },
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 10,
+      "name": "ZERO_MISS_INVALID",
+      "sampled_posedges": 2,
+      "wb": 0
+    },
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 11,
+      "name": "ZERO_HIT_CLEAN",
+      "sampled_posedges": 2,
+      "wb": 0
+    },
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 12,
+      "name": "ZERO_HIT_DIRTY",
+      "sampled_posedges": 2,
+      "wb": 0
+    },
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 13,
+      "name": "ZERO_MISS_CLEAN_FULL",
+      "sampled_posedges": 2,
+      "wb": 0
+    },
+    {
+      "ack": 1,
+      "beats": 8,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 14,
+      "name": "ZERO_MISS_DIRTY_FULL",
+      "sampled_posedges": 11,
+      "wb": 1
+    },
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 15,
+      "name": "ZERO_HIT_OTHER_DIRTY_SAME_SET_FOLLOWER",
+      "sampled_posedges": 2,
+      "wb": 0
+    },
+    {
+      "ack": 1,
+      "beats": 8,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 16,
+      "name": "CLEAN_DIRTY_DELAY_212",
+      "sampled_posedges": 22,
+      "wb": 1
+    },
+    {
+      "ack": 1,
+      "beats": 8,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 17,
+      "name": "FLUSH_DIRTY_DELAY_212",
+      "sampled_posedges": 22,
+      "wb": 1
+    },
+    {
+      "ack": 1,
+      "beats": 8,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 18,
+      "name": "ZERO_MISS_DIRTY_DELAY_212",
+      "sampled_posedges": 22,
+      "wb": 1
+    },
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 19,
+      "name": "INVAL_HOLD_1",
+      "sampled_posedges": 3,
+      "wb": 0
+    },
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 20,
+      "name": "ZERO_HOLD_3",
+      "sampled_posedges": 5,
+      "wb": 0
+    },
+    {
+      "ack": 1,
+      "beats": 8,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 21,
+      "name": "CLEAN_DIRTY_DELAY_HOLD_3",
+      "sampled_posedges": 25,
+      "wb": 1
+    },
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 22,
+      "name": "INVAL_MISS_OTHER_DIRTY",
+      "sampled_posedges": 2,
+      "wb": 0
+    },
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 23,
+      "name": "CLEAN_MISS_OTHER_DIRTY",
+      "sampled_posedges": 2,
+      "wb": 0
+    },
+    {
+      "ack": 0,
+      "beats": 0,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 24,
+      "name": "FLUSH_MISS_OTHER_DIRTY",
+      "sampled_posedges": 2,
+      "wb": 0
+    },
+    {
+      "ack": 1,
+      "beats": 8,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 25,
+      "name": "CLEAN_CLEAN_TARGET_OTHER_DIRTY",
+      "sampled_posedges": 11,
+      "wb": 1
+    },
+    {
+      "ack": 1,
+      "beats": 8,
+      "fetch": 0,
+      "follower_bubble": 0,
+      "id": 26,
+      "name": "FLUSH_CLEAN_TARGET_OTHER_DIRTY",
+      "sampled_posedges": 11,
+      "wb": 1
+    }
+  ],
+  "coverage": {
+    "design": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/design.vdb",
+    "report": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/report",
+    "run": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/run.vdb"
+  },
+  "cycles": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/runs/timing/cycles.csv",
+  "passed": true,
+  "process_rc": 0,
+  "s4_acceptance": false,
+  "source_sha256": "50e0f0810d0f9053e932ca3adc6630614e64891b6f91b89bf45a43a424d5f9e9",
+  "summary": [
+    "DC_SUMMARY cpu_req=209 cpu_done=209 compares=167 fetch=50 wb=9 beats=72 ack=59 pending=0 cmo_cases=26"
+  ],
+  "uvm_error_count": null,
+  "uvm_fatal_count": null,
+  "uvm_note": "standalone RTL reference; UVM not instantiated",
+  "waveform": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/runs/timing/cmo_timing.vcd",
+  "tool_version": "O-2018.09-SP2_Full64",
+  "commands": [
+    {
+      "argv": [
+        "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan",
+        "-ID"
+      ],
+      "cwd": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002",
+      "log": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/log/vlogan_id.log",
+      "name": "vlogan_id",
+      "process_rc": 0,
+      "seconds": 0.368
+    },
+    {
+      "argv": [
+        "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vcs",
+        "-ID"
+      ],
+      "cwd": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002",
+      "log": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/log/vcs_id.log",
+      "name": "vcs_id",
+      "process_rc": 0,
+      "seconds": 0.408
+    },
+    {
+      "argv": [
+        "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vlogan",
+        "-full64",
+        "-sverilog",
+        "-timescale=1ns/1ps",
+        "-f",
+        "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/build/timing/files.f"
+      ],
+      "cwd": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/build/timing",
+      "log": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/log/timing/design_compile.log",
+      "name": "timing/design_compile",
+      "process_rc": 0,
+      "seconds": 10.449
+    },
+    {
+      "argv": [
+        "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/vcs",
+        "-full64",
+        "-sverilog",
+        "-debug_acc+all",
+        "-sim_res=1ps",
+        "-top",
+        "cmo_timing_tb",
+        "-o",
+        "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/build/timing/cmo_timing.simv",
+        "-cm",
+        "line+cond+fsm+tgl+branch+assert",
+        "-cm_dir",
+        "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/design.vdb"
+      ],
+      "cwd": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/build/timing",
+      "log": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/log/timing/elab.log",
+      "name": "timing/elab",
+      "process_rc": 0,
+      "seconds": 77.39
+    },
+    {
+      "argv": [
+        "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/build/timing/cmo_timing.simv",
+        "+vcs+lic+wait",
+        "-cm",
+        "line+cond+fsm+tgl+branch+assert",
+        "-cm_dir",
+        "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/run.vdb"
+      ],
+      "cwd": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/runs/timing",
+      "log": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/log/timing/sim.log",
+      "name": "timing/sim",
+      "process_rc": 0,
+      "seconds": 30.709
+    },
+    {
+      "argv": [
+        "/home/vcs/synopsys_apps/vcs18_verdi18/vcs/O-2018.09-SP2/bin/urg",
+        "-full64",
+        "-dir",
+        "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/design.vdb",
+        "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/run.vdb",
+        "-dbname",
+        "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/merged.vdb",
+        "-report",
+        "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/cov/report",
+        "-format",
+        "both"
+      ],
+      "cwd": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/runs/timing",
+      "log": "/home/vcs/projects/cvw_cmo_timing_20261005_001/out/timing_002/log/timing/urg.log",
+      "name": "timing/urg",
+      "process_rc": 0,
+      "seconds": 30.525
+    }
+  ],
+  "assertions": {
+    "properties": 17,
+    "success_properties": 13,
+    "uncovered_properties": 4,
+    "failures": 0,
+    "note": "four different-set H1 properties were not exercised"
+  },
+  "host_evidence": "/Users/apple/Migration/D-drive-full/\u9a8c\u8bc1\u9879\u76ee/cvw/cache_extracted/out/cmo_timing_20261005_001/evidence",
+  "guest_project": "/home/vcs/projects/cvw_cmo_timing_20261005_001",
+  "guest_output": "out/timing_002",
+  "failed_attempt": {
+    "output": "out/timing_001",
+    "cause": "vendor license daemon was still starting; elaboration RC=255",
+    "counted_as_pass": false
+  },
+  "hashes": {
+    "runs/timing/cmo_timing.vcd": "9aa265034c60ca9cb2eb9f2c80e997cdc67f2a7549f676bb23531314f5285b84",
+    "runs/timing/cycles.csv": "693156d3db65e0755f6597f822a6cfbdf6ab280d1629f7ee57b06735d0e1dc9f",
+    "log/timing/sim.log": "47644509e9983db2a6f370e00ab6dc8d2cd170e20b05bc77e480edc2c05fe24a"
+  },
+  "compiled_source_files": [
+    {
+      "lines": 233,
+      "path": "src/cache/cache.sv",
+      "sha256": "af4a42ba4f048d253016210ad2fa62f2607244e981253cca81ad8e33537f37aa"
+    },
+    {
+      "lines": 149,
+      "path": "src/cache/cacheLRU.sv",
+      "sha256": "81c05e82b82dd0902e6b0c8954d221fa6f7dee9d60ceaf45a5db598c3065444a"
+    },
+    {
+      "lines": 213,
+      "path": "src/cache/cachefsm.sv",
+      "sha256": "0b3ad083e0c703b15db39d0a86f41aa33d24e9bafab05691d18b7df66e18426f"
+    },
+    {
+      "lines": 180,
+      "path": "src/cache/cacheway.sv",
+      "sha256": "5a13ec444f141d4ddd39919cc4e1dd5743e9dcf5264da6a22a9cd154cdefb601"
+    },
+    {
+      "lines": 55,
+      "path": "src/cache/subcachelineread.sv",
+      "sha256": "b693f60330468e925252d44fea7e0367ec08095f3f35318370ce39c9a2d0d7f1"
+    },
+    {
+      "lines": 8,
+      "path": "src/config/BranchPredictorType.vh",
+      "sha256": "34ccbe14b8006fdc84e3c467f3db89c7a4cb7509c2c8891fd4e883f43f68b4fd"
+    },
+    {
+      "lines": 309,
+      "path": "src/cvw.sv",
+      "sha256": "fc6a07a3c3c169f5b99023f7c4d14c0208c0b4e27a54ace63bd8530b3c5ee42e"
+    },
+    {
+      "lines": 42,
+      "path": "src/generic/binencoder.sv",
+      "sha256": "751079653b640befeff1941c5a9b8db06b3b5c8afb7e3ebdd54d108c03885d10"
+    },
+    {
+      "lines": 33,
+      "path": "src/generic/decoder.sv",
+      "sha256": "c6d8c195c3800e1e00e8c37b3a7b6e1805ca9b3d5aab22d94c8cd78c75faa4c9"
+    },
+    {
+      "lines": 35,
+      "path": "src/generic/flop/flop.sv",
+      "sha256": "7fcb12cc9db35741b0638b723b5c9f275be7a8235a7d01286366941951e4ca51"
+    },
+    {
+      "lines": 35,
+      "path": "src/generic/flop/flopen.sv",
+      "sha256": "a711132d0ee172bc64a13314d247d2ac91d3fb838daa49e527620a05a0483a0b"
+    },
+    {
+      "lines": 37,
+      "path": "src/generic/flop/flopenl.sv",
+      "sha256": "8f0bc9cff0d897fe51fb8bdc00e71d17cfce88b09bd58ec007c8acfd69c546be"
+    },
+    {
+      "lines": 36,
+      "path": "src/generic/flop/flopenr.sv",
+      "sha256": "b942b60d676805bf03f7a83fb03121952849fedeb80480effcf26465afe3db2e"
+    },
+    {
+      "lines": 38,
+      "path": "src/generic/flop/flopenrc.sv",
+      "sha256": "dae322d339f571169d89542b8260bce6198e76a907f8ee54b28b2c04620f7d93"
+    },
+    {
+      "lines": 137,
+      "path": "src/generic/mem/ram1p1rwbe.sv",
+      "sha256": "8703acaef43e6b5f98b19350b1c233d41f70fbfbfe7b2d930ce15ac0a694d560"
+    },
+    {
+      "lines": 42,
+      "path": "src/generic/mem/ram1p1rwbe_64x128.sv",
+      "sha256": "522c06ef944fe2307cec07f34a4189a0b78334fb6f34a1aedb9308513ee3bc8f"
+    },
+    {
+      "lines": 45,
+      "path": "src/generic/mem/ram1p1rwbe_64x22.sv",
+      "sha256": "f9db17c3df2ceb41a99fc61cae30013a24930f844f60fd1cefb2ec4d29e6eb7c"
+    },
+    {
+      "lines": 42,
+      "path": "src/generic/mem/ram1p1rwbe_64x44.sv",
+      "sha256": "19ed644b7f4416d98923f1ae5d00de0f9b809ab98ff1e76f67ae14bd7a14f7a1"
+    },
+    {
+      "lines": 95,
+      "path": "src/generic/mem/ram1p1rwe.sv",
+      "sha256": "3aad494d488cfdbdc11bfa66b50a71f95d64bf880d0405448644d726013a71db"
+    },
+    {
+      "lines": 79,
+      "path": "src/generic/mux.sv",
+      "sha256": "c2e5cbff7a09a6c8839f8fa621a3def4f58991b787b1059325e98dc64a36b948"
+    },
+    {
+      "lines": 49,
+      "path": "src/generic/or_rows.sv",
+      "sha256": "4f36bbca7a1a9c79f811a3c47690cc0ec2665677e2e2b8509fb39d14ed4de0db"
+    },
+    {
+      "lines": 49,
+      "path": "src/generic/priorityonehot.sv",
+      "sha256": "695eeb4e60ebf44d950aea7c7c175d40dfa412ca2f456a4b9efa7d9aa3478f63"
+    },
+    {
+      "lines": 231,
+      "path": "tb/dcache/acceptance/cmo_timing_20261005/cmo_timing_if.sv",
+      "sha256": "f8eaa78f95152880e74ae7b6c640006482a31352423209fcbcbc67e92df36ee4"
+    },
+    {
+      "lines": 224,
+      "path": "tb/dcache/acceptance/cmo_timing_20261005/cmo_timing_responder.sv",
+      "sha256": "f6fe882474ec8c3b30abb658863112aabf638a999788f6aa9d4dbaf653884bb3"
+    },
+    {
+      "lines": 189,
+      "path": "tb/dcache/acceptance/cmo_timing_20261005/cmo_timing_sva.sv",
+      "sha256": "616ea3711af2b7125987d4a7f6c477523278e8c0d23be2a57a806dab04f2de1f"
+    },
+    {
+      "lines": 290,
+      "path": "tb/dcache/acceptance/cmo_timing_20261005/cmo_timing_tb.sv",
+      "sha256": "220338491028e3cf69edbef9c5311ff08588cb2f1c42afb546d43144c20b9538"
+    },
+    {
+      "lines": 128,
+      "path": "tb/dcache/infrastructure/dc_cfg_pkg.sv",
+      "sha256": "aca1dddf394dd0caab801502ed9943edea6910404b6ef3ed0d60ac0bfcacfcc9"
+    }
+  ],
+  "parent_reference": {
+    "head": "f53653226b21bededca350e46bfb9ff6371cb42f",
+    "dirty": true,
+    "files": [
+      {
+        "path": "src/ieu/controller.sv",
+        "sha256": "83d6dde92367e9b25190a927979663f2f3360e185a7b44c3f1b4aa4cdd3714af"
+      },
+      {
+        "path": "src/lsu/lsu.sv",
+        "sha256": "274bd3d5da41260b98f41480ecc29259230366dab61014e454df179b80fcca8a"
+      },
+      {
+        "path": "src/hazard/hazard.sv",
+        "sha256": "3f0541e764676159ff93224a45acab341acf788b03bf879d64aeee1b3e5231db"
+      },
+      {
+        "path": "src/ebu/ahbcacheinterface.sv",
+        "sha256": "08ee4f42e27b0d46c5354fb6d16033a93d23f800f3c9fa64ae066c3aef538fca"
+      },
+      {
+        "path": "src/ebu/buscachefsm.sv",
+        "sha256": "77ccab14cb32b1502358bef98ec13508d9f78296bbc9afcbf00abd34f96f130d"
+      }
+    ]
+  },
+  "source_note": "Snapshot manifest includes current UVM files; standalone compiled filelist excludes UVM driver/interface/monitor/model/scoreboard. Actual RTL and standalone SV hashes checked unchanged after run."
+}

@@ -436,3 +436,35 @@ Report: tb/dcache/S3_REPORT.md and output/pdf/s3_h1_h2_report.pdf.
 S3 exit conditions are met in the fixed-cache historical-mechanism scope.
 No complete old CPU/SoC replay, CMO/kill or full-set coverage claim is made.
 Next stage: S4, awaiting the user's next task.
+
+
+## CBO BFM timing reference — 2026-10-05
+
+Established the current cache's request/hold/completion protocol from the parent
+controller, LSU and hazard source plus current cache/FSM/array source, then
+measured it in a standalone fresh VCS18 snapshot. Reference and complete BFM
+example: `CMO_BFM_TIMING.md`. Production RTL and the in-progress UVM CBO work
+were not edited by this task. The standalone source/filelist/runner, 26 case
+results, source manifest, command RCs, 8 VCD-derived images and PRE/POST cycle
+extract are retained in `acceptance/cmo_timing_20261005/`.
+
+Both vlogan/vcs gates report O-2018.09-SP2_Full64. Compile/elab/sim/URG RCs are
+0. VCS_USE_MALLOC=1 and VCS_TARGET_ARCH=linux64 were set, VCS_ARCH_OVERRIDE
+cleared, and URG loaded the design and run DBs together. 17 assertion properties:
+13 with real success, four different-set H1 properties uncovered, zero failures.
+UVM is not instantiated; UVM_ERROR/FATAL are N/A. DC_SUMMARY: cpu_req/done=209,
+LOAD compares=167, FETCH=50, WB=9, WB beats=72, ACK=59, pending=0, CBO cases=26.
+All 26 immediate follower LOADs hit with no extra E setup bubble. Measured CBO
+posedge samples: no-WB=2, baseline WB=11, delay(2,1,2) WB=22; ADDRESS_SETUP
+hold 1/3 adds exactly 1/3. Completion has PRE CacheCommitted=1: drivers must
+use CacheStall/Stall qualification and not wait for CacheCommitted to clear.
+This is normal interface-timing evidence, not S4 UVM/CANCEL/reset acceptance.
+
+Guest project: `/home/vcs/projects/cvw_cmo_timing_20261005_001`, output
+`out/timing_002`. Source manifest SHA-256:
+`50e0f0810d0f9053e932ca3adc6630614e64891b6f91b89bf45a43a424d5f9e9`.
+Host evidence/source/parent-source copies:
+`out/cmo_timing_20261005_001/`. VCD SHA-256 and compiled-source hashes are in
+`acceptance/cmo_timing_20261005/summary.json`. The prior `out/timing_001`
+failed elaboration (RC=255) while the restored vendor license service was
+starting; its status/logs remain available and it is excluded from PASS.

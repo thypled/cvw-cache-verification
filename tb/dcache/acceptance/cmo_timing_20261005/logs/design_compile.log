@@ -1,0 +1,60 @@
+
+Warning-[MXIR-W] VCS-MX build is required
+  Please make sure that vlogan is from the intended build.
+
+                         Chronologic VCS (TM)
+       Version O-2018.09-SP2_Full64 -- Mon Oct  5 14:19:53 2026
+               Copyright (c) 1991-2018 by Synopsys Inc.
+                         ALL RIGHTS RESERVED
+
+This program is proprietary and confidential information of Synopsys Inc.
+and may be used and disclosed only as authorized in a license agreement
+controlling such use and disclosure.
+
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/cvw.sv'
+Parsing included file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/config/BranchPredictorType.vh'.
+Back to file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/cvw.sv'.
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/generic/mux.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/generic/or_rows.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/generic/priorityonehot.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/generic/binencoder.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/generic/decoder.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/generic/flop/flop.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/generic/flop/flopen.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/generic/flop/flopenl.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/generic/flop/flopenr.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/generic/flop/flopenrc.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/generic/mem/ram1p1rwe.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/generic/mem/ram1p1rwbe.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/generic/mem/ram1p1rwbe_64x22.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/generic/mem/ram1p1rwbe_64x44.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/generic/mem/ram1p1rwbe_64x128.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/cache/subcachelineread.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/cache/cacheLRU.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/cache/cachefsm.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/cache/cacheway.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/src/cache/cache.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/tb/dcache/infrastructure/dc_cfg_pkg.sv'
+
+Warning-[TMBIN] Too many bits in Based Number
+/home/vcs/projects/cvw_cmo_timing_20261005_001/tb/dcache/infrastructure/dc_cfg_pkg.sv, 31
+  The specified width is '56' bits, actually got '64' bits.
+  The offending number is : '0000_0000_0000_0040'.
+
+
+Warning-[TMBIN] Too many bits in Based Number
+/home/vcs/projects/cvw_cmo_timing_20261005_001/tb/dcache/infrastructure/dc_cfg_pkg.sv, 32
+  The specified width is '56' bits, actually got '64' bits.
+  The offending number is : '0000_0000_0000_0048'.
+
+
+Warning-[TMBIN] Too many bits in Based Number
+/home/vcs/projects/cvw_cmo_timing_20261005_001/tb/dcache/infrastructure/dc_cfg_pkg.sv, 33
+  The specified width is '56' bits, actually got '64' bits.
+  The offending number is : '0000_0000_0000_10C8'.
+
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/tb/dcache/acceptance/cmo_timing_20261005/cmo_timing_if.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/tb/dcache/acceptance/cmo_timing_20261005/cmo_timing_sva.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/tb/dcache/acceptance/cmo_timing_20261005/cmo_timing_responder.sv'
+Parsing design file '/home/vcs/projects/cvw_cmo_timing_20261005_001/tb/dcache/acceptance/cmo_timing_20261005/cmo_timing_tb.sv'
+CPU time: .241 seconds to compile
