@@ -162,6 +162,10 @@ class dc_driver extends uvm_driver #(dc_item);
                     DC_OP_LOAD: vif.cpu_load(req.addr, returned_data);
                     DC_OP_STORE: vif.cpu_store(req.addr, req.wdata, req.mask);
                     DC_OP_FLUSH_ALL: vif.cpu_flush_all();
+                    DC_OP_CBO_INVAL,
+                    DC_OP_CBO_CLEAN,
+                    DC_OP_CBO_FLUSH,
+                    DC_OP_CBO_ZERO: vif.cpu_cbo(req.op, req.addr);
                     default:
                         `uvm_fatal("DC_DRV", $sformatf("Unsupported op=%0d", req.op))
                 endcase

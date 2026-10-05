@@ -228,4 +228,74 @@ interface dc_if(input logic clk);
     FlushCache = 1'b0;
   endtask
 
+  task automatic cpu_cbo(
+    input dc_op_e op,
+    input dc_addr_t addr
+  );
+    logic [3:0] cmo;
+    int unsigned wait_cycles;
+
+    case (op)
+      DC_OP_CBO_INVAL: cmo = 4'b0001;
+      DC_OP_CBO_CLEAN: cmo = 4'b0010;
+      DC_OP_CBO_FLUSH: cmo = 4'b0100;
+      DC_OP_CBO_ZERO:  cmo = 4'b1000;
+      default: $fatal(1, "Undefined CBO operation op=%0d", op);
+    endcase
+
+    // Prepare a real enabled target-set read before presenting the CMO.
+    @(negedge clk);
+    CacheRW  = 2'b00;
+    CMOpM    = 4'b0000;
+    PAdr     = addr;
+    NextSet  = addr[11:0];
+    Stall = 1'b0;
+    FlushStage = 1'b0;
+    InvalidateFlushStage = 1'b0;
+    FlushCache = 1'b0;
+    InvalidateCache = 1'b0;
+    SelHPTW = 1'b0;
+    ByteMask = '0;
+    WriteData = '0;
+
+    @(mon_cb);
+    if (mon_cb.reset !== 1'b0 ||
+        mon_cb.tb_cache_en !== 1'b1 ||
+        mon_cb.tb_tag_read_set !== set_index(addr) ||
+        mon_cb.tb_data_read_set !== set_index(addr))
+      $fatal(1, "CBO target-set read not ready at address %h", addr);
+
+    @(negedge clk);
+    CMOpM = cmo;
+    ByteMask = (op == DC_OP_CBO_ZERO) ? '1 : '0;
+
+    tb_op = op;
+    tb_op_begin_toggle = ~tb_op_begin_toggle;
+
+    // Qualify the actual ADDRESS_SETUP edge, not the preceding negedge.
+    // CacheCommitted is still high on a valid CBO completion edge.
+    wait_cycles = 0;
+    forever begin
+      @(mon_cb);
+      wait_cycles++;
+      if (mon_cb.reset !== 1'b0 || mon_cb.FlushStage !== 1'b0)
+        $fatal(1, "Unexpected CBO cancel/reset at address %h", addr);
+      if (wait_cycles > LOAD_TIMEOUT_CYCLES)
+        $fatal(1, "CBO operation timeout op=%0d at address %h", op, addr);
+      if (mon_cb.CacheStall === 1'b0 && mon_cb.Stall === 1'b0)
+        break;
+    end
+
+    @(negedge clk);
+    tb_op_done_data = '0;
+    tb_op_done_toggle = ~tb_op_done_toggle;
+
+    CMOpM = 4'b0000;
+    CacheRW   = 2'b00;
+    PAdr      = '0;
+    NextSet   = '0;
+    ByteMask  = '0;
+    WriteData = '0;
+  endtask
+
 endinterface

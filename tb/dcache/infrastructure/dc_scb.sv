@@ -680,6 +680,14 @@ class dc_scb extends uvm_scoreboard;
                             // Completion requires every planned writeback to be ACKed.
                         end
 
+                        DC_OP_CBO_INVAL,
+                        DC_OP_CBO_CLEAN,
+                        DC_OP_CBO_FLUSH,
+                        DC_OP_CBO_ZERO: begin
+                            // CBO completion has no CPU read-data comparison.
+                            // Ownership/plans are checked above; Model commits below.
+                        end
+
                         default: begin
                             `uvm_error(
                                 "DC_SCB",

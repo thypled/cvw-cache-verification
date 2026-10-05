@@ -494,3 +494,40 @@ No SV compile/elaboration/simulation was performed for this revision, as the
 user requested no simulation; prior timing/S3 evidence does not cover this
 Model change. SCB's CPU completion dispatch still needs separate CBO handling;
 this is Model implementation only, not complete S4 integration or acceptance.
+
+
+## S4-01 serial CBO infrastructure — 2026-10-05 (compile/elab only)
+
+Implemented the non-test portions of the user's integration proposal.
+`dc_if.cpu_cbo(op, addr)` uses the measured CMO timing contract: prepare PAdr
+and NextSet for a verified enabled SRAM read; launch on negedge; qualify
+CacheStall/Stall from mon_cb's pre-posedge snapshot; publish done and withdraw
+CMOpM on the following negedge. The watchdog is initialized, ZERO uses all-one
+ByteMask, other CMOs use zero mask, WriteData/done_data are zero, and reset/kill
+are rejected in this normal profile. Existing LOAD/STORE/FLUSH_ALL BFMs remain
+byte-identical to their prior implementations.
+
+Driver groups the four serial CBO cases. SCB accepts CBO CPU_COMPLETE without a
+LOAD comparison and retains ownership/unfinished-plan checks plus finish_op.
+Monitor checks declared CBO operation against observed one-hot CMOpM and
+CacheRW=00 before publishing CPU_REQUEST. Raw event shape and bus beat/ACK
+metadata ownership are unchanged. Model and drive_pipeline were not modified;
+ZERO-hit PLRU and the extra-WB policy remain deferred to later S4 work.
+
+Using current tb/dcache/files.f, VCS18 vlogan/vcs -ID gates both report
+O-2018.09-SP2_Full64. UVM compile, design compile and full dc_top elaboration
+all returned RC=0. VCS_USE_MALLOC=1, VCS_TARGET_ARCH=linux64 and the cleared
+VCS_ARCH_OVERRIDE/private-library/UVM-DPI adapter were used. No sequence/test
+was added, no simv or URG was run, and there are no dynamic UVM/assertion/count
+results or S4 acceptance claim for this revision. Previous timing/S3 PASS is not
+transferred to this implementation.
+
+Fresh guest project: /home/vcs/projects/cvw_cbo_integration_20261005_001.
+Output: out/compile_001. Host evidence and exact source snapshot:
+`out/cbo_integration_20261005_001/`. status.json records
+compile_elaboration_only=true and simulation_run=false; commands.json retains
+all five RC=0 commands and their logs. Source manifest SHA-256:
+`03c085065f98f207a709f6b8f9c50ad3dde4f2896d50f7b66d69d58087360f70`.
+The compile snapshot includes pre-existing user COV edits and monitor comments;
+those unrelated edits are retained in the working tree, not included in this
+commit. Source bytes were verified unchanged after compilation/elaboration.

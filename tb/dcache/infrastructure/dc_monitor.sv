@@ -98,6 +98,9 @@ class dc_monitor extends uvm_monitor;
                         "New CPU request observed while previous request is pending"
                     )
 
+                check_cbo_request(vif.mon_cb.tb_op, vif.mon_cb.CMOpM,
+                                  vif.mon_cb.CacheRW);
+
                 active_op_id     = next_op_id++;
                 active_cpu_addr  = vif.mon_cb.PAdr;
                 active_cpu_op    = vif.mon_cb.tb_op;
@@ -156,6 +159,28 @@ class dc_monitor extends uvm_monitor;
             if (!had_bus) publish_bus_service();
         end
     endtask
+
+    // Check declared CBO ownership against the same immutable pin snapshot
+    // used for CPU_REQUEST. No prediction fields are added to the raw event.
+    function void check_cbo_request(
+        input dc_op_e op,
+        input logic [3:0] cmo,
+        input logic [1:0] cache_rw
+    );
+        logic [3:0] cmo_encoding;
+        case (op)
+            DC_OP_CBO_INVAL: cmo_encoding = 4'b0001;
+            DC_OP_CBO_CLEAN: cmo_encoding = 4'b0010;
+            DC_OP_CBO_FLUSH: cmo_encoding = 4'b0100;
+            DC_OP_CBO_ZERO:  cmo_encoding = 4'b1000;
+            default: return;
+        endcase
+
+        if (cmo !== cmo_encoding || cache_rw !== 2'b00)
+            `uvm_fatal("DC_MON", $sformatf(
+                "CBO request pin mismatch: op=%0d CMOpM=%b expected=%b CacheRW=%b expected=00",
+                op, cmo, cmo_encoding, cache_rw))
+    endfunction
 
     task publish_bus_service();
         dc_event ev;
