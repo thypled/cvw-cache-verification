@@ -1,0 +1,197 @@
+{
+  "passed": true,
+  "date": "2026-10-06",
+  "source_sha256": "57b111d459e8e3c3d4af3ed3c8c501374df61a6196de6f28a2c6e72865b16890",
+  "formal_s4_acceptance": false,
+  "scope": "S4 infrastructure support only; formal scenes/SVA/COV unchanged",
+  "groups": {
+    "acceptance": {
+      "coverage": {
+        "covers": {
+          "cover_ack_with_wb_beat": 19,
+          "cover_bus_ack": 165,
+          "cover_bus_request": 1806,
+          "cover_cpu_stall": 2032,
+          "cover_wb_service": 184
+        },
+        "database": "/home/vcs/projects/cvw_s4_infra_20261006_005/out/acceptance_001/cov/merged_normal.vdb",
+        "failures": [],
+        "legacy_asserts": {
+          "dc_top.dut.CacheWays[0].dirty_sva.writable.assert_dirty_same_set_forward": true,
+          "dc_top.dut.CacheWays[1].dirty_sva.writable.assert_dirty_same_set_forward": true,
+          "dc_top.dut.CacheWays[2].dirty_sva.writable.assert_dirty_same_set_forward": true,
+          "dc_top.dut.CacheWays[3].dirty_sva.writable.assert_dirty_same_set_forward": true,
+          "dc_top.sva.assert_ack_is_one_cycle": true,
+          "dc_top.sva.assert_ack_with_beat_only_on_last": true,
+          "dc_top.sva.assert_bus_address_known_and_aligned": true,
+          "dc_top.sva.assert_bus_eventually_ack": true,
+          "dc_top.sva.assert_bus_request_stable_until_ack": true,
+          "dc_top.sva.assert_cache_bus_rw_no_x": true,
+          "dc_top.sva.assert_cache_bus_rw_onehot0": true,
+          "dc_top.sva.assert_cpu_fields_held_while_stalled": true,
+          "dc_top.sva.assert_wb_beat_known": true
+        },
+        "metrics": {
+          "assert": 44.25,
+          "branch": 72.71,
+          "cond": 76.36,
+          "fsm": 61.11,
+          "group": 89.88,
+          "line": 74.48,
+          "score": 71.53,
+          "toggle": 81.93
+        },
+        "passed": true,
+        "process_rc": 0,
+        "report": "/home/vcs/projects/cvw_s4_infra_20261006_005/out/acceptance_001/cov/report_normal",
+        "tests": 36
+      },
+      "equivalence": {
+        "passed": true,
+        "records": 6,
+        "scope": "SV01 only, two explicit loads at 0x48, fixed delays (0,0,0), cycle relative to first request",
+        "sv_trace": "/home/vcs/projects/cvw_s4_infra_20261006_005/out/acceptance_001/equivalence/sv.trace",
+        "uvm_trace": "/home/vcs/projects/cvw_s4_infra_20261006_005/out/acceptance_001/equivalence/uvm.trace"
+      },
+      "finished_utc": "2026-10-06T11:16:14Z",
+      "negative": 2,
+      "normal": 36,
+      "passed": true,
+      "rtl_negative": 0,
+      "source_commit": "8f51010726d7500e42d50fd44d8e165d84647dc0",
+      "source_sha256": "57b111d459e8e3c3d4af3ed3c8c501374df61a6196de6f28a2c6e72865b16890",
+      "started_utc": "2026-10-06T10:50:00Z",
+      "suite": "acceptance"
+    },
+    "s3": {
+      "coverage": {
+        "covers": {
+          "cover_ack_with_wb_beat": 30,
+          "cover_bus_ack": 206,
+          "cover_bus_request": 2151,
+          "cover_cpu_stall": 2528,
+          "cover_wb_service": 280
+        },
+        "database": "/home/vcs/projects/cvw_s4_infra_20261006_005/out/s3_001/cov/merged_normal.vdb",
+        "failures": [],
+        "legacy_asserts": {
+          "dc_top.dut.CacheWays[0].dirty_sva.writable.assert_dirty_same_set_forward": true,
+          "dc_top.dut.CacheWays[1].dirty_sva.writable.assert_dirty_same_set_forward": true,
+          "dc_top.dut.CacheWays[2].dirty_sva.writable.assert_dirty_same_set_forward": true,
+          "dc_top.dut.CacheWays[3].dirty_sva.writable.assert_dirty_same_set_forward": true,
+          "dc_top.sva.assert_ack_is_one_cycle": true,
+          "dc_top.sva.assert_ack_with_beat_only_on_last": true,
+          "dc_top.sva.assert_bus_address_known_and_aligned": true,
+          "dc_top.sva.assert_bus_eventually_ack": true,
+          "dc_top.sva.assert_bus_request_stable_until_ack": true,
+          "dc_top.sva.assert_cache_bus_rw_no_x": true,
+          "dc_top.sva.assert_cache_bus_rw_onehot0": true,
+          "dc_top.sva.assert_cpu_fields_held_while_stalled": true,
+          "dc_top.sva.assert_wb_beat_known": true
+        },
+        "metrics": {
+          "assert": 46.9,
+          "branch": 73.38,
+          "cond": 70.16,
+          "fsm": 33.33,
+          "group": 37.5,
+          "line": 78.61,
+          "score": 59.24,
+          "toggle": 74.78
+        },
+        "passed": true,
+        "process_rc": 0,
+        "report": "/home/vcs/projects/cvw_s4_infra_20261006_005/out/s3_001/cov/report_normal",
+        "s3_covers": {
+          "covers": {
+            "dc_top.dut.CacheWays[0].dirty_sva.writable.cover_h1_clean_to_dirty_same_set": 17,
+            "dc_top.dut.CacheWays[0].dirty_sva.writable.cover_h1_different_set_update": 1,
+            "dc_top.dut.CacheWays[0].dirty_sva.writable.cover_h1_dirty_to_clean_same_set": 9,
+            "dc_top.dut.CacheWays[1].dirty_sva.writable.cover_h1_clean_to_dirty_same_set": 14,
+            "dc_top.dut.CacheWays[1].dirty_sva.writable.cover_h1_different_set_update": 1,
+            "dc_top.dut.CacheWays[1].dirty_sva.writable.cover_h1_dirty_to_clean_same_set": 9,
+            "dc_top.dut.CacheWays[2].dirty_sva.writable.cover_h1_clean_to_dirty_same_set": 14,
+            "dc_top.dut.CacheWays[2].dirty_sva.writable.cover_h1_different_set_update": 1,
+            "dc_top.dut.CacheWays[2].dirty_sva.writable.cover_h1_dirty_to_clean_same_set": 9,
+            "dc_top.dut.CacheWays[3].dirty_sva.writable.cover_h1_clean_to_dirty_same_set": 14,
+            "dc_top.dut.CacheWays[3].dirty_sva.writable.cover_h1_different_set_update": 1,
+            "dc_top.dut.CacheWays[3].dirty_sva.writable.cover_h1_dirty_to_clean_same_set": 8,
+            "dc_top.dut.vict.cacheLRU.lru_sva.sets[1].four_way.cover_hit_history_write": 102,
+            "dc_top.dut.vict.cacheLRU.lru_sva.sets[2].four_way.cover_hit_history_write": 63
+          },
+          "failures": [],
+          "passed": true
+        },
+        "tests": 17
+      },
+      "finished_utc": "2026-10-06T11:01:13Z",
+      "negative": 0,
+      "normal": 17,
+      "passed": true,
+      "rtl_negative": 0,
+      "source_commit": "8f51010726d7500e42d50fd44d8e165d84647dc0",
+      "source_sha256": "57b111d459e8e3c3d4af3ed3c8c501374df61a6196de6f28a2c6e72865b16890",
+      "started_utc": "2026-10-06T10:50:00Z",
+      "suite": "s3"
+    },
+    "probe": {
+      "fixture_runs": 12,
+      "formal_s4_acceptance": false,
+      "passed": true,
+      "source_commit": "8f51010726d7500e42d50fd44d8e165d84647dc0",
+      "source_sha256": "57b111d459e8e3c3d4af3ed3c8c501374df61a6196de6f28a2c6e72865b16890",
+      "started_utc": "2026-10-06T10:50:00Z",
+      "suite": "temporary_s4_infrastructure_fixture"
+    },
+    "cmo_driver": {
+      "cmo_cases": 26,
+      "passed": true,
+      "s4_acceptance": false,
+      "source_commit": "8f51010726d7500e42d50fd44d8e165d84647dc0",
+      "source_sha256": "57b111d459e8e3c3d4af3ed3c8c501374df61a6196de6f28a2c6e72865b16890",
+      "started_utc": "2026-10-06T10:52:04Z",
+      "suite": "existing_cmo_current_driver"
+    }
+  },
+  "fixture_totals": {
+    "cpu_req": 96,
+    "cpu_done": 83,
+    "fetch": 36,
+    "wb": 11,
+    "beats": 78,
+    "ack": 43,
+    "cpu_compares": 59,
+    "wb_line_compares": 8,
+    "kill": 7,
+    "cpu_reset": 6,
+    "bus_reset": 4,
+    "wb_reset": 3,
+    "resets": 8
+  },
+  "host_evidence": "/Users/apple/Migration/D-drive-full/\u9a8c\u8bc1\u9879\u76ee/cvw/cache_extracted/out/s4_infra_20261006_001",
+  "guest_project": "/home/vcs/projects/cvw_s4_infra_20261006_005",
+  "temporary_fixture_sha256": "0339748fa1e56c7221e2de065ba8525ecca8c95b36472092b53ae2fd1960d7e9",
+  "waveforms": {
+    "out/s4_infra_20261006_001/evidence/s3/runs/normal/dc_s3_h2_test_H2_DIFF_3_baseline_seed1/dc_history.vcd": "17a0b24a14ab7ae4309150aac8a9acec10563b3649d5d15a0dd3c6f5af3b76eb",
+    "out/s4_infra_20261006_001/evidence/s3/runs/normal/dc_s3_h2_test_PLRU_DISTINGUISH_baseline_seed1/dc_history.vcd": "50014a2073f0362af60af22baaced2c3fe56a3b89e3ca180781cf8da8cc81278",
+    "out/s4_infra_20261006_001/evidence/s3/runs/normal/dc_s3_h1_test_H1_EQ_w0_baseline_seed1/dc_history.vcd": "8c585393b2750997521be1b854bfa3e26e17cbe8d65138fc5f7e4285468608a5",
+    "out/s4_infra_20261006_001/evidence/cmo_driver/runs/reference/cmo_timing.vcd": "0c586661ca0c9d7f2a2869b419cd1b918e220cd681fb28816dceab8defc86606",
+    "out/s4_infra_20261006_001/evidence/probe/runs/reset_ack/dc_history.vcd": "8ae44d7655127a4ff359ba3983dea43787b269c99d08b9a8a634edc85f0821fc",
+    "out/s4_infra_20261006_001/evidence/probe/runs/reset_idle/dc_history.vcd": "05bb857e6e15d673829d5d5b24ae42f920bf6bb68faada70426e9e6c6dc6ef4b",
+    "out/s4_infra_20261006_001/evidence/probe/runs/reset_e_idle/dc_history.vcd": "621cdb97c5f71e7b5b39fcc21ccf6e70307a186044f103773183f8402decf5f7",
+    "out/s4_infra_20261006_001/evidence/probe/runs/reset_pipe/dc_history.vcd": "edcd494fbcff6cd8dd0c6e2392180523722585ca0383dfc5c3df842139541603",
+    "out/s4_infra_20261006_001/evidence/probe/runs/handoff/dc_history.vcd": "74f11e434d8217360d65b08823754aae1385f2d962c727522b8529e2c4af2dc0",
+    "out/s4_infra_20261006_001/evidence/probe/runs/reset_flush/dc_history.vcd": "8db774038857712722093a3cf46d91190d4d19c13fa6fdfc2038efdab21b0da7",
+    "out/s4_infra_20261006_001/evidence/probe/runs/e_cancel/dc_history.vcd": "07d79728f1273bbd665676d1d4daaca2284aaf833efcf09b673da16c5df1b641",
+    "out/s4_infra_20261006_001/evidence/probe/runs/reset_wb_partial/dc_history.vcd": "006fa354fa900c010c31c40954af9591cd15ab7af2c99b22854584ac58239320",
+    "out/s4_infra_20261006_001/evidence/probe/runs/reset_wb_last/dc_history.vcd": "7a27e130c2dd3b261ac843fee38775c8d4c992ced24e19cdff5ec7b2d633b384",
+    "out/s4_infra_20261006_001/evidence/probe/runs/kill/dc_history.vcd": "1eddd2057ccdf2432544bdb7ce1165fca8e70171b123a98493685bb8a479bb4f",
+    "out/s4_infra_20261006_001/evidence/probe/runs/reset_fetch/dc_history.vcd": "b66ad4064e705d946d9f7aaa8deabc55cb58180c3204012a5055174b8421e53b",
+    "out/s4_infra_20261006_001/evidence/probe/runs/serial/dc_history.vcd": "aa9f8c2c1692092a8de75dac89ee8cc0239231e15fd1430db7cf1fb152717eb5"
+  },
+  "exclusions": [
+    "Superseded/interrupted snapshots 001-004 are not acceptance evidence",
+    "ZERO hit PLRU policy and clean-target/other-dirty extra WB remain unresolved",
+    "The 26-case reference checks observed RTL timing, including known extra WB; Model/SCB are absent there"
+  ]
+}

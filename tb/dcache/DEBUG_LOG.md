@@ -531,3 +531,53 @@ all five RC=0 commands and their logs. Source manifest SHA-256:
 The compile snapshot includes pre-existing user COV edits and monitor comments;
 those unrelated edits are retained in the working tree, not included in this
 commit. Source bytes were verified unchanged after compilation/elaboration.
+
+
+## S4 infrastructure support — 2026-10-06
+
+Scope: infrastructure only. Formal tests/sequences, SVA, COV and DUT are unchanged.
+The user authorized temporary, uncommitted fixtures under out/.
+
+Added CBO E/M handoff, strict E-read reuse, ADDRESS_SETUP-only finite holds,
+E-only cancellation, first-action/bus-free CPU_KILL, runtime reset and epochs.
+SCB now excludes completed CBOs from LOAD comparison counts and separately
+accounts COMPLETE/KILL/RESET and ACK/reset bus terminals. Model cancellation
+removes only uncommitted predictions; reset preserves already ACKed expected_mem.
+Driver interrupts its held item once, withdraws old M and clears E promises,
+including while idle between items. End checks include monitor/driver ownership.
+
+The temporary E-only cancellation check found a real responder race: after a
+qualified hit completion edge read E, old M could look like a miss during the
+half-cycle before negedge withdrawal. The responder accepted that transient,
+then supplied old-line data to the following cold FETCH. BUS_IDLE now rejects
+old-M requests on a previously qualified completion edge. Busy CBO/WB/FETCH
+service timing is unchanged; no expected-data or DUT workaround was applied.
+
+Final fresh guest project: /home/vcs/projects/cvw_s4_infra_20261006_005.
+Source manifest: `57b111d459e8e3c3d4af3ed3c8c501374df61a6196de6f28a2c6e72865b16890` (base 8f51010).
+VCS18 vlogan/vcs gates both report O-2018.09-SP2_Full64; all final tool commands
+have RC=0. VCS_USE_MALLOC=1, VCS_TARGET_ARCH=linux64, VCS_ARCH_OVERRIDE cleared;
+existing split compilation/UVM DPI/setup used; URG loads design and run DBs.
+
+| Group | Actual verdict |
+| --- | --- |
+| acceptance | 36 normal runs PASS, 2 checker negatives detect intended faults (UVM_ERROR=1/7), SV01 6-record traces identical; GROUP=89.88%; all 13 legacy obligations succeed; zero assertion failures |
+| S3 | 17/17 PASS, including pipeline sanity; all 14 target covers matched; zero UVM errors/fatals/assertion failures |
+| Temporary infrastructure | 12/12 PASS; 96 requests = 83 done + 7 kill + 6 reset; 47 bus requests = 43 ACK + 4 reset; 78 WB beats, 59 LOAD and 8 WB line comparisons; no pending; independent memory checks pass |
+| Existing CBO timing recipes | 26/26 through actual current driver/responder; every per-case cycle/bus count matches old reference; 26 adjacent followers have zero setup bubbles |
+
+Evidence/index: out/s4_infra_20261006_001/index.json; exact source copy, logs,
+reports, SV01 traces, fixture bytes/hash and 16 VCDs retained on host. Complete
+normal/negative VDBs retained in guest out/acceptance_001, out/s3_001,
+out/infra_probe_001 and out/cmo_driver_001. Compact evidence is recorded in
+[tb/dcache/acceptance/s4_infra_20261006/README.md](acceptance/s4_infra_20261006/README.md).
+The source snapshot includes pre-existing user COV/monitor comment edits;
+those edits are preserved but excluded from this task's commit.
+
+Superseded 001/002/004 outputs and failed/interrupted 003 attempts are excluded.
+003 includes the diagnosed half-cycle race and host-sleep license/network
+failures; final 005 is a new source/build/run, not a rejudged historical PASS.
+
+No full S4 acceptance claim: ZERO-hit PLRU policy and other-dirty extra WB remain
+unresolved and independently checked; formal S4 scenes/SVA/COV/mutations belong
+to the user. No mid-transfer ordinary kill or AHB acceptance protocol was added.

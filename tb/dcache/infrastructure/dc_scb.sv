@@ -14,6 +14,8 @@ class dc_scb extends uvm_scoreboard;
     int unsigned actual_wb_next_beat;
     dc_line_t    actual_wb_line;
     dc_line_t    actual_wb_expected_line;
+    longint unsigned epoch;
+    bit saw_reset;
 
     int unsigned expected_cpu_req_count;
     int unsigned expected_cpu_done_count;
@@ -23,6 +25,12 @@ class dc_scb extends uvm_scoreboard;
     int unsigned expected_flush_count;
     int unsigned expected_writeback_count;
     int unsigned expected_wb_beat_count;
+    int unsigned expected_cbo_count; // Normally completed CBOs, not LOADs.
+    int unsigned expected_kill_count, expected_cpu_reset_count;
+    int unsigned expected_bus_reset_count, expected_reset_writeback_count;
+    int unsigned expected_reset_count;
+    // -1 preserves existing tests' request==completion STORE/FLUSH contract.
+    int expected_store_req_count, expected_flush_req_count;
 
     int unsigned writeback_count;
     int unsigned wb_beat_count;
@@ -36,6 +44,9 @@ class dc_scb extends uvm_scoreboard;
     int unsigned flush_done_count;
     int unsigned cpu_compare_count;
     int unsigned wb_line_compare_count;
+    int unsigned cbo_req_count, cbo_done_count;
+    int unsigned kill_count, cpu_reset_count, bus_reset_count;
+    int unsigned reset_writeback_count, reset_count;
 
     // Opt-in 06E faults affect this subscriber only; never mutate published events.
     bit inject_expected_byte;
@@ -88,6 +99,14 @@ class dc_scb extends uvm_scoreboard;
         expected_flush_count    = 0;
         expected_writeback_count = 0;
         expected_wb_beat_count   = 0;
+        expected_cbo_count = 0;
+        expected_kill_count = 0;
+        expected_cpu_reset_count = 0;
+        expected_bus_reset_count = 0;
+        expected_reset_writeback_count = 0;
+        expected_reset_count = 0;
+        expected_store_req_count = -1;
+        expected_flush_req_count = -1;
 
         cpu_req_count  = 0;
         cpu_done_count = 0;
@@ -101,6 +120,15 @@ class dc_scb extends uvm_scoreboard;
         wb_beat_count   = 0;
         cpu_compare_count = 0;
         wb_line_compare_count = 0;
+        cbo_req_count = 0;
+        cbo_done_count = 0;
+        kill_count = 0;
+        cpu_reset_count = 0;
+        bus_reset_count = 0;
+        reset_writeback_count = 0;
+        reset_count = 0;
+        epoch = 0;
+        saw_reset = 0;
         inject_expected_byte = 1'b0;
         inject_drop_wb_beat = 1'b0;
         fault_injected = 1'b0;
@@ -120,11 +148,27 @@ class dc_scb extends uvm_scoreboard;
 
         // Keep value snapshots, never mutable event handles, for failure diagnosis.
         recent_events.push_back($sformatf(
-            "cycle=%0d kind=%0d op_id=%0d bus_id=%0d addr=%h set=%0d tag=%h word=%0d beat=%0d data=%h",
-            ev.cycle, ev.kind, ev.op_id, ev.bus_id, ev.addr, set_index(ev.addr),
+            "cycle=%0d epoch=%0d kind=%0d op_id=%0d bus_id=%0d addr=%h set=%0d tag=%h word=%0d beat=%0d data=%h",
+            ev.cycle, ev.epoch, ev.kind, ev.op_id, ev.bus_id, ev.addr, set_index(ev.addr),
             tag_of(ev.addr), ev.addr[OFFSET_BITS-1:WORD_OFFSET_BITS], ev.beat_index, ev.data));
         if (recent_events.size() > 16)
             void'(recent_events.pop_front());
+
+        // Reset alone advances the epoch. An old terminal event cannot close
+        // a new request that happens to reuse the same op_id/bus_id.
+        if (ev.kind == DC_EV_RESET) begin
+            if ((!saw_reset && ev.epoch != 0) ||
+                (saw_reset && ev.epoch != epoch + 1)) begin
+                `uvm_error("DC_EPOCH", "RESET epoch did not advance exactly once")
+                return;
+            end
+        end
+        else if (ev.epoch != epoch) begin
+            `uvm_error("DC_EPOCH", $sformatf(
+                "Stale/wrong epoch event: got=%0d active=%0d kind=%0d",
+                ev.epoch, epoch, ev.kind))
+            return;
+        end
 
         if (inject_drop_wb_beat && !fault_injected &&
             (ev.kind == DC_EV_BUS_BEAT) && (ev.beat_index == 3)) begin
@@ -144,6 +188,7 @@ class dc_scb extends uvm_scoreboard;
                     store_req_count++;
                 if (ev.op == DC_OP_FLUSH_ALL)
                     flush_req_count++;
+                if (is_cbo(ev.op)) cbo_req_count++;
 
                 if (!model.begin_op(ev))
                     `uvm_error(
@@ -578,6 +623,7 @@ class dc_scb extends uvm_scoreboard;
                     store_done_count++;
                 if (ev.op == DC_OP_FLUSH_ALL)
                     flush_done_count++;
+                if (is_cbo(ev.op)) cbo_done_count++;
 
                 finish_ok = 1'b0;
 
@@ -714,7 +760,30 @@ class dc_scb extends uvm_scoreboard;
             end
 
 
+            DC_EV_CPU_KILL: begin
+                if (actual_bus_pending || !model.pending.valid ||
+                    ev.epoch != model.pending.epoch ||
+                    ev.op_id != model.pending.op_id ||
+                    ev.op != model.pending.op || ev.addr != model.pending.addr) begin
+                    `uvm_error("DC_SCB", "CPU_KILL ownership/window mismatch")
+                end
+                else if (!model.cancel_op(ev.epoch, ev.op_id)) begin
+                    `uvm_error("DC_SCB", "Model rejected CPU_KILL after a committed effect")
+                end
+                else kill_count++;
+            end
+
             DC_EV_RESET: begin
+                if (saw_reset) reset_count++;
+                saw_reset = 1;
+                if (model.pending.valid) cpu_reset_count++;
+                if (actual_bus_pending) begin
+                    bus_reset_count++;
+                    if (actual_bus_kind == DC_EV_BUS_WRITEBACK)
+                        reset_writeback_count++;
+                end
+                epoch = ev.epoch;
+                // reset_state preserves expected_mem, including old ACKed WB.
                 model.reset_state();
                 actual_bus_pending      = 1'b0;
                 actual_bus_matches_plan = 1'b0;
@@ -748,11 +817,28 @@ class dc_scb extends uvm_scoreboard;
             `uvm_error("DC_INJECT", "Selected checker fault was never injected; use a matching scenario")
 
         if (cpu_compare_count !=
-            (expected_cpu_done_count - expected_store_count - expected_flush_count))
+            (expected_cpu_done_count - expected_store_count - expected_flush_count - expected_cbo_count))
             `uvm_error("DC_SCB", "CPU read-data comparison count does not match expected LOAD count")
 
-        if (wb_line_compare_count != expected_writeback_count)
+        if (wb_line_compare_count != expected_writeback_count - expected_reset_writeback_count)
             `uvm_error("DC_SCB", "WRITEBACK line comparison count does not match expected WB count")
+
+        if (cbo_done_count != expected_cbo_count ||
+            kill_count != expected_kill_count ||
+            cpu_reset_count != expected_cpu_reset_count ||
+            bus_reset_count != expected_bus_reset_count ||
+            reset_writeback_count != expected_reset_writeback_count ||
+            reset_count != expected_reset_count)
+            `uvm_error("DC_SCB", $sformatf(
+                "S4 terminal counts: cbo=%0d/%0d kill=%0d/%0d cpu_reset=%0d/%0d bus_reset=%0d/%0d wb_reset=%0d/%0d resets=%0d/%0d",
+                cbo_done_count, expected_cbo_count, kill_count, expected_kill_count,
+                cpu_reset_count, expected_cpu_reset_count, bus_reset_count, expected_bus_reset_count,
+                reset_writeback_count, expected_reset_writeback_count, reset_count, expected_reset_count))
+
+        if (cpu_req_count != cpu_done_count + kill_count + cpu_reset_count)
+            `uvm_error("DC_SCB", "CPU requests do not balance complete/kill/reset terminals")
+        if (fetch_count + writeback_count != ack_count + bus_reset_count)
+            `uvm_error("DC_SCB", "Bus requests do not balance ACK/reset terminals")
 
         if (cpu_req_count != expected_cpu_req_count)
             `uvm_error(
@@ -814,12 +900,13 @@ class dc_scb extends uvm_scoreboard;
                 )
             )
 
-        if (store_req_count != expected_store_count)
+        if (store_req_count != ((expected_store_req_count < 0) ?
+                               expected_store_count : expected_store_req_count))
             `uvm_error(
                 "DC_SCB",
                 $sformatf(
                     "Expected %0d STORE requests, got %0d",
-                    expected_store_count,
+                    (expected_store_req_count < 0) ? expected_store_count : expected_store_req_count,
                     store_req_count
                 )
             )
@@ -834,12 +921,13 @@ class dc_scb extends uvm_scoreboard;
                 )
             )
 
-        if (flush_req_count != expected_flush_count)
+        if (flush_req_count != ((expected_flush_req_count < 0) ?
+                               expected_flush_count : expected_flush_req_count))
             `uvm_error(
                 "DC_SCB",
                 $sformatf(
                     "Expected %0d FLUSH_ALL requests, got %0d",
-                    expected_flush_count, flush_req_count
+                    (expected_flush_req_count < 0) ? expected_flush_count : expected_flush_req_count, flush_req_count
                 )
             )
 
@@ -905,6 +993,11 @@ class dc_scb extends uvm_scoreboard;
                       actual_bus_pending),
             UVM_LOW
         )
+        if (cbo_req_count != 0 || kill_count != 0 || reset_count != 0)
+            `uvm_info("DC_S4_SUMMARY", $sformatf(
+                "epoch=%0d cbo_req=%0d cbo_done=%0d kill=%0d cpu_reset=%0d bus_reset=%0d wb_reset=%0d resets=%0d",
+                epoch, cbo_req_count, cbo_done_count, kill_count, cpu_reset_count,
+                bus_reset_count, reset_writeback_count, reset_count), UVM_LOW)
         report_server = uvm_report_server::get_server();
         if ((report_server.get_severity_count(UVM_ERROR) != 0) ||
             (report_server.get_severity_count(UVM_FATAL) != 0)) begin

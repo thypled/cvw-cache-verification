@@ -138,8 +138,15 @@ class dc_mem_responder extends uvm_component;
             vif.SelBusBeat = 1'b0;
             vif.BeatCount  = '0;
 
-            if ((vif.CacheBusRW == 2'b10) ||
-                (vif.CacheBusRW == 2'b01)) begin
+            // A completed M may still be on the pins while the posedge SRAM
+            // read has already switched to E. Its post-edge apparent miss is
+            // not a new CPU request. Do not accept that transient at the same
+            // negedge on which the driver withdraws/replaces M.
+            // Busy CBO/WB/FETCH edges remain eligible, preserving service timing.
+            if (!(((|vif.mon_cb.CacheRW) || (|vif.mon_cb.CMOpM) || vif.mon_cb.FlushCache) &&
+                  vif.mon_cb.CacheStall === 1'b0 && vif.mon_cb.Stall === 1'b0) &&
+                ((vif.CacheBusRW == 2'b10) ||
+                 (vif.CacheBusRW == 2'b01))) begin
               if ((vif.CacheBusRW == 2'b10) &&
                   (vif.CacheBusAdr[OFFSET_BITS-1:0] != '0)) begin
                 `uvm_fatal(

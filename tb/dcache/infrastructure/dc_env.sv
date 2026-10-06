@@ -37,6 +37,10 @@ class dc_env extends uvm_env;
 
     if (!mem_responder.is_idle())
       `uvm_error("DC_DRAIN", "Responder is not idle at end of test")
+    if (!cpu_agent.monitor.is_idle())
+      `uvm_error("DC_DRAIN", "Monitor still owns a CPU/bus transaction or reset")
+    if (!cpu_agent.driver.is_idle())
+      `uvm_error("DC_DRAIN", "Driver still owns an item, E promise or reset")
 
     // Compare external memory only. Dirty resident lines need not be written back.
     // Each side retains its own storage; absent bytes have the shared initial value.

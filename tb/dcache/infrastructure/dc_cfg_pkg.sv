@@ -67,8 +67,24 @@ package dc_cfg_pkg;
     DC_EV_BUS_WRITEBACK = 3'd3,
     DC_EV_BUS_BEAT      = 3'd4,
     DC_EV_BUS_ACK       = 3'd5,
-    DC_EV_RESET         = 3'd6
+    DC_EV_RESET         = 3'd6,
+    DC_EV_CPU_KILL      = 3'd7
   } dc_event_kind_e;
+
+  function automatic bit is_cbo(input dc_op_e op);
+    return op inside {DC_OP_CBO_INVAL, DC_OP_CBO_CLEAN,
+                      DC_OP_CBO_FLUSH, DC_OP_CBO_ZERO};
+  endfunction
+
+  function automatic logic [3:0] cbo_encoding(input dc_op_e op);
+    case (op)
+      DC_OP_CBO_INVAL: return 4'b0001;
+      DC_OP_CBO_CLEAN: return 4'b0010;
+      DC_OP_CBO_FLUSH: return 4'b0100;
+      DC_OP_CBO_ZERO:  return 4'b1000;
+      default:        return 4'b0000;
+    endcase
+  endfunction
 
   function automatic dc_addr_t line_addr(input dc_addr_t addr);
     line_addr = {addr[PA_BITS-1:OFFSET_BITS], {OFFSET_BITS{1'b0}}};

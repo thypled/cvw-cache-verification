@@ -1,6 +1,6 @@
 # D-cache 1B 交接与验收清单
 
-更新：2026-10-05。**S1B/S2/S3 已验收；下一阶段为 S4 CMO/合法 kill。**
+更新：2026-10-06。**S1B/S2/S3 已验收；当前准备 S4 CMO/合法 kill。**
 
 S3 实现与实际证据见 [S3 报告](S3_REPORT.md)：16 个定向配置加调度 sanity、
 36 个底座正例、2 checker 负例、SV01 双边对照与 2 个隔离 RTL mutation。
@@ -26,8 +26,8 @@ S2 已用入库统一入口复现 36 正例＋2 负例，并补齐 SV01 双边�
 
 - 唯一活动 UVM 源清单：[files.f](files.f)，顶层 `dc_top`。
 - 未指定 `+UVM_TESTNAME` 时运行 `dc_test`（SV01）。
-- LOAD、STORE、FLUSH_ALL 已接通；四种 CBO 的串行 BFM、monitor 编码检查、SCB 完成分派和 Model 已实现，尚未动态验收。
-- CBO 目前只支持 `pipelined=0`；沿用 [CMO 时序参考](CMO_BFM_TIMING.md) 的完成沿。ZERO hit 的 PLRU 策略与同组其他 dirty 行导致的额外写回仍留待后续 S4 处理。
+- LOAD、STORE、FLUSH_ALL 与四类 CBO 的串行路径已接通；CBO pipeline、ADDRESS_SETUP 保持、E-only 取消、首沿 M kill、运行中 reset/epoch 入口见 [S4 infrastructure 接口](S4_INFRASTRUCTURE.md)。新增入口默认关闭，正式 S4 场景、SVA、COV 由用户完成。
+- CBO 沿用 [CMO 时序参考](CMO_BFM_TIMING.md) 的实际 posedge 完成资格；`require_e_reuse` 可禁止补准备周期掩盖 H4/H5。ZERO hit 的 PLRU 策略与同组其他 dirty 行导致的额外写回仍保持独立检查，未修改 Model 来迎合 RTL。
 - Model 的 `expected_mem` 与 responder 的 `backing_mem` 独立维护。
 - monitor 只发布 raw event；SCB 检查事务和数据，COV 记录出现过的路径。
 - 当前仅支持单 CPU operation、单 bus transaction 在途，以及测试开始时 reset。

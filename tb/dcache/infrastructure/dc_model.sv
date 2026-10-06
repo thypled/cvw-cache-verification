@@ -35,6 +35,8 @@ class dc_model;
   typedef struct {
     bit              valid;
     longint unsigned op_id;
+    longint unsigned epoch;
+    bit              bus_completed;
     dc_op_e          op;
     dc_addr_t        addr;
     dc_set_t         set_idx;
@@ -73,6 +75,8 @@ class dc_model;
 
     pending.valid         = 1'b0;
     pending.op_id         = '0;
+    pending.epoch         = '0;
+    pending.bus_completed = 1'b0;
     pending.op            = DC_OP_LOAD;
     pending.addr          = '0;
     pending.set_idx       = '0;
@@ -164,6 +168,8 @@ class dc_model;
     // Explicit fields avoid unpacked-struct scalar assignment on VCS18.
     next_pending.valid         = 1'b1;
     next_pending.op_id         = ev.op_id;
+    next_pending.epoch         = ev.epoch;
+    next_pending.bus_completed = 1'b0;
     next_pending.op            = ev.op;
     next_pending.addr          = ev.addr;
     next_pending.set_idx       = '0;
@@ -398,6 +404,7 @@ class dc_model;
     endcase
 
     bus_plan.pop_front();
+    pending.bus_completed = 1'b1;
     complete_bus = 1'b1;
 
     return complete_bus;
@@ -437,9 +444,24 @@ class dc_model;
     shadow[flush_plan[matched_index].set_idx][flush_plan[matched_index].way].dirty = 1'b0;
 
     flush_plan.delete(matched_index);
+    pending.bus_completed = 1'b1;
     complete_flush_bus = 1'b1;
 
     return complete_flush_bus;
+  endfunction
+
+  // The monitor/SCB admit only a first-action-edge, bus-free kill. No shadow
+  // or memory effect has been committed yet; discard predictions only.
+  function bit cancel_op(input longint unsigned epoch,
+                         input longint unsigned op_id);
+    if (!pending.valid || pending.epoch != epoch ||
+        pending.op_id != op_id || op_id == 0 || pending.bus_completed ||
+        pending.op == DC_OP_FLUSH_ALL)
+      return 0;
+    pending.valid = 0;
+    bus_plan.delete();
+    flush_plan.delete();
+    return 1;
   endfunction
 
   function bit finish_op(input longint unsigned op_id);

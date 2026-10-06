@@ -12,6 +12,7 @@ class dc_event extends uvm_sequence_item;
 
   longint unsigned op_id;
   longint unsigned bus_id;
+  longint unsigned epoch;
 
   dc_beat_t beat_index;
   dc_line_t line;
@@ -20,5 +21,6 @@ class dc_event extends uvm_sequence_item;
 
   function new(string name = "dc_event");
     super.new(name);
+    epoch = 0;
   endfunction
 endclass
