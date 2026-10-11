@@ -1,6 +1,10 @@
 # D-cache 1B 交接与验收清单
 
-更新：2026-10-06。**S1B/S2/S3 已验收；当前准备 S4 CMO/合法 kill。**
+更新：2026-10-11。**S1B/S2/S3 已验收；当前准备 S4 CMO/合法 kill。**
+
+单 set CMO random 初版已接入 `dc_cmo_random_test`，使用参数化初态、连续混合操作和
+独立语义覆盖；入口及边界见 [CMO_RANDOM.md](CMO_RANDOM.md)。本次按用户要求未编译或仿真，
+不计为 S4 验收，未加入旧 acceptance/S3 矩阵。
 
 S3 实现与实际证据见 [S3 报告](S3_REPORT.md)：16 个定向配置加调度 sanity、
 36 个底座正例、2 checker 负例、SV01 双边对照与 2 个隔离 RTL mutation。

@@ -144,7 +144,7 @@ class dc_scb extends uvm_scoreboard;
                !actual_bus_pending;
     endfunction
 
-    function void write(dc_event ev);
+    virtual function void write(dc_event ev);
 
         // Keep value snapshots, never mutable event handles, for failure diagnosis.
         recent_events.push_back($sformatf(

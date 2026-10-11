@@ -53,3 +53,4 @@ tb/dcache/tests/dc_s1b05_test.sv
 tb/dcache/tests/dc_pipeline_sanity_test.sv
 tb/dcache/tests/dc_s3_h1_test.sv
 tb/dcache/tests/dc_s3_h2_test.sv
+tb/dcache/tests/dc_cmo_random_test.sv
