@@ -43,19 +43,17 @@ tb/dcache/infrastructure/dc_top.sv
 // Common test base, also the default SV01 entry point.
 tb/dcache/tests/common/dc_test.sv
 
-// S1B tests (reused by S2 acceptance).
-tb/dcache/tests/s1b/dc_s1b_test.sv
-tb/dcache/tests/s1b/dc_s1b02_test.sv
-tb/dcache/tests/s1b/dc_s1b03_test.sv
-tb/dcache/tests/s1b/dc_s1b04a_test.sv
-tb/dcache/tests/s1b/dc_s1b04b_test.sv
-tb/dcache/tests/s1b/dc_s1b04c_test.sv
-tb/dcache/tests/s1b/dc_s1b05_test.sv
+// Directed tests: S1B (reused by S2) and S3.
+tb/dcache/tests/directed/dc_s1b_test.sv
+tb/dcache/tests/directed/dc_s1b02_test.sv
+tb/dcache/tests/directed/dc_s1b03_test.sv
+tb/dcache/tests/directed/dc_s1b04a_test.sv
+tb/dcache/tests/directed/dc_s1b04b_test.sv
+tb/dcache/tests/directed/dc_s1b04c_test.sv
+tb/dcache/tests/directed/dc_s1b05_test.sv
+tb/dcache/tests/directed/dc_pipeline_sanity_test.sv
+tb/dcache/tests/directed/dc_s3_h1_test.sv
+tb/dcache/tests/directed/dc_s3_h2_test.sv
 
-// S3 scheduling/history tests.
-tb/dcache/tests/s3/dc_pipeline_sanity_test.sv
-tb/dcache/tests/s3/dc_s3_h1_test.sv
-tb/dcache/tests/s3/dc_s3_h2_test.sv
-
-// S4 CMO tests.
-tb/dcache/tests/s4/dc_cmo_random_test.sv
+// Random tests.
+tb/dcache/tests/random/dc_cmo_random_test.sv

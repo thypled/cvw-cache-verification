@@ -10,11 +10,9 @@
 
 | 分组 | sequence 目录 | test 目录 | 内容 |
 | --- | --- | --- | --- |
-| 公共 | `sequences/common/` | `tests/common/` | sequence 基类；`dc_test` 基类兼默认 SV01 入口 |
-| SV01 | `sequences/sv01/` | 复用 `tests/common/dc_test.sv` | 原始双 LOAD 基线 |
-| S1B | `sequences/s1b/` | `tests/s1b/` | LOAD/STORE、eviction/refetch、FLUSH_ALL；S2 继续复用 |
-| S3 | `sequences/s3/` | `tests/s3/` | pipeline sanity、H1/H2 |
-| S4 | `sequences/s4/` | `tests/s4/` | CMO 分段发射基类、单 set 初始化与随机流 |
+| common | `sequences/common/` | `tests/common/` | 公共基类、分段发射和单 set 初始化工具；`dc_test` 兼默认 SV01 入口 |
+| directed | `sequences/directed/` | `tests/directed/` | SV01、S1B、S3 的定向场景；S2 复用已有场景 |
+| random | `sequences/random/` | `tests/random/` | 单 set CMO 混合随机序列及其顶层 test |
 
 类名和 `UVM_TESTNAME` 不变；package include 和 `files.f` 保持基类先于派生类。
 S4 的 planner/scoreboard 仍在 `infrastructure/`，所有 sequence 类均位于 `sequences/`。
