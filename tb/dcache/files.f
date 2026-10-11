@@ -40,17 +40,22 @@ tb/dcache/infrastructure/dc_uvm_pkg.sv
 tb/dcache/infrastructure/dc_env.sv
 tb/dcache/infrastructure/dc_top.sv
 
-// Tests and test-specific phase configurations.
-tb/dcache/tests/dc_test.sv
-tb/dcache/tests/dc_s1b_test.sv
-tb/dcache/tests/dc_s1b02_test.sv
-tb/dcache/tests/dc_s1b03_test.sv
-tb/dcache/tests/dc_s1b04a_test.sv
-tb/dcache/tests/dc_s1b04b_test.sv
-tb/dcache/tests/dc_s1b04c_test.sv
-tb/dcache/tests/dc_s1b05_test.sv
+// Common test base, also the default SV01 entry point.
+tb/dcache/tests/common/dc_test.sv
 
-tb/dcache/tests/dc_pipeline_sanity_test.sv
-tb/dcache/tests/dc_s3_h1_test.sv
-tb/dcache/tests/dc_s3_h2_test.sv
-tb/dcache/tests/dc_cmo_random_test.sv
+// S1B tests (reused by S2 acceptance).
+tb/dcache/tests/s1b/dc_s1b_test.sv
+tb/dcache/tests/s1b/dc_s1b02_test.sv
+tb/dcache/tests/s1b/dc_s1b03_test.sv
+tb/dcache/tests/s1b/dc_s1b04a_test.sv
+tb/dcache/tests/s1b/dc_s1b04b_test.sv
+tb/dcache/tests/s1b/dc_s1b04c_test.sv
+tb/dcache/tests/s1b/dc_s1b05_test.sv
+
+// S3 scheduling/history tests.
+tb/dcache/tests/s3/dc_pipeline_sanity_test.sv
+tb/dcache/tests/s3/dc_s3_h1_test.sv
+tb/dcache/tests/s3/dc_s3_h2_test.sv
+
+// S4 CMO tests.
+tb/dcache/tests/s4/dc_cmo_random_test.sv

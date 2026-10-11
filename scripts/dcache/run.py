@@ -79,9 +79,10 @@ def active_sources(root):
     for line in lines:
         if line.startswith('tb/'):
             visit(os.path.join(root, line.strip()))
-    expected = set(os.path.join(root, 'tb/dcache', folder, name)
+    expected = set(os.path.join(base, name)
                    for folder in ('infrastructure', 'sequences', 'tests')
-                   for name in os.listdir(os.path.join(root, 'tb/dcache', folder))
+                   for base, _, files in os.walk(os.path.join(root, 'tb/dcache', folder))
+                   for name in files
                    if name.endswith('.sv'))
     if seen != expected:
         raise RuntimeError('files.f/include closure differs from normal UVM inventory')

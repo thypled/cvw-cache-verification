@@ -6,6 +6,19 @@
 独立语义覆盖；入口及边界见 [CMO_RANDOM.md](CMO_RANDOM.md)。本次按用户要求未编译或仿真，
 不计为 S4 验收，未加入旧 acceptance/S3 矩阵。
 
+## Sequence / test 分组
+
+| 分组 | sequence 目录 | test 目录 | 内容 |
+| --- | --- | --- | --- |
+| 公共 | `sequences/common/` | `tests/common/` | sequence 基类；`dc_test` 基类兼默认 SV01 入口 |
+| SV01 | `sequences/sv01/` | 复用 `tests/common/dc_test.sv` | 原始双 LOAD 基线 |
+| S1B | `sequences/s1b/` | `tests/s1b/` | LOAD/STORE、eviction/refetch、FLUSH_ALL；S2 继续复用 |
+| S3 | `sequences/s3/` | `tests/s3/` | pipeline sanity、H1/H2 |
+| S4 | `sequences/s4/` | `tests/s4/` | CMO 分段发射基类、单 set 初始化与随机流 |
+
+类名和 `UVM_TESTNAME` 不变；package include 和 `files.f` 保持基类先于派生类。
+S4 的 planner/scoreboard 仍在 `infrastructure/`，所有 sequence 类均位于 `sequences/`。
+
 S3 实现与实际证据见 [S3 报告](S3_REPORT.md)：16 个定向配置加调度 sanity、
 36 个底座正例、2 checker 负例、SV01 双边对照与 2 个隔离 RTL mutation。
 H1/H2 正常和负例均有真实 VCD 特征图；生产 RTL 未修改。新增 per-set assertion
