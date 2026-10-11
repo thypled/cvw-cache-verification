@@ -1,0 +1,147 @@
+{
+  "source_sha256": "7ab64e613645b065045bf6d2d49a7f0928aa864706730afa9c76f4cc4fc4b07d",
+  "git_base": "331b0a215b56ede1a109020b7ff3b642e3fcfb3a",
+  "random": {
+    "runs": 9,
+    "main_operations": 6208,
+    "cpu_requests_completed": 8044,
+    "main_semantic_bin_counts": [
+      243,
+      128,
+      431,
+      161,
+      90,
+      279,
+      178,
+      100,
+      274,
+      156,
+      283,
+      1,
+      132,
+      151,
+      344
+    ],
+    "first_27_repro_items_identical": true
+  },
+  "acceptance": {
+    "normal_runs": 36,
+    "checker_negatives": 2,
+    "coverage": {
+      "covers": {
+        "cover_ack_with_wb_beat": 19,
+        "cover_bus_ack": 165,
+        "cover_bus_request": 1806,
+        "cover_cpu_stall": 2032,
+        "cover_wb_service": 184
+      },
+      "database": "/home/vcs/projects/cvw_zero_plru_fix_20261011_001/out/acceptance_parallel_002/cov/merged_normal.vdb",
+      "failures": [],
+      "legacy_asserts": {
+        "dc_top.dut.CacheWays[0].dirty_sva.writable.assert_dirty_same_set_forward": true,
+        "dc_top.dut.CacheWays[1].dirty_sva.writable.assert_dirty_same_set_forward": true,
+        "dc_top.dut.CacheWays[2].dirty_sva.writable.assert_dirty_same_set_forward": true,
+        "dc_top.dut.CacheWays[3].dirty_sva.writable.assert_dirty_same_set_forward": true,
+        "dc_top.sva.assert_ack_is_one_cycle": true,
+        "dc_top.sva.assert_ack_with_beat_only_on_last": true,
+        "dc_top.sva.assert_bus_address_known_and_aligned": true,
+        "dc_top.sva.assert_bus_eventually_ack": true,
+        "dc_top.sva.assert_bus_request_stable_until_ack": true,
+        "dc_top.sva.assert_cache_bus_rw_no_x": true,
+        "dc_top.sva.assert_cache_bus_rw_onehot0": true,
+        "dc_top.sva.assert_cpu_fields_held_while_stalled": true,
+        "dc_top.sva.assert_wb_beat_known": true
+      },
+      "metrics": {
+        "assert": 44.25,
+        "branch": 72.71,
+        "cond": 76.36,
+        "fsm": 61.11,
+        "group": 89.88,
+        "line": 74.48,
+        "score": 71.53,
+        "toggle": 81.93
+      },
+      "passed": true,
+      "process_rc": 0,
+      "report": "/home/vcs/projects/cvw_zero_plru_fix_20261011_001/out/acceptance_parallel_002/cov/report_normal",
+      "tests": 36
+    },
+    "equivalence": {
+      "passed": true,
+      "records": 6,
+      "scope": "SV01 only, two explicit loads at 0x48, fixed delays (0,0,0), cycle relative to first request",
+      "sv_trace": "/home/vcs/projects/cvw_zero_plru_fix_20261011_001/out/acceptance_parallel_002/equivalence/sv.trace",
+      "uvm_trace": "/home/vcs/projects/cvw_zero_plru_fix_20261011_001/out/acceptance_parallel_002/equivalence/uvm.trace"
+    }
+  },
+  "s3": {
+    "runs": 17,
+    "coverage": {
+      "covers": {
+        "cover_ack_with_wb_beat": 30,
+        "cover_bus_ack": 206,
+        "cover_bus_request": 2151,
+        "cover_cpu_stall": 2528,
+        "cover_wb_service": 280
+      },
+      "database": "/home/vcs/projects/cvw_zero_plru_fix_20261011_001/out/s3_parallel_002/cov/merged_normal.vdb",
+      "failures": [],
+      "legacy_asserts": {
+        "dc_top.dut.CacheWays[0].dirty_sva.writable.assert_dirty_same_set_forward": true,
+        "dc_top.dut.CacheWays[1].dirty_sva.writable.assert_dirty_same_set_forward": true,
+        "dc_top.dut.CacheWays[2].dirty_sva.writable.assert_dirty_same_set_forward": true,
+        "dc_top.dut.CacheWays[3].dirty_sva.writable.assert_dirty_same_set_forward": true,
+        "dc_top.sva.assert_ack_is_one_cycle": true,
+        "dc_top.sva.assert_ack_with_beat_only_on_last": true,
+        "dc_top.sva.assert_bus_address_known_and_aligned": true,
+        "dc_top.sva.assert_bus_eventually_ack": true,
+        "dc_top.sva.assert_bus_request_stable_until_ack": true,
+        "dc_top.sva.assert_cache_bus_rw_no_x": true,
+        "dc_top.sva.assert_cache_bus_rw_onehot0": true,
+        "dc_top.sva.assert_cpu_fields_held_while_stalled": true,
+        "dc_top.sva.assert_wb_beat_known": true
+      },
+      "metrics": {
+        "assert": 46.9,
+        "branch": 73.38,
+        "cond": 70.16,
+        "fsm": 33.33,
+        "group": 37.5,
+        "line": 78.61,
+        "score": 59.24,
+        "toggle": 74.78
+      },
+      "passed": true,
+      "process_rc": 0,
+      "report": "/home/vcs/projects/cvw_zero_plru_fix_20261011_001/out/s3_parallel_002/cov/report_normal",
+      "s3_covers": {
+        "covers": {
+          "dc_top.dut.CacheWays[0].dirty_sva.writable.cover_h1_clean_to_dirty_same_set": 17,
+          "dc_top.dut.CacheWays[0].dirty_sva.writable.cover_h1_different_set_update": 1,
+          "dc_top.dut.CacheWays[0].dirty_sva.writable.cover_h1_dirty_to_clean_same_set": 9,
+          "dc_top.dut.CacheWays[1].dirty_sva.writable.cover_h1_clean_to_dirty_same_set": 14,
+          "dc_top.dut.CacheWays[1].dirty_sva.writable.cover_h1_different_set_update": 1,
+          "dc_top.dut.CacheWays[1].dirty_sva.writable.cover_h1_dirty_to_clean_same_set": 9,
+          "dc_top.dut.CacheWays[2].dirty_sva.writable.cover_h1_clean_to_dirty_same_set": 14,
+          "dc_top.dut.CacheWays[2].dirty_sva.writable.cover_h1_different_set_update": 1,
+          "dc_top.dut.CacheWays[2].dirty_sva.writable.cover_h1_dirty_to_clean_same_set": 9,
+          "dc_top.dut.CacheWays[3].dirty_sva.writable.cover_h1_clean_to_dirty_same_set": 14,
+          "dc_top.dut.CacheWays[3].dirty_sva.writable.cover_h1_different_set_update": 1,
+          "dc_top.dut.CacheWays[3].dirty_sva.writable.cover_h1_dirty_to_clean_same_set": 8,
+          "dc_top.dut.vict.cacheLRU.lru_sva.sets[1].four_way.cover_hit_history_write": 102,
+          "dc_top.dut.vict.cacheLRU.lru_sva.sets[2].four_way.cover_hit_history_write": 63
+        },
+        "failures": [],
+        "passed": true
+      },
+      "tests": 17
+    }
+  },
+  "core_source_hashes": {
+    "src/cache/cache.sv": "06f2477fb2a2f034a0d04e7523ca6b054c5ad83bbe60642d588c94f398afc1da",
+    "tb/dcache/infrastructure/dc_model.sv": "f960dfc9e81b4030ee5e379b9104350a2eb5f7bd8dabc1002c9e9c5193a487fd",
+    "tb/dcache/infrastructure/dc_cmo_random_scb.sv": "e37795415631ced6160962ecf37a58ccfd43f1e53165e92e26b6a710291590e4"
+  },
+  "scope": "Same immutable VCS18 source/build; each sim has independent RC/log/VDB; incomplete scheduling attempts excluded; no full S4/mutation acceptance claim."
+}

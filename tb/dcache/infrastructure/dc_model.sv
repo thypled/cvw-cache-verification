@@ -43,6 +43,7 @@ class dc_model;
     dc_tag_t         tag;
     bit              hit;
     int unsigned     way;
+    int unsigned     lru_way; // ZERO-only history candidate; ordinary accesses use way.
     dc_word_t        expected_data;
     dc_word_t        wdata;
     dc_mask_t        mask;
@@ -83,6 +84,7 @@ class dc_model;
     pending.tag           = '0;
     pending.hit           = 1'b0;
     pending.way           = '0;
+    pending.lru_way       = '0;
     pending.expected_data = '0;
     pending.wdata         = '0;
     pending.mask          = '0;
@@ -176,6 +178,7 @@ class dc_model;
     next_pending.tag           = '0;
     next_pending.hit           = 1'b0;
     next_pending.way           = '0;
+    next_pending.lru_way       = '0;
     next_pending.expected_data = '0;
     next_pending.wdata         = '0;
     next_pending.mask          = '0;
@@ -243,27 +246,27 @@ class dc_model;
         end
 
         DC_OP_CBO_ZERO: begin
+          // CVW uses its allocation candidate for ZERO replacement history,
+          // including a hit. Predict it before installing/zeroing the line;
+          // the data target remains the hit way when one exists.
+          invalid_way = find_invalid_way(set_idx);
+          if (invalid_way < 0) begin
+            invalid_way = plru_victim(set_idx);
+            if ((invalid_way < 0) || (invalid_way >= NUMWAYS))
+              return 0;
+            if (!shadow[set_idx][invalid_way].valid)
+              return 0;
+          end
+          next_pending.lru_way = invalid_way;
           if (hit_way < 0) begin
-            invalid_way = find_invalid_way(set_idx);
-
-            if (invalid_way < 0) begin
-              victim_way = plru_victim(set_idx);
-              if ((victim_way < 0) || (victim_way >= NUMWAYS))
-                return 0;
-              if (!shadow[set_idx][victim_way].valid)
-                return 0;
-
-              if (shadow[set_idx][victim_way].dirty) begin
-                need_writeback = 1'b1;
-                wb_plan.kind = DC_EV_BUS_WRITEBACK;
-                wb_plan.addr = shadow_line_addr(
-                  set_idx, shadow[set_idx][victim_way].tag
-                );
-                wb_plan.line = shadow[set_idx][victim_way].data;
-              end
-              invalid_way = victim_way;
+            if (shadow[set_idx][invalid_way].valid && shadow[set_idx][invalid_way].dirty) begin
+              need_writeback = 1'b1;
+              wb_plan.kind = DC_EV_BUS_WRITEBACK;
+              wb_plan.addr = shadow_line_addr(
+                set_idx, shadow[set_idx][invalid_way].tag
+              );
+              wb_plan.line = shadow[set_idx][invalid_way].data;
             end
-
             next_pending.way = invalid_way;
           end
         end
@@ -560,7 +563,7 @@ class dc_model;
       end
 
       DC_OP_CBO_ZERO: begin
-        if (pending.way >= NUMWAYS)
+        if (pending.way >= NUMWAYS || pending.lru_way >= NUMWAYS)
           return 0;
         if (pending.hit) begin
           if (!shadow[pending.set_idx][pending.way].valid)
@@ -574,8 +577,9 @@ class dc_model;
         shadow[pending.set_idx][pending.way].dirty = 1'b1;
         shadow[pending.set_idx][pending.way].tag   = pending.tag;
         shadow[pending.set_idx][pending.way].data  = '0;
-        // ZERO has no FETCH to update replacement history on its behalf.
-        plru_touch(pending.set_idx, pending.way);
+        // History follows the independently predicted pre-operation candidate,
+        // while tag/data/dirty above follow the actual semantic target.
+        plru_touch(pending.set_idx, pending.lru_way);
       end
 
       default:
@@ -590,6 +594,7 @@ class dc_model;
     pending.tag           = '0;
     pending.hit           = 1'b0;
     pending.way           = '0;
+    pending.lru_way       = '0;
     pending.expected_data = '0;
     pending.wdata         = '0;
     pending.mask          = '0;

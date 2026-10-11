@@ -74,8 +74,10 @@ virtual 声明，旧测试的实例、期望计数和逐笔行为不变。
 每个 REQUEST 在 live Model 更新之前快照 hit/dirty、occupancy、victim 和 PLRU，
 只在该请求正常 COMPLETE 且尚无 UVM 错误时采样语义。Model 分类与实际 WB/FETCH
 轨迹分开保存。新 test 设置首个 UVM_ERROR 结束，避免错误后的状态分歧继续贡献覆盖。
-既有 ZERO-hit PLRU、clean 目标受同组 dirty 影响的 extra-WB 差异没有被规避或放宽；
-命中它们可能使运行提前失败，不能据此宣称覆盖收敛。
+ZERO 的数据目标与替换历史对象分开预测：hit 时写零到命中 way，LRU 则按当前
+CVW 的规则更新操作开始前的候选 way（first invalid 优先，否则由参考 PLRU 选择）。
+Model 只使用自己的 shadow/PLRU，不读取 DUT victim/history，也不按实际 WB 回填计划。
+clean 目标的 dirty 判定只归约命中 way，避免同组其他 dirty 行引发 extra-WB。
 
 ## 覆盖与日志
 
@@ -94,6 +96,8 @@ virtual 声明，旧测试的实例、期望计数和逐笔行为不变。
 PLRU history 单独记录；没有建立包含大量不可能组合的全交叉。
 
 - `DC_RANDOM_CONFIG`、`DC_RANDOM_INIT`：配置及每段初态。
+- `+DC_MODEL_TRACE` 可选输出逐请求 Model hit/data-way/LRU-way/PLRU、逐 way 元数据、
+  完整 bus plan，以及实际总线与原预期队首；总线诊断在首错可能终止前打印。
 - `DC_RANDOM_PLAN`：发射前独立推演的总计数。
 - `DC_RANDOM_ITEM`：完整已计划操作流（phase 0=INIT、1=RANDOM、2=PROBE），包括字段及交接承诺。
 - `DC_CMO_BIN`：每个语义的 INIT/RANDOM/PROBE 完成量。
@@ -114,4 +118,7 @@ SCB 沿用原有逐笔检查和结束计数检查。
 先观察真实运行中的首错、语义空洞及主体 WB/FETCH 密度，再调权重或增加双组序列。
 
 本次没有新增或保留 Python 修改、脚本测试或 UVM 自测套件。
-未使用任何 SV 编译器，VCS18 兼容性与动态行为仍待实测。
+首版交付时未使用 SV 编译器，彼时 VCS18 兼容性与动态行为待实测。
+2026-10-11 已完成 ZERO-hit Model 策略修复的 VCS18 回归：9 个随机 runs、
+旧 acceptance、SV01 双边和 S3 均通过；范围、源 hash 和实际覆盖见
+[修复回归记录](acceptance/zero_hit_plru_20261011/README.md)。

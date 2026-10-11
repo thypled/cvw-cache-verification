@@ -13,6 +13,7 @@ class dc_cmo_random_scb extends dc_scb;
   int active_semantic, valid_lines, dirty_lines, chosen_way;
   bit other_dirty;
   int plru_before;
+  bit model_trace;
   int unsigned completed[3], semantics[3][15], paths[4];
   int unsigned pairs[7][7];
   int unsigned same_line_pairs = 0, different_line_pairs = 0;
@@ -38,6 +39,7 @@ class dc_cmo_random_scb extends dc_scb;
   function new(string name = "dc_cmo_random_scb", uvm_component parent = null);
     super.new(name, parent);
     semantic_cg = new();
+    model_trace = $test$plusargs("DC_MODEL_TRACE");
     foreach (completed[i]) completed[i] = 0;
     foreach (semantics[i,j]) semantics[i][j] = 0;
     foreach (paths[i]) paths[i] = 0;
@@ -122,7 +124,38 @@ class dc_cmo_random_scb extends dc_scb;
     end
     if (ev.kind == DC_EV_CPU_KILL || (ev.kind == DC_EV_RESET && saw_reset))
       `uvm_fatal("DC_RANDOM_STREAM", "Random v1 excludes kill and runtime reset")
+    // Print before the checker can terminate on its first mismatch.
+    if (model_trace && ev.kind inside {DC_EV_BUS_FETCH, DC_EV_BUS_WRITEBACK}) begin
+      if (model.bus_plan.size() != 0)
+        `uvm_info("DC_MODEL_BUS", $sformatf(
+          "op_id=%0d bus_id=%0d actual_kind=%0d actual_addr=%h expected_kind=%0d expected_addr=%h data_way=%0d zero_lru_way=%0d plru=%03b",
+          ev.op_id, ev.bus_id, ev.kind, ev.addr,
+          model.bus_plan[0].kind, model.bus_plan[0].addr,
+          model.pending.way, model.pending.lru_way, model.plru[model.pending.set_idx]), UVM_LOW)
+      else
+        `uvm_info("DC_MODEL_BUS", $sformatf(
+          "op_id=%0d bus_id=%0d actual_kind=%0d actual_addr=%h expected_queue=empty",
+          ev.op_id, ev.bus_id, ev.kind, ev.addr), UVM_LOW)
+    end
     super.write(ev);
+    if (model_trace && ev.kind == DC_EV_CPU_REQUEST) begin
+      `uvm_info("DC_MODEL_REQUEST", $sformatf(
+        "op_id=%0d op=%0d addr=%h set=%0d hit=%0d data_way=%0d zero_lru_way=%0d plru=%03b bus_count=%0d",
+        ev.op_id, ev.op, ev.addr, model.pending.set_idx, model.pending.hit,
+        model.pending.way, model.pending.lru_way, model.plru[model.pending.set_idx], model.bus_plan.size()), UVM_LOW)
+      for (int w = 0; w < NUMWAYS; w++)
+        `uvm_info("DC_MODEL_WAY", $sformatf(
+          "op_id=%0d way=%0d valid=%0d dirty=%0d tag=%h",
+          ev.op_id, w, model.shadow[model.pending.set_idx][w].valid,
+          model.shadow[model.pending.set_idx][w].dirty, model.shadow[model.pending.set_idx][w].tag), UVM_LOW)
+      foreach (model.bus_plan[i])
+        `uvm_info("DC_MODEL_PLAN", $sformatf(
+          "op_id=%0d index=%0d kind=%0d addr=%h", ev.op_id, i,
+          model.bus_plan[i].kind, model.bus_plan[i].addr), UVM_LOW)
+    end
+    if (model_trace && ev.kind == DC_EV_CPU_COMPLETE)
+      `uvm_info("DC_MODEL_COMPLETE", $sformatf(
+        "op_id=%0d set=%0d plru=%03b", ev.op_id, set_index(active_addr), model.plru[set_index(active_addr)]), UVM_LOW)
     if (server.get_severity_count(UVM_ERROR) != 0 || server.get_severity_count(UVM_FATAL) != 0)
       trustworthy = 0;
     if (ev.kind == DC_EV_BUS_FETCH) saw_fetch = 1;
