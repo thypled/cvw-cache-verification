@@ -35,8 +35,6 @@ S2 已用入库统一入口复现 36 正例＋2 负例，并补齐 SV01 双边�
 结果与产物索引见 [S2 验收记录](S2_ACCEPTANCE.md)。S2 剩余工作为 0。
 两级 E/M 最小调度已完成 VCS18 sanity 验收，接口见 [PIPELINE_SCHEDULING.md](PIPELINE_SCHEDULING.md)。
 
-原 [S3 独立实施建议](../../Dcache验证平台S3阶段建议.md) 保留规划依据；实际结果以 S3 报告为准。
-
 ## 入口与范围
 
 - 唯一活动 UVM 源清单：[files.f](files.f)，顶层 `dc_top`。

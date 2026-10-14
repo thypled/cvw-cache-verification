@@ -8,3 +8,12 @@ tb/exercises/**/.verilator/
 /scripts/dcache/__pycache__/
 /scripts/dcache/*.pyc
 /scripts/reports/__pycache__/
+
+# Local planning notes and conversation records
+/AGENTS.md
+/Dcache验证平台建议.md
+/Dcache验证平台1B阶段建议.md
+/Dcache验证平台S3阶段建议.md
+/Dcache验证平台S4阶段建议.md
+/chatgpt_share_*.md
+/五份对话与Git提交时序梳理.md
