@@ -18,7 +18,7 @@ module dc_proto_core #(
   import dc_proto_vectors::*;
 
   typedef enum logic [3:0] {WAIT_START, RESET_RUN, INIT, PREPARE, ISSUE, PEEK_READ,
-                            PEEK_CHECK, END_RUN} state_t;
+                            PEEK_CHECK, END_RUN, POKE_WRITE} state_t;
   state_t state;
   step_t step;
   verdict_t verdict;
@@ -36,7 +36,7 @@ module dc_proto_core #(
   logic [1:0] cache_rw, bus_rw, latched_rw, wb_seen;
   logic [2:0] beat;
   logic [3:0] cmo;
-  logic reset_run, initialized, bus_idle, address_error, accepted;
+  logic reset_run, initialized, bus_idle, address_error, accepted, external_access_ok;
   logic stall, ack, select_beat, fetch_fire, wb_fire, fetch_seen, cpu_complete;
 
   assign busy = state != WAIT_START && state != END_RUN;
@@ -58,7 +58,9 @@ module dc_proto_core #(
                           stall, accepted, fetch_fire, wb_fire, ack, fault_fired, |error};
   assign trace_address = accepted ? bus_address :
                          (!bus_idle ? latched_address : address);
-  assign trace_data = fetch_fire ? memory_read : read_data;
+  assign external_access_ok = bus_idle && address[55:16] == 0 && address[2:0] == 0;
+  assign trace_data = (fetch_fire || state == PEEK_CHECK) ? memory_read :
+                      state == POKE_WRITE ? step.data : read_data;
 
   cache #(.P(P), .PA_BITS(56), .LINELEN(512), .NUMSETS(64), .NUMWAYS(4),
           .LOGBWPL(3), .WORDLEN(64), .MUXINTERVAL(64), .READ_ONLY_CACHE(0)) dut (
@@ -74,7 +76,8 @@ module dc_proto_core #(
   dc_proto_memory backend (
     .clk, .reset(reset_run), .initialize(state == INIT), .enable(state == ISSUE),
     .profile, .fault, .bus_rw, .bus_address, .writeback_data(read_data),
-    .peek(state == PEEK_READ), .peek_address(address), .initialized, .idle(bus_idle),
+    .peek(state == PEEK_READ && external_access_ok), .poke(state == POKE_WRITE && external_access_ok),
+    .external_address(address), .external_data(step.data), .initialized, .idle(bus_idle),
     .address_error, .accepted, .ack, .select_beat, .fetch_fire, .wb_fire, .fault_fired,
     .beat, .latched_rw, .latched_address, .fetch_buffer, .memory_read
   );
@@ -118,6 +121,8 @@ module dc_proto_core #(
         bad_expected = '0;
         bad_actual = {50'b0, age};
       end
+    end else if ((state == PEEK_READ || state == POKE_WRITE) && !external_access_ok) begin
+      error_now = bus_idle ? ERR_ADDRESS : ERR_BUS;
     end else if (state == PEEK_CHECK && memory_read != step.expected) begin
       error_now = ERR_MEMORY;
       bad_actual = memory_read;
@@ -151,7 +156,8 @@ module dc_proto_core #(
       fetch_seen <= 1'b0;
       wb_seen <= '0;
     end else begin
-      if (state == PREPARE || state == ISSUE || state == PEEK_READ || state == PEEK_CHECK)
+      if (state == PREPARE || state == ISSUE || state == PEEK_READ ||
+          state == PEEK_CHECK || state == POKE_WRITE)
         cycles <= cycles + 1'b1;
       if (accepted) bus_id <= bus_id + 1'b1;
       if (wb_fire) begin
@@ -199,7 +205,7 @@ module dc_proto_core #(
           cycles <= '0;
           bus_id <= '0;
           verdict <= NO_RESULT;
-          if (command[3:0] == 0 || command[3:0] > 9 || command[5:4] == 3 ||
+          if (command[3:0] == 0 || command[3:0] > 12 || command[5:4] == 3 ||
               command[7:6] == 3 || (HISTORICAL && command[3:0] != 6)) begin
             error <= ERR_CONFIG;
             verdict <= FAIL;
@@ -218,6 +224,7 @@ module dc_proto_core #(
               verdict <= HISTORICAL ? EXPECTED_REPRODUCED : PASS;
             end
             OP_PEEK: state <= PEEK_READ;
+            OP_POKE: state <= POKE_WRITE;
             default: state <= ISSUE;
           endcase
         end
@@ -230,6 +237,10 @@ module dc_proto_core #(
         PEEK_READ: state <= PEEK_CHECK;
         PEEK_CHECK: begin
           checks <= checks + 1'b1;
+          step_id <= step_id + 1'b1;
+          state <= PREPARE;
+        end
+        POKE_WRITE: begin
           step_id <= step_id + 1'b1;
           state <= PREPARE;
         end

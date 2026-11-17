@@ -1,11 +1,13 @@
-if {$argc != 5} {
-    error "Usage: board.tcl BUILD_DIRECTORY BUILD_ID_HEX HISTORICAL REPEAT_COUNT OUTPUT_DIRECTORY"
+if {$argc ni {5 6}} {
+    error "Usage: board.tcl BUILD_DIRECTORY BUILD_ID_HEX HISTORICAL REPEAT_COUNT OUTPUT_DIRECTORY ?p0|visibility?"
 }
-lassign $argv build build_id historical repeat_count output
+lassign $argv build build_id historical repeat_count output suite
+if {$suite eq ""} { set suite p0 }
 set build [file normalize $build]
 set output [file normalize $output]
 if {![regexp {^[0-9a-fA-F]{8}$} $build_id] || $historical ni {0 1} ||
-    ![string is integer -strict $repeat_count] || $repeat_count < 1 || $repeat_count > 10} {
+    ![string is integer -strict $repeat_count] || $repeat_count < 1 || $repeat_count > 10 ||
+    $suite ni {p0 visibility} || ($suite eq "visibility" && ($historical || $repeat_count != 1))} {
     error "Invalid board run arguments"
 }
 if {[file exists $output]} { error "Use a fresh board output directory" }
@@ -52,8 +54,10 @@ proc execute_case {case_id profile fault expected_verdict expected_error capture
     if {$capture} {
         set probe [debug_probe $ila status 1]
         set_property CONTROL.TRIGGER_POSITION 32 $ila
-        # F06 step 3 is CLEAN A. Ignore the lengthy initialization interval.
-        set_property TRIGGER_COMPARE_VALUE {eq32'bXXXXXXXXXXXXXXXX000011XXXXXXXXXX} $probe
+        # Capture CLEAN A in F06, or the first observer checkpoint in S01-S03.
+        set step [expr {$case_id == 6 ? 3 : 2}]
+        set trace [expr {$case_id == 6 ? "clean_a" : "visibility_$case_id"}]
+        set_property TRIGGER_COMPARE_VALUE [format {eq32'bXXXXXXXXXXXXXXXX%06bXXXXXXXXXX} $step] $probe
         run_hw_ila $ila
     }
     set toggle [expr {1 ^ $toggle}]
@@ -85,8 +89,8 @@ proc execute_case {case_id profile fault expected_verdict expected_error capture
     if {$capture} {
         wait_on_hw_ila -timeout 0.1 $ila
         set data [upload_hw_ila_data $ila]
-        write_hw_ila_data -csv_file [file join $output clean_a.csv] $data
-        write_hw_ila_data [file join $output clean_a.ila] $data
+        write_hw_ila_data -csv_file [file join $output $trace.csv] $data
+        write_hw_ila_data [file join $output $trace.ila] $data
     }
 }
 
@@ -112,7 +116,13 @@ if {[field [value [dict get $probes status]] 32 32] != $expected_id} {
 set toggle 0
 puts "PROTO_BOARD_START build_id=$build_id historical=$historical"
 
-if {$historical} {
+if {$suite eq "visibility"} {
+    for {set profile 0} {$profile < 2} {incr profile} {
+        foreach case_id {10 11 12} {
+            execute_case $case_id $profile 0 1 0 [expr {$profile == 0}]
+        }
+    }
+} elseif {$historical} {
     for {set profile 0} {$profile < 3} {incr profile} {
         execute_case 6 $profile 0 2 0 [expr {$profile == 0}]
     }

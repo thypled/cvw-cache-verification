@@ -4,8 +4,9 @@ module dc_proto_memory (
   input logic [1:0] bus_rw,
   input dc_proto_pkg::addr_t bus_address,
   input dc_proto_pkg::word_t writeback_data,
-  input logic peek,
-  input dc_proto_pkg::addr_t peek_address,
+  input logic peek, poke,
+  input dc_proto_pkg::addr_t external_address,
+  input dc_proto_pkg::word_t external_data,
   output logic initialized, idle, address_error, accepted,
   output logic ack, select_beat, fetch_fire, wb_fire, fault_fired,
   output logic [2:0] beat,
@@ -39,15 +40,16 @@ module dc_proto_memory (
   assign last_delay = profile == 1 ? 2'd2 : 2'd0;
 
   always_comb begin
-    write_enable = (initialize && !initialized) || wb_fire;
+    write_enable = (initialize && !initialized) || wb_fire || poke;
     read_enable = (state == FETCH_READ && delay_left == 0) || peek;
     memory_index = {latched_address[15:6], beat};
     memory_write = writeback_data;
     if (initialize) begin
       memory_index = init_index;
       memory_write = initial_word({init_index, 3'b0});
-    end else if (peek) begin
-      memory_index = peek_address[15:3];
+    end else if (peek || poke) begin
+      memory_index = external_address[15:3];
+      memory_write = external_data;
     end
   end
 

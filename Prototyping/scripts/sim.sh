@@ -7,6 +7,19 @@ case "$variant" in
   old) historical=1 ;;
   *) echo "unknown RTL variant: $variant" >&2; exit 2 ;;
 esac
+suite=${2:-p0}
+options=(+TRACE)
+case "$suite" in
+  p0) ;;
+  visibility)
+    if test "$variant" != fixed; then
+      echo "the visibility suite requires fixed RTL" >&2
+      exit 2
+    fi
+    options+=(+VISIBILITY)
+    ;;
+  *) echo "unknown simulation suite: $suite" >&2; exit 2 ;;
+esac
 root=$(cd "$(dirname "$0")/../.." && pwd)
 run_dir=$(mktemp -d "$root/sim-run.XXXXXX")
 cd "$run_dir"
@@ -35,5 +48,5 @@ for i in "${!dut[@]}"; do dut[$i]="$root/${dut[$i]}"; done
   "$root/Prototyping/sim/tb_dc_proto.sv" > compile.log 2>&1
 "$VCS_HOME/bin/vcs" -full64 -sverilog -debug_acc+all -top tb_dc_proto \
   -pvalue+tb_dc_proto.HISTORICAL="$historical" -o simv > elaborate.log 2>&1
-./simv +TRACE > sim.log 2>&1
+./simv "${options[@]}" > sim.log 2>&1
 grep -Fx "PROTO_SIM_PASS historical=$historical" sim.log

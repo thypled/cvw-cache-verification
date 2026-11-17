@@ -138,6 +138,39 @@ def recipes():
     r.peek_line(OTHER)
     r.push("FLUSH_ALL")
     cases[9] = r
+
+    # S01: a requester bypassing the cache sees the store only after CLEAN.
+    r = Recipe()
+    r.load(A, fetch=True)
+    r.store(A, VALUE)
+    r.push("PEEK", A, expected=initial_word(A))
+    r.clean(A, dirty=True)
+    r.push("PEEK", A, expected=VALUE)
+    r.load(A)
+    cases[10] = r
+
+    # S02: an external write leaves a valid clean cache copy stale until INVAL.
+    r = Recipe()
+    r.load(A, fetch=True)
+    r.push("POKE", A, data=SECOND)
+    r.load(A)
+    r.push("INVAL", A)
+    r.words[A] = SECOND
+    r.load(A, fetch=True)
+    r.push("PEEK", A, expected=SECOND)
+    cases[11] = r
+
+    # S03: FLUSH hands a dirty line to the external requester and ends cache ownership.
+    r = Recipe()
+    r.load(A, fetch=True)
+    r.store(A, VALUE)
+    r.push("FLUSH_LINE", A, writebacks=[r.line(A)])
+    r.push("PEEK", A, expected=VALUE)
+    r.push("POKE", A, data=SECOND)
+    r.words[A] = SECOND
+    r.load(A, fetch=True)
+    r.push("PEEK", A, expected=SECOND)
+    cases[12] = r
     return {case_id: recipe.steps for case_id, recipe in cases.items()}
 
 

@@ -50,6 +50,10 @@ module tb_dc_proto #(
     if (HISTORICAL) begin
       for (int profile = 0; profile < 3; profile++)
         run_case(6, profile, 0, int'(EXPECTED_REPRODUCED), int'(ERR_NONE));
+    end else if ($test$plusargs("VISIBILITY")) begin
+      for (int profile = 0; profile < 2; profile++)
+        for (int case_id = 10; case_id <= 12; case_id++)
+          run_case(case_id, profile, 0, int'(PASS), int'(ERR_NONE));
     end else begin
       for (int case_id = 1; case_id <= 9; case_id++)
         run_case(case_id, 0, 0, int'(PASS), int'(ERR_NONE));

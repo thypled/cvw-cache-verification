@@ -8,7 +8,7 @@ package dc_proto_pkg;
   typedef logic [63:0] word_t;
   typedef logic [511:0] line_t;
   typedef enum logic [3:0] {
-    OP_END, OP_LOAD, OP_STORE, OP_CLEAN, OP_FLUSH_LINE, OP_INVAL, OP_FLUSH_ALL, OP_PEEK
+    OP_END, OP_LOAD, OP_STORE, OP_CLEAN, OP_FLUSH_LINE, OP_INVAL, OP_FLUSH_ALL, OP_PEEK, OP_POKE
   } op_t;
 
   typedef struct packed {
