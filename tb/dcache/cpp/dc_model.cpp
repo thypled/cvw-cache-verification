@@ -54,10 +54,15 @@ bool is_access(Op op)
 
 } // namespace
 
+Model::Model() : shadow_(), plru_()
+{
+}
+
 void Model::reset_state()
 {
-    shadow_ = {};
-    plru_ = {};
+    for (auto& set : shadow_)
+        set.fill(ShadowLine());
+    plru_.fill(Plru());
     pending_ = {};
     bus_plan_.clear();
     flush_plan_.clear();
@@ -245,7 +250,7 @@ bool Model::finish_op(OpId op_id)
             for (auto& set : shadow_)
                 for (auto& entry : set)
                     entry.valid = false;
-            plru_ = {};
+            plru_.fill(Plru());
         }
         break;
     case Op::CboInval:
@@ -261,7 +266,7 @@ bool Model::finish_op(OpId op_id)
     case Op::CboZero:
         if (pending_.hit && !target_matches())
             return false;
-        target = {true, true, pending_.tag, {}};
+        target = {true, true, pending_.tag, Line()};
         touch(set_idx, pending_.lru_way);
         break;
     default:
@@ -296,7 +301,7 @@ Line Model::read_mem_line(Address addr) const
     if (stored != expected_mem_.end())
         return stored->second;
 
-    Line line{};
+    Line line = Line();
     for (std::size_t byte = 0; byte < kLineBytes; ++byte)
         line[byte / kWordBytes] |= Word{initial_byte(base + byte)} << (8 * (byte % kWordBytes));
     return line;

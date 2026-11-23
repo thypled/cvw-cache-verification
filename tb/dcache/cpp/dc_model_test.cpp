@@ -163,7 +163,7 @@ void test_cbo()
     CHECK(model.begin_op(request(Op::CboZero, a, 10)));
     CHECK(model.pending().way == 0 && model.pending().lru_way == 1);
     CHECK(model.bus_plan().empty() && model.finish_op(10));
-    CHECK(model.shadow_dirty(a) && model.shadow_set(set)[0].data == Line{});
+    CHECK(model.shadow_dirty(a) && model.shadow_set(set)[0].data == Line());
     CHECK(model.plru(set) == 4);
     CHECK(model.begin_op(request(Op::CboFlush, a, 11)));
     CHECK(model.bus_plan().size() == 1 && model.complete_bus());
@@ -185,7 +185,7 @@ void test_cbo()
     CHECK(victim.bus_plan().size() == 1 && victim.bus_plan()[0].kind == EventKind::BusWriteback);
     CHECK(victim.bus_plan()[0].addr == 0x0040 && victim.complete_bus());
     CHECK(victim.find_hit_way(e) == -1 && victim.finish_op(15));
-    CHECK(victim.shadow_dirty(e) && victim.shadow_set(set)[0].data == Line{});
+    CHECK(victim.shadow_dirty(e) && victim.shadow_set(set)[0].data == Line());
 }
 
 } // namespace

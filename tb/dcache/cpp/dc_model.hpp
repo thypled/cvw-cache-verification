@@ -87,6 +87,8 @@ struct Pending {
 
 class Model {
 public:
+    Model();
+
     // Reset the controller model. Completed writebacks persist in memory.
     void reset_state();
     bool begin_op(const Request& request);
@@ -128,8 +130,8 @@ private:
     void touch(std::size_t set_idx, std::size_t way);
     bool target_matches() const;
 
-    std::array<std::array<ShadowLine, kWays>, kSets> shadow_{};
-    std::array<Plru, kSets> plru_{};
+    std::array<std::array<ShadowLine, kWays>, kSets> shadow_;
+    std::array<Plru, kSets> plru_;
     // Initial bytes are computed on demand. Only completed writebacks are stored.
     std::unordered_map<Address, Line> expected_mem_;
     Pending pending_;
