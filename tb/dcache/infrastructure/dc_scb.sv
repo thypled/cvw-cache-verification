@@ -54,20 +54,6 @@ class dc_scb extends uvm_scoreboard;
     bit fault_injected;
     string recent_events[$];
 
-    /*
-        The structure of this scoreboard:
-        1. uvm_analysis_imp #(dc_event, dc_scb) analysis_export;
-        2. parameters
-        3. new function
-        4. build_phase. This part contains the initializations of the
-        parameters defined.
-        5. write function.
-        6. check_phase. This part contains really massive if-else checks.
-
-        It is a real scoreboard, isn't it? It cares about counters.
-    */
-
-
     function new(string name = "dc_scb",
                  uvm_component parent = null);
         super.new(name, parent);
@@ -81,15 +67,7 @@ class dc_scb extends uvm_scoreboard;
 
         model = new();
 
-        actual_bus_pending      = 1'b0;
-        actual_bus_matches_plan = 1'b0;
-        actual_bus_id           = 0;
-        actual_bus_op_id        = 0;
-        actual_bus_kind         = DC_EV_BUS_FETCH;
-        actual_bus_addr         = '0;
-        actual_wb_next_beat = 0;
-        actual_wb_line      = '0;
-        actual_wb_expected_line = '0;
+        clear_bus_transaction();
 
         expected_cpu_req_count  = 2;
         expected_cpu_done_count = 2;
@@ -132,6 +110,19 @@ class dc_scb extends uvm_scoreboard;
         inject_expected_byte = 1'b0;
         inject_drop_wb_beat = 1'b0;
         fault_injected = 1'b0;
+    endfunction
+
+
+    function void clear_bus_transaction();
+        actual_bus_pending      = 1'b0;
+        actual_bus_matches_plan = 1'b0;
+        actual_bus_id           = 0;
+        actual_bus_op_id        = 0;
+        actual_bus_kind         = DC_EV_BUS_FETCH;
+        actual_bus_addr         = '0;
+        actual_wb_next_beat     = 0;
+        actual_wb_line          = '0;
+        actual_wb_expected_line = '0;
     endfunction
 
 
@@ -202,238 +193,95 @@ class dc_scb extends uvm_scoreboard;
                     )
             end
 
-            /*
-                For a CPU req, we need to check the operation type:
-                1. If it is a store operation, increase the counter.
-                2. If it is a flush operation, do the same.
-
-                Then we should dispatch the begin_op method of the model.
-            */
-
-
-            DC_EV_BUS_FETCH: begin
-                fetch_count++;
-
-                if (actual_bus_pending) begin
-                    `uvm_error(
-                        "DC_SCB",
-                        $sformatf(
-                            "New bus request observed while bus #%0d is pending",
-                            actual_bus_id
-                        )
-                    )
-                end
-                else begin
-                    actual_bus_pending      = 1'b1;
-                    actual_bus_matches_plan = 1'b0;
-                    actual_bus_id           = ev.bus_id;
-                    actual_bus_op_id        = ev.op_id;
-                    actual_bus_kind         = ev.kind;
-                    actual_bus_addr         = ev.addr;
-
-                    if (ev.bus_id == 0)
-                        `uvm_error(
-                            "DC_SCB",
-                            "BUS_FETCH has invalid bus_id=0"
-                        )
-
-                    if (ev.op_id == 0)
-                        `uvm_error(
-                            "DC_SCB",
-                            "BUS_FETCH has invalid op_id=0"
-                        )
-
-                    if (!model.pending.valid)
-                        `uvm_error(
-                            "DC_SCB",
-                            "BUS_FETCH observed without a pending CPU operation"
-                        )
-                    else if (model.bus_plan.size() == 0)
-                        `uvm_error(
-                            "DC_SCB",
-                            $sformatf(
-                                "Unexpected BUS_FETCH for empty bus plan op_id=%0d",
-                                model.pending.op_id
-                            )
-                        )
-                    else begin
-                        if (ev.op_id != model.pending.op_id)
-                            `uvm_error(
-                                "DC_SCB",
-                                $sformatf(
-                                    "BUS_FETCH op ownership mismatch: got op_id=%0d expected %0d",
-                                    ev.op_id,
-                                    model.pending.op_id
-                                )
-                            )
-
-                        if (ev.kind != model.bus_plan[0].kind)
-                            `uvm_error(
-                                "DC_SCB",
-                                $sformatf(
-                                    "BUS_FETCH kind mismatch: got %0d expected %0d",
-                                    ev.kind,
-                                    model.bus_plan[0].kind
-                                )
-                            )
-
-                        if (ev.addr != model.bus_plan[0].addr)
-                            `uvm_error(
-                                "DC_SCB",
-                                $sformatf(
-                                    "BUS_FETCH address mismatch: got %h expected %h",
-                                    ev.addr,
-                                    model.bus_plan[0].addr
-                                )
-                            )
-
-                        if ((ev.op_id == model.pending.op_id) &&
-                            (ev.kind  == model.bus_plan[0].kind) &&
-                            (ev.addr  == model.bus_plan[0].addr)) begin
-                            actual_bus_matches_plan = 1'b1;
-                        end
-                    end
-                end
-            end
-
-            /*
-                If it is a fetch operation:
-                1. Since this is an operation directly related to the bus, we
-                should first check if there is a pending operation, and we
-                should not, apparently, allow it when a new fetch operation
-                occurs while an unfinished operation is still there.
-                2. Then we set the actual_bus_pending to high, and do the
-                routine assignments.
-                3. An interesting check is about whether the CPU is pending the
-                bus with this operation. Think: should the model be at pending
-                state when a fetch operation happens? Yes! Why should we fetch
-                if the CPU never requests?
-                4. After that, we check whether the current event matches the
-                one in the bus_plan.
-            */
-
-
+            DC_EV_BUS_FETCH,
             DC_EV_BUS_WRITEBACK: begin
+                bit is_writeback;
+                bit flush_writeback;
+                bit mismatch = 1'b0;
                 int matched_index;
+                string kind_name;
 
-                writeback_count++;
+                is_writeback = (ev.kind == DC_EV_BUS_WRITEBACK);
+                kind_name = is_writeback ? "BUS_WRITEBACK" : "BUS_FETCH";
+                if (is_writeback)
+                    writeback_count++;
+                else
+                    fetch_count++;
 
                 if (actual_bus_pending) begin
-                    `uvm_error(
-                        "DC_SCB",
-                        $sformatf(
-                            "New bus request observed while bus #%0d is pending",
-                            actual_bus_id
-                        )
-                    )
+                    `uvm_error("DC_SCB", $sformatf(
+                        "New bus request observed while bus #%0d is pending", actual_bus_id))
+                    return;
+                end
+
+                actual_bus_pending = 1'b1;
+                actual_bus_id      = ev.bus_id;
+                actual_bus_op_id   = ev.op_id;
+                actual_bus_kind    = ev.kind;
+                actual_bus_addr    = ev.addr;
+
+                // An unknown comparison result cannot establish a match.
+                if ((ev.bus_id != 0) !== 1'b1) begin
+                    `uvm_error("DC_SCB", $sformatf("%s has invalid bus_id=%0d", kind_name, ev.bus_id))
+                    mismatch = 1'b1;
+                end
+                if ((ev.op_id != 0) !== 1'b1) begin
+                    `uvm_error("DC_SCB", $sformatf("%s has invalid op_id=%0d", kind_name, ev.op_id))
+                    mismatch = 1'b1;
+                end
+                if (!model.pending.valid) begin
+                    `uvm_error("DC_SCB", $sformatf("%s observed without a pending CPU operation", kind_name))
+                    return;
+                end
+
+                flush_writeback = is_writeback && (model.pending.op == DC_OP_FLUSH_ALL);
+                if (!flush_writeback && model.bus_plan.size() == 0) begin
+                    `uvm_error("DC_SCB", $sformatf(
+                        "Unexpected %s for empty bus plan op_id=%0d", kind_name, model.pending.op_id))
+                    return;
+                end
+                if ((ev.op_id == model.pending.op_id) !== 1'b1) begin
+                    `uvm_error("DC_SCB", $sformatf(
+                        "%s op ownership mismatch: got op_id=%0d expected %0d",
+                        flush_writeback ? "Flush WRITEBACK" : kind_name, ev.op_id, model.pending.op_id))
+                    mismatch = 1'b1;
+                end
+
+                if (flush_writeback) begin
+                    matched_index = -1;
+                    foreach (model.flush_plan[i]) begin
+                        if (model.flush_plan[i].addr == ev.addr) begin
+                            matched_index = i;
+                            break;
+                        end
+                    end
+                    if (matched_index < 0) begin
+                        `uvm_error("DC_SCB", $sformatf(
+                            "Extra or duplicate flush WRITEBACK: op_id=%0d addr=%h", ev.op_id, ev.addr))
+                        mismatch = 1'b1;
+                    end
                 end
                 else begin
-                    actual_bus_pending      = 1'b1;
-                    actual_bus_matches_plan = 1'b0;
-                    actual_bus_id           = ev.bus_id;
-                    actual_bus_op_id        = ev.op_id;
-                    actual_bus_kind         = ev.kind;
-                    actual_bus_addr         = ev.addr;
-                    actual_wb_next_beat     = 0;
-                    actual_wb_line          = '0;
-                    actual_wb_expected_line = '0;
-
-                    if (ev.bus_id == 0)
-                        `uvm_error(
-                            "DC_SCB",
-                            "BUS_WRITEBACK has invalid bus_id=0"
-                        )
-
-                    if (ev.op_id == 0)
-                        `uvm_error(
-                            "DC_SCB",
-                            "BUS_WRITEBACK has invalid op_id=0"
-                        )
-
-                    if (!model.pending.valid)
-                        `uvm_error(
-                            "DC_SCB",
-                            "BUS_WRITEBACK observed without a pending CPU operation"
-                        )
-                    else if (model.pending.op == DC_OP_FLUSH_ALL) begin
-                        matched_index = -1;
-                        foreach (model.flush_plan[i]) begin
-                            if (model.flush_plan[i].addr == ev.addr) begin
-                                matched_index = i;
-                                break;
-                            end
-                        end
-
-                        if (ev.op_id != model.pending.op_id)
-                            `uvm_error(
-                                "DC_SCB",
-                                $sformatf(
-                                    "Flush WRITEBACK ownership mismatch: got op_id=%0d expected %0d",
-                                    ev.op_id, model.pending.op_id
-                                )
-                            )
-
-                        if (matched_index < 0)
-                            `uvm_error(
-                                "DC_SCB",
-                                $sformatf(
-                                    "Extra or duplicate flush WRITEBACK: op_id=%0d addr=%h",
-                                    ev.op_id, ev.addr
-                                )
-                            )
-                        else if ((ev.bus_id != 0) &&
-                                 (ev.op_id == model.pending.op_id)) begin
-                            actual_wb_expected_line = model.flush_plan[matched_index].line;
-                            actual_bus_matches_plan = 1'b1;
-                        end
+                    if ((ev.kind == model.bus_plan[0].kind) !== 1'b1) begin
+                        `uvm_error("DC_SCB", $sformatf(
+                            "%s kind mismatch: got %0d expected %0d", kind_name, ev.kind, model.bus_plan[0].kind))
+                        mismatch = 1'b1;
                     end
-                    else if (model.bus_plan.size() == 0)
-                        `uvm_error(
-                            "DC_SCB",
-                            $sformatf(
-                                "Unexpected BUS_WRITEBACK for empty bus plan op_id=%0d",
-                                model.pending.op_id
-                            )
-                        )
-                    else begin
-                        if (ev.op_id != model.pending.op_id)
-                            `uvm_error(
-                                "DC_SCB",
-                                $sformatf(
-                                    "BUS_WRITEBACK op ownership mismatch: got op_id=%0d expected %0d",
-                                    ev.op_id,
-                                    model.pending.op_id
-                                )
-                            )
-
-                        if (ev.kind != model.bus_plan[0].kind)
-                            `uvm_error(
-                                "DC_SCB",
-                                $sformatf(
-                                    "BUS_WRITEBACK kind mismatch: got %0d expected %0d",
-                                    ev.kind,
-                                    model.bus_plan[0].kind
-                                )
-                            )
-
-                        if (ev.addr != model.bus_plan[0].addr)
-                            `uvm_error(
-                                "DC_SCB",
-                                $sformatf(
-                                    "BUS_WRITEBACK address mismatch: got %h expected %h",
-                                    ev.addr,
-                                    model.bus_plan[0].addr
-                                )
-                            )
-
-                        if ((ev.op_id == model.pending.op_id) &&
-                            (ev.kind  == model.bus_plan[0].kind) &&
-                            (ev.addr  == model.bus_plan[0].addr)) begin
-                            actual_wb_expected_line = model.bus_plan[0].line;
-                            actual_bus_matches_plan = 1'b1;
-                        end
+                    if ((ev.addr == model.bus_plan[0].addr) !== 1'b1) begin
+                        `uvm_error("DC_SCB", $sformatf(
+                            "%s address mismatch: got %h expected %h", kind_name, ev.addr, model.bus_plan[0].addr))
+                        mismatch = 1'b1;
                     end
                 end
+
+                if (mismatch)
+                    return;
+
+                if (flush_writeback)
+                    actual_wb_expected_line = model.flush_plan[matched_index].line;
+                else if (is_writeback)
+                    actual_wb_expected_line = model.bus_plan[0].line;
+                actual_bus_matches_plan = 1'b1;
             end
 
 
@@ -555,40 +403,21 @@ class dc_scb extends uvm_scoreboard;
                     )
                 end
                 else begin
-                    if (actual_bus_kind == DC_EV_BUS_WRITEBACK) begin
-                        if (actual_wb_next_beat != NUM_BEATS)
-                            `uvm_error(
-                                "DC_SCB",
-                                $sformatf(
-                                    "WRITEBACK ACK after %0d beats, expected %0d",
-                                    actual_wb_next_beat,
-                                    NUM_BEATS
-                                )
-                            )
-
-                        if (actual_bus_matches_plan) begin
-                            wb_line_compare_count++;
-                            if (actual_wb_line !== actual_wb_expected_line)
-                                `uvm_error(
-                                    "DC_SCB",
-                                    $sformatf(
-                                        "WRITEBACK line mismatch at ACK: bus=%0d addr=%h",
-                                        actual_bus_id,
-                                        actual_bus_addr
-                                    )
-                                )
-                        end
-                    end
+                    if (actual_bus_kind == DC_EV_BUS_WRITEBACK &&
+                        actual_wb_next_beat != NUM_BEATS)
+                        `uvm_error("DC_SCB", $sformatf(
+                            "WRITEBACK ACK after %0d beats, expected %0d", actual_wb_next_beat, NUM_BEATS))
 
                     if (!actual_bus_matches_plan)
-                        `uvm_error(
-                            "DC_SCB",
-                            $sformatf(
-                                "BUS_ACK cannot commit unmatched bus #%0d",
-                                actual_bus_id
-                            )
-                        )
+                        `uvm_error("DC_SCB", $sformatf("BUS_ACK cannot commit unmatched bus #%0d", actual_bus_id))
                     else begin
+                        if (actual_bus_kind == DC_EV_BUS_WRITEBACK) begin
+                            wb_line_compare_count++;
+                            if (actual_wb_line !== actual_wb_expected_line)
+                                `uvm_error("DC_SCB", $sformatf(
+                                    "WRITEBACK line mismatch at ACK: bus=%0d addr=%h", actual_bus_id, actual_bus_addr))
+                        end
+
                         if ((actual_bus_kind == DC_EV_BUS_WRITEBACK) &&
                             (model.pending.op == DC_OP_FLUSH_ALL))
                             commit_ok = model.complete_flush_bus(actual_bus_addr);
@@ -596,26 +425,15 @@ class dc_scb extends uvm_scoreboard;
                             commit_ok = model.complete_bus();
 
                         if (!commit_ok)
-                            `uvm_error(
-                                "DC_SCB",
-                                $sformatf(
-                                    "Model failed to complete bus #%0d",
-                                    actual_bus_id
-                                )
-                            )
+                            `uvm_error("DC_SCB", $sformatf("Model failed to complete bus #%0d", actual_bus_id))
                     end
 
-                    actual_bus_pending      = 1'b0;
-                    actual_bus_matches_plan = 1'b0;
-                    actual_wb_next_beat     = 0;
-                    actual_wb_line          = '0;
-                    actual_wb_expected_line = '0;
+                    clear_bus_transaction();
                 end
             end
 
 
             DC_EV_CPU_COMPLETE: begin
-                bit finish_ok;
                 dc_word_t expected_data;
 
                 cpu_done_count++;
@@ -624,8 +442,6 @@ class dc_scb extends uvm_scoreboard;
                 if (ev.op == DC_OP_FLUSH_ALL)
                     flush_done_count++;
                 if (is_cbo(ev.op)) cbo_done_count++;
-
-                finish_ok = 1'b0;
 
                 if (!model.pending.valid) begin
                     `uvm_error(
@@ -694,69 +510,37 @@ class dc_scb extends uvm_scoreboard;
                             )
                         )
 
-                    case (model.pending.op)
-                        DC_OP_LOAD: begin
-                            cpu_compare_count++;
-                            expected_data = model.pending.expected_data;
-                            if (inject_expected_byte && !fault_injected) begin
-                                // Corrupt a local comparison copy, not Model memory or cache state.
-                                expected_data[7:0] = expected_data[7:0] ^ 8'h01;
-                                fault_injected = 1'b1;
-                                `uvm_info("DC_INJECT", $sformatf(
-                                    "Corrupting one expected byte: op=%0d addr=%h",
-                                    ev.op_id, ev.addr), UVM_LOW)
-                            end
-                            if (ev.data !== expected_data)
-                                `uvm_error(
-                                    "DC_SCB",
-                                    $sformatf(
-                                        "Load mismatch at %h: got %h expected %h",
-                                        ev.addr,
-                                        ev.data,
-                                        expected_data
-                                    )
-                                )
+                    if (model.pending.op == DC_OP_LOAD) begin
+                        cpu_compare_count++;
+                        expected_data = model.pending.expected_data;
+                        if (inject_expected_byte && !fault_injected) begin
+                            // Corrupt a local comparison copy, not Model memory or cache state.
+                            expected_data[7:0] = expected_data[7:0] ^ 8'h01;
+                            fault_injected = 1'b1;
+                            `uvm_info("DC_INJECT", $sformatf(
+                                "Corrupting one expected byte: op=%0d addr=%h",
+                                ev.op_id, ev.addr), UVM_LOW)
                         end
-
-                        DC_OP_STORE: begin
-                            // STORE completion has no CPU read-data comparison.
-                        end
-
-                        DC_OP_FLUSH_ALL: begin
-                            // Completion requires every planned writeback to be ACKed.
-                        end
-
-                        DC_OP_CBO_INVAL,
-                        DC_OP_CBO_CLEAN,
-                        DC_OP_CBO_FLUSH,
-                        DC_OP_CBO_ZERO: begin
-                            // CBO completion has no CPU read-data comparison.
-                            // Ownership/plans are checked above; Model commits below.
-                        end
-
-                        default: begin
+                        if (ev.data !== expected_data)
                             `uvm_error(
                                 "DC_SCB",
                                 $sformatf(
-                                    "Unsupported pending CPU op at completion: op=%0d",
-                                    model.pending.op
+                                    "Load mismatch at %h: got %h expected %h",
+                                    ev.addr,
+                                    ev.data,
+                                    expected_data
                                 )
                             )
-                        end
-                    endcase
+                    end
+                    else if (((model.pending.op inside {DC_OP_STORE, DC_OP_FLUSH_ALL}) ||
+                              is_cbo(model.pending.op)) !== 1'b1)
+                        `uvm_error("DC_SCB", $sformatf(
+                            "Unsupported pending CPU op at completion: op=%0d", model.pending.op))
 
-                    finish_ok = model.finish_op(ev.op_id);
-                    if (!finish_ok)
-                        `uvm_error(
-                            "DC_SCB",
-                            $sformatf(
-                                "Model failed to finish CPU operation op_id=%0d",
-                                ev.op_id
-                            )
-                        )
-
+                    if (!model.finish_op(ev.op_id))
+                        `uvm_error("DC_SCB", $sformatf(
+                            "Model failed to finish CPU operation op_id=%0d", ev.op_id))
                 end
-
             end
 
 
@@ -785,14 +569,7 @@ class dc_scb extends uvm_scoreboard;
                 epoch = ev.epoch;
                 // reset_state preserves expected_mem, including old ACKed WB.
                 model.reset_state();
-                actual_bus_pending      = 1'b0;
-                actual_bus_matches_plan = 1'b0;
-                actual_bus_id           = 0;
-                actual_bus_op_id        = 0;
-                actual_bus_addr         = '0;
-                actual_wb_next_beat     = 0;
-                actual_wb_line          = '0;
-                actual_wb_expected_line = '0;
+                clear_bus_transaction();
             end
 
 
@@ -810,8 +587,19 @@ class dc_scb extends uvm_scoreboard;
     endfunction
 
 
+    function void check_count(input string name, input int unsigned actual, input int unsigned expected);
+        if (actual != expected)
+            `uvm_error("DC_SCB", $sformatf("Expected %0d %s, got %0d", expected, name, actual))
+    endfunction
+
     function void check_phase(uvm_phase phase);
+        int unsigned expected_store_requests;
+        int unsigned expected_flush_requests;
+
         super.check_phase(phase);
+
+        expected_store_requests = (expected_store_req_count < 0) ? expected_store_count : expected_store_req_count;
+        expected_flush_requests = (expected_flush_req_count < 0) ? expected_flush_count : expected_flush_req_count;
 
         if ((inject_expected_byte || inject_drop_wb_beat) && !fault_injected)
             `uvm_error("DC_INJECT", "Selected checker fault was never injected; use a matching scenario")
@@ -840,105 +628,16 @@ class dc_scb extends uvm_scoreboard;
         if (fetch_count + writeback_count != ack_count + bus_reset_count)
             `uvm_error("DC_SCB", "Bus requests do not balance ACK/reset terminals")
 
-        if (cpu_req_count != expected_cpu_req_count)
-            `uvm_error(
-                "DC_SCB",
-                $sformatf(
-                    "Expected %0d CPU requests, got %0d",
-                    expected_cpu_req_count,
-                    cpu_req_count
-                )
-            )
-
-        if (cpu_done_count != expected_cpu_done_count)
-            `uvm_error(
-                "DC_SCB",
-                $sformatf(
-                    "Expected %0d CPU completions, got %0d",
-                    expected_cpu_done_count,
-                    cpu_done_count
-                )
-            )
-
-        if (fetch_count != expected_fetch_count)
-            `uvm_error(
-                "DC_SCB",
-                $sformatf(
-                    "Expected %0d fetches, got %0d",
-                    expected_fetch_count,
-                    fetch_count
-                )
-            )
-
-        if (ack_count != expected_ack_count)
-            `uvm_error(
-                "DC_SCB",
-                $sformatf(
-                    "Expected %0d ACKs, got %0d",
-                    expected_ack_count,
-                    ack_count
-                )
-            )
-
-        if (writeback_count != expected_writeback_count)
-            `uvm_error(
-                "DC_SCB",
-                $sformatf(
-                    "Expected %0d writebacks, got %0d",
-                    expected_writeback_count,
-                    writeback_count
-                )
-            )
-
-        if (wb_beat_count != expected_wb_beat_count)
-            `uvm_error(
-                "DC_SCB",
-                $sformatf(
-                    "Expected %0d writeback beats, got %0d",
-                    expected_wb_beat_count,
-                    wb_beat_count
-                )
-            )
-
-        if (store_req_count != ((expected_store_req_count < 0) ?
-                               expected_store_count : expected_store_req_count))
-            `uvm_error(
-                "DC_SCB",
-                $sformatf(
-                    "Expected %0d STORE requests, got %0d",
-                    (expected_store_req_count < 0) ? expected_store_count : expected_store_req_count,
-                    store_req_count
-                )
-            )
-
-        if (store_done_count != expected_store_count)
-            `uvm_error(
-                "DC_SCB",
-                $sformatf(
-                    "Expected %0d STORE completions, got %0d",
-                    expected_store_count,
-                    store_done_count
-                )
-            )
-
-        if (flush_req_count != ((expected_flush_req_count < 0) ?
-                               expected_flush_count : expected_flush_req_count))
-            `uvm_error(
-                "DC_SCB",
-                $sformatf(
-                    "Expected %0d FLUSH_ALL requests, got %0d",
-                    (expected_flush_req_count < 0) ? expected_flush_count : expected_flush_req_count, flush_req_count
-                )
-            )
-
-        if (flush_done_count != expected_flush_count)
-            `uvm_error(
-                "DC_SCB",
-                $sformatf(
-                    "Expected %0d FLUSH_ALL completions, got %0d",
-                    expected_flush_count, flush_done_count
-                )
-            )
+        check_count("CPU requests", cpu_req_count, expected_cpu_req_count);
+        check_count("CPU completions", cpu_done_count, expected_cpu_done_count);
+        check_count("fetches", fetch_count, expected_fetch_count);
+        check_count("ACKs", ack_count, expected_ack_count);
+        check_count("writebacks", writeback_count, expected_writeback_count);
+        check_count("writeback beats", wb_beat_count, expected_wb_beat_count);
+        check_count("STORE requests", store_req_count, expected_store_requests);
+        check_count("STORE completions", store_done_count, expected_store_count);
+        check_count("FLUSH_ALL requests", flush_req_count, expected_flush_requests);
+        check_count("FLUSH_ALL completions", flush_done_count, expected_flush_count);
 
         if (model.pending.valid)
             `uvm_error(
