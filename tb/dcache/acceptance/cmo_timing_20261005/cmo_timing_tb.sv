@@ -10,7 +10,8 @@ module cmo_timing_tb;
   cmo_timing_sva sva(vif);
   cmo_timing_responder responder(vif);
   cache #(.P(DC_P), .PA_BITS(PA_BITS), .LINELEN(LINELEN),
-    .NUMSETS(NUMSETS), .NUMWAYS(NUMWAYS), .LOGBWPL(LOGBWPL),
+    .NUMSETS(NUMSETS), .OFFSETLEN(OFFSET_BITS), .SETLEN(SET_BITS),
+    .NUMWAYS(NUMWAYS), .LOGBWPL(LOGBWPL),
     .WORDLEN(WORDLEN), .MUXINTERVAL(MUXINTERVAL), .READ_ONLY_CACHE(0)) dut (
     .clk, .reset(vif.reset), .Stall(vif.Stall), .FlushStage(vif.FlushStage),
     .InvalidateFlushStage(vif.InvalidateFlushStage), .CacheRW(vif.CacheRW),

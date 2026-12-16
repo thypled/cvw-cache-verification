@@ -1,10 +1,9 @@
-+incdir+src/config
 +incdir+tb/dcache
 +incdir+tb/dcache/infrastructure
 +incdir+tb/dcache/sequences
 +incdir+tb/dcache/tests
 
-// CORE-V-Wally configuration package.  BranchPredictorType.vh is included by cvw.sv.
+// CORE-V-Wally configuration package, including CMO indices and predictor types.
 src/cvw.sv
 
 // Generic RTL dependencies used by the cache.

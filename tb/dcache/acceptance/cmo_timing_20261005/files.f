@@ -1,4 +1,3 @@
-+incdir+src/config
 +incdir+tb/dcache
 +incdir+tb/dcache/infrastructure
 +incdir+tb/dcache/sequences

@@ -8,6 +8,7 @@ package dc_cfg_pkg;
     LLEN:               64,
     AHBW:               64,
     BURST_EN:           1'b1,
+    BPRED_TYPE:         cvw::BP_TWOBIT,
     CACHE_SRAMLEN:      128,
     USE_SRAM:           1'b0,
     ZICCLSM_SUPPORTED:  1'b0,

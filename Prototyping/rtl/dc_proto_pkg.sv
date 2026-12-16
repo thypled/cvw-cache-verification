@@ -1,7 +1,7 @@
 package dc_proto_pkg;
   localparam cvw::cvw_t P = '{
     XLEN: 64, LLEN: 64, AHBW: 64, BURST_EN: 1'b1, CACHE_SRAMLEN: 128,
-    USE_SRAM: 1'b0, ZICCLSM_SUPPORTED: 1'b0, default: '0
+    BPRED_TYPE: cvw::BP_TWOBIT, USE_SRAM: 1'b0, ZICCLSM_SUPPORTED: 1'b0, default: '0
   };
 
   typedef logic [55:0] addr_t;

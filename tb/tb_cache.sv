@@ -8,6 +8,7 @@ module tb_cache;
         LLEN:               64,
         AHBW:               64,
         BURST_EN:           1'b1,
+        BPRED_TYPE:         cvw::BP_TWOBIT,
         CACHE_SRAMLEN:      128,
         USE_SRAM:           1'b0,
         ZICCLSM_SUPPORTED:  1'b0,
@@ -82,6 +83,7 @@ module tb_cache;
         .P(P),
         .PA_BITS(PA_BITS), .LINELEN(LINELEN),
         .NUMSETS(NUMSETS), .NUMWAYS(NUMWAYS),
+        .OFFSETLEN(OFFSET_BITS), .SETLEN($clog2(NUMSETS)),
         .LOGBWPL(LOGBWPL), .WORDLEN(WORDLEN),
         .MUXINTERVAL(MUXINTERVAL), .READ_ONLY_CACHE(READ_ONLY_CACHE)
     ) dut (

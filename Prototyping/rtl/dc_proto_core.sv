@@ -63,7 +63,7 @@ module dc_proto_core #(
                       state == POKE_WRITE ? step.data : read_data;
 
   cache #(.P(P), .PA_BITS(56), .LINELEN(512), .NUMSETS(64), .NUMWAYS(4),
-          .LOGBWPL(3), .WORDLEN(64), .MUXINTERVAL(64), .READ_ONLY_CACHE(0)) dut (
+          .OFFSETLEN(6), .SETLEN(6), .LOGBWPL(3), .WORDLEN(64), .MUXINTERVAL(64), .READ_ONLY_CACHE(0)) dut (
     .clk, .reset(reset_run), .Stall(1'b0), .FlushStage(1'b0), .InvalidateFlushStage(1'b0),
     .CacheRW(cache_rw), .FlushCache(state == ISSUE && step.op == OP_FLUSH_ALL),
     .InvalidateCache(1'b0), .CMOpM(cmo), .NextSet(address[11:0]), .PAdr(address),
